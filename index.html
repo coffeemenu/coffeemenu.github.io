@@ -381,6 +381,7 @@ const SIM = (() => {
     $s("dk").innerHTML = d.svg; $s("dname").textContent = d.n;
     $s("sim").classList.add("on"); document.body.style.overflow = "hidden";
     const N3 = window.NINJA3D;
+    if (N3 && N3.setDrink) N3.setDrink({ btn: d.m[0], sty: d.m[1], size: d.m[2], fr: fk(d.f) || "", mtype: mk ? MK[mk][1] : "dairy" });
     if (N3 && !N3.ok && !N3.tried) { N3.tried = true; try { N3.init($s("three")); } catch (e) { N3.ok = false; } }
     if (N3 && N3.ok) { svg.style.display = "none"; $s("hint").textContent = "Drag to look around · pinch or scroll to zoom"; }
     render(); $s("snext").focus();
@@ -430,110 +431,161 @@ function brushed() {
   const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 }
 
-function drawPanel(lcd = "LUXE CAFÉ PRO", tap = "", t = 0) {
-  const g = panelCtx, W = 1024, H = 300;
-  const grd = g.createLinearGradient(0, 0, 0, H); grd.addColorStop(0, "#15161a"); grd.addColorStop(1, "#050506");
-  g.fillStyle = grd; g.fillRect(0, 0, W, H);
-  g.fillStyle = "rgba(255,255,255,.06)"; g.beginPath(); g.moveTo(0, 0); g.lineTo(W * .55, 0); g.lineTo(W * .35, H); g.lineTo(0, H); g.fill();
-  g.font = "800 46px Arial"; g.fillStyle = "#d9dbe0"; g.textAlign = "center"; g.fillText("NINJA", W / 2, 70);
-  const blue = "#7ea6ff", glow = "#bcd2ff";
-  const keys = [["grind", 120], ["espresso", 300], ["coffee", 724], ["froth", 904]];
-  g.lineWidth = 4;
-  for (const [k, x] of keys) {
-    const on = tap === k || (tap === "milktype" && k === "froth");
-    g.strokeStyle = on ? glow : blue; g.shadowColor = blue; g.shadowBlur = on ? 30 : 10;
-    g.beginPath(); g.arc(x, 70, 28, 0, Math.PI * 2); g.stroke();
-    g.shadowBlur = 0; g.fillStyle = on ? "#fff" : "#c9d6ff"; g.font = "600 30px Arial"; g.fillText(k, x, 140);
+let DR = { btn: "", sty: "", size: "", fr: "", mtype: "dairy" };
+N.setDrink = (o) => { DR = o; };
+const PW = 1400, PH = 560;
+const KX = { grind: 170, strength: 330, hotwater: 480, brew: 700, size: 880, milktype: 1040, froth: 1240 };
+function cupIcon(g, x, y, s, kind, on) {
+  g.strokeStyle = on ? "#e8f0ff" : "#7ea6ff"; g.fillStyle = g.strokeStyle; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(x, y); g.lineTo(x + s, y); g.lineTo(x + s * .92, y + s * 1.05); g.lineTo(x + s * .08, y + s * 1.05); g.closePath(); g.stroke();
+  g.beginPath(); g.arc(x + s * 1.05, y + s * .45, s * .28, -1.4, 1.4); g.stroke();
+  if (kind === 0) { g.beginPath(); g.moveTo(x, y - 7); g.lineTo(x + s, y - 7); g.stroke(); }
+  if (kind === 1) g.fillRect(x, y - 9, s, 9);
+  if (kind >= 2) { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + s * .2, y - 18, x + s * .55, y - 12); g.quadraticCurveTo(x + s * .8, y - 22, x + s, y); g.fill(); }
+  if (kind === 3) { g.font = "700 22px Arial"; g.fillText("✻", x - 14, y - 6); }
+}
+function drawPanel(lcd = "", tap = "", t = 0) {
+  const g = panelCtx; g.textAlign = "center"; g.shadowBlur = 0;
+  const grd = g.createLinearGradient(0, 0, 0, PH); grd.addColorStop(0, "#121317"); grd.addColorStop(1, "#040405");
+  g.fillStyle = grd; g.fillRect(0, 0, PW, PH);
+  g.fillStyle = "rgba(255,255,255,.05)"; g.beginPath(); g.moveTo(0, 0); g.lineTo(PW * .42, 0); g.lineTo(PW * .26, PH); g.lineTo(0, PH); g.fill();
+  const blue = "#7ea6ff", hi = "#eef3ff", glow = (on) => { g.shadowColor = "#6f9cff"; g.shadowBlur = on ? 26 : 8; };
+  const top = [["grind", 190], ["espresso", 470], ["coffee", 930], ["froth", 1210]];
+  for (const [k, x] of top) {
+    const on = tap === k || (k === "froth" && tap === "milktype") || (k === DR.btn && ["espresso", "coffee"].includes(tap));
+    glow(on); g.strokeStyle = on ? hi : blue; g.lineWidth = 4; g.beginPath(); g.arc(x, 62, 34, 0, 7); g.stroke();
+    g.fillStyle = on ? hi : blue;
+    if (k === "grind") { g.beginPath(); g.ellipse(x, 62, 10, 15, .5, 0, 7); g.fill(); }
+    else { g.fillRect(x - 12, 52, 24, 20); }
+    g.shadowBlur = 0; g.fillStyle = on ? "#fff" : "#d7dff5"; g.font = "600 34px Arial"; g.fillText(k, x, 140);
   }
-  // froth icons row
-  for (let j = 0; j < 5; j++) { const x = 790 + j * 46; g.strokeStyle = blue; g.lineWidth = 3; g.strokeRect(x, 190, 26, 30); }
-  // centre screen
-  g.fillStyle = "#0b1020"; g.fillRect(380, 150, 264, 90);
-  g.fillStyle = "#9fc0ff"; g.shadowColor = "#6f9cff"; g.shadowBlur = 14; g.font = "700 26px Arial";
-  const words = lcd.split(" · "); words.slice(0, 2).forEach((w, k) => g.fillText(w.slice(0, 18), 512, 190 + k * 34));
+  g.font = "800 64px Arial"; g.fillStyle = "#d8d9dc"; g.fillText("NINJA", 700, 90);
+  // grind size
+  g.fillStyle = blue; g.font = "600 26px Arial"; g.fillText("grind size", 230, 190);
+  glow(false); g.fillStyle = "#e8f0ff"; g.font = "700 84px monospace"; g.fillText(tap === "grind" || lcd.startsWith("GRIND") ? "14" : "17", 150, 285); g.fillText("14", 310, 285);
+  g.shadowBlur = 0; g.fillStyle = blue; g.font = "600 24px Arial"; g.fillText("current", 150, 330); g.fillText("recommended", 310, 330);
+  // espresso styles
+  const st = ["ristretto", "espresso", "lungo", "americano", "cold-pressed"];
+  st.forEach((w, k) => { const on = DR.btn === "espresso" && DR.sty === w && (tap === "espresso" || tap === "grind" || tap === "brew"); glow(on); g.fillStyle = on ? hi : (k === 1 ? "#a9c2ff" : "#6f8fd8"); g.font = (on ? "700 " : "500 ") + "30px Arial"; g.fillText(w, 470, 195 + k * 40); });
   g.shadowBlur = 0;
-  g.fillStyle = "#c9d6ff"; g.font = "600 26px Arial";
-  g.fillText("start brew", 512, 285); g.fillText("hot water", 230, 270); g.fillText("milk type", 800, 270);
-  if (tap === "brew" || tap === "hotwater" || tap === "milktype") {
-    const x = tap === "brew" ? 512 : tap === "hotwater" ? 230 : 800, y = tap === "brew" ? 278 : 262;
-    g.strokeStyle = `rgba(255,207,107,${.6 + .4 * Math.sin(t * 6)})`; g.lineWidth = 5; g.strokeRect(x - 90, y - 34, 180, 48);
-  }
+  // size / status
+  g.strokeStyle = "#a9c2ff"; g.lineWidth = 3; g.strokeRect(670, 210, 60, 30);
+  g.fillStyle = "#a9c2ff"; g.font = "600 28px Arial"; g.fillText(DR.size && DR.size !== "—" ? DR.size : "double", 700, 275);
+  if (lcd) { glow(true); g.fillStyle = "#cfe0ff"; g.font = "700 26px Arial"; g.fillText(lcd.slice(0, 28), 700, 330); g.shadowBlur = 0; }
+  // dots (strength)
+  [300, 330, 360].forEach((x, k) => { g.fillStyle = k < 2 ? blue : "#34477a"; g.beginPath(); g.arc(x, 395, 8, 0, 7); g.fill(); });
+  // froth icons
+  const fr = ["steamed", "thin froth", "thick froth", "cold foam", "extra"]; const order = [0, 1, 2, 3, 4];
+  order.forEach((k, j) => { const on = (tap === "milktype" || tap === "froth") && DR.fr === fr[k]; glow(on); cupIcon(g, 1010 + j * 62, 220, 40, k === 3 ? 3 : k === 4 ? 2 : k, on); });
+  g.shadowBlur = 0;
+  ["dairy", "plant-based"].forEach((w, k) => { const on = (tap === "milktype" || tap === "froth") && DR.mtype === w; glow(on); g.fillStyle = on ? hi : (k ? "#a9c2ff" : "#6f8fd8"); g.font = (on ? "700 " : "500 ") + "30px Arial"; g.fillText(w, 1040, 340 + k * 38); });
+  g.shadowBlur = 0;
+  // knob labels
+  g.fillStyle = "#c9d6ff"; g.font = "600 28px Arial";
+  [["start grind", "grind"], ["strength", "strength"], ["hot water", "hotwater"], ["start brew", "brew"], ["milk type", "milktype"], ["start froth", "froth"]].forEach(([w, k]) => g.fillText(w, KX[k], 450));
+  if (tap && KX[tap]) { g.strokeStyle = `rgba(255,207,107,${.55 + .45 * Math.sin(t * 6)})`; g.lineWidth = 6; g.beginPath(); g.arc(KX[tap], 505, tap === "brew" ? 62 : 44, 0, 7); g.stroke(); }
   panelTex.needsUpdate = true;
 }
 
 function lathe(points, m) { return new THREE.Mesh(new THREE.LatheGeometry(points.map(p => new THREE.Vector2(p[0], p[1])), 48), m); }
 
+function label(text, w, h, size, color = "#cfd6ff", bg = null, bold = 600) {
+  const cv = document.createElement("canvas"); cv.width = w; cv.height = h; const g = cv.getContext("2d");
+  if (bg) { g.fillStyle = bg; g.fillRect(0, 0, w, h); }
+  g.fillStyle = color; g.font = `${bold} ${size}px Arial`; g.textAlign = "center"; g.textBaseline = "middle";
+  text.split("\n").forEach((l, k, A) => g.fillText(l, w / 2, h / 2 + (k - (A.length - 1) / 2) * size * 1.15));
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
 function build() {
   scene = new THREE.Scene();
   const pm = new THREE.PMREMGenerator(renderer);
   scene.environment = pm.fromScene(new RoomEnvironment(), .02).texture;
   scene.background = new THREE.Color("#2a1c14");
-  scene.fog = new THREE.Fog("#1a110b", 140, 260);
-
-  const key = new THREE.DirectionalLight("#fff4e6", 2.2); key.position.set(40, 80, 60); key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024); Object.assign(key.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60 }); scene.add(key);
+  scene.fog = new THREE.Fog("#2a1c14", 160, 300);
+  const key = new THREE.DirectionalLight("#fff4e6", 2.2); key.position.set(40, 80, 70); key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024); Object.assign(key.shadow.camera, { left: -60, right: 60, top: 70, bottom: -40 }); scene.add(key);
   const rim = new THREE.DirectionalLight("#ffd0a0", 1.1); rim.position.set(-60, 40, -40); scene.add(rim);
   scene.add(new THREE.AmbientLight("#ffffff", .25));
-
-  const counter = new THREE.Mesh(new THREE.CircleGeometry(120, 64), new THREE.MeshStandardMaterial({ color: "#3a2a20", roughness: .55, metalness: .1 }));
+  const counter = new THREE.Mesh(new THREE.CircleGeometry(130, 64), new THREE.MeshStandardMaterial({ color: "#3a2a20", roughness: .55, metalness: .1 }));
   counter.rotation.x = -Math.PI / 2; counter.receiveShadow = true; scene.add(counter);
 
   const bt = brushed();
-  const steel = new THREE.MeshStandardMaterial({ color: "#eef1f3", metalness: .85, roughness: .34, roughnessMap: bt, envMapIntensity: 1.6 });
-  const dark = new THREE.MeshStandardMaterial({ color: "#121316", metalness: .4, roughness: .25 });
-  const black = new THREE.MeshStandardMaterial({ color: "#0c0c0e", metalness: .2, roughness: .5 });
+  const steel = new THREE.MeshStandardMaterial({ color: "#f1f3f5", metalness: .9, roughness: .22, roughnessMap: bt, envMapIntensity: 1.7 });
+  const mirror = new THREE.MeshStandardMaterial({ color: "#f4f6f8", metalness: 1, roughness: .06, envMapIntensity: 2 });
+  const dark = new THREE.MeshStandardMaterial({ color: "#16171a", metalness: .5, roughness: .3 });
+  const black = new THREE.MeshStandardMaterial({ color: "#0c0c0e", metalness: .2, roughness: .45 });
+  P.steel = steel;
 
-  // main body
-  const body = new THREE.Mesh(new RoundedBoxGeometry(40, 40, 34, 6, 3), steel); body.position.set(0, 20.5, 0); body.castShadow = body.receiveShadow = true; scene.add(body);
-  // recessed dark brew bay
-  const bay = new THREE.Mesh(new RoundedBoxGeometry(22, 19, 4, 4, 2), dark); bay.position.set(3, 13, 16); scene.add(bay);
-  // top shelf
-  const top = new THREE.Mesh(new RoundedBoxGeometry(40.5, 2, 34.5, 4, 1), steel); top.position.set(0, 41, 0); top.castShadow = true; scene.add(top);
-  // control panel (glass, angled)
-  const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 300; panelCtx = cv.getContext("2d");
+  // body: wide, rounded vertical corners
+  const body = new THREE.Mesh(new RoundedBoxGeometry(38, 40, 36, 8, 3.5), steel); body.position.set(0, 21, -1); body.castShadow = body.receiveShadow = true; scene.add(body);
+  // mirror-polished brew bay back wall
+  const bay = new THREE.Mesh(new THREE.PlaneGeometry(24, 17), mirror); bay.position.set(1, 11.5, 17.05); scene.add(bay);
+  // control panel (black glass) with steel bezel
+  const bez = new THREE.Mesh(new RoundedBoxGeometry(36, 15.2, 1.2, 3, .6), steel); bez.position.set(0, 33.6, 17); scene.add(bez);
+  const cv = document.createElement("canvas"); cv.width = PW; cv.height = PH; panelCtx = cv.getContext("2d");
   panelTex = new THREE.CanvasTexture(cv); panelTex.colorSpace = THREE.SRGBColorSpace; panelTex.anisotropy = 8;
-  const panel = new THREE.Mesh(new THREE.PlaneGeometry(36, 10.5), new THREE.MeshPhysicalMaterial({ map: panelTex, emissive: "#ffffff", emissiveMap: panelTex, emissiveIntensity: .55, roughness: .08, metalness: 0, clearcoat: 1, clearcoatRoughness: .05 }));
-  panel.position.set(0, 33.5, 17.3); panel.rotation.x = -.18; scene.add(panel);
+  const panel = new THREE.Mesh(new THREE.PlaneGeometry(34.4, 13.76), new THREE.MeshPhysicalMaterial({ map: panelTex, emissive: "#ffffff", emissiveMap: panelTex, emissiveIntensity: .6, roughness: .06, metalness: 0, clearcoat: 1, clearcoatRoughness: .04 }));
+  panel.position.set(0, 33.6, 17.65); scene.add(panel);
   drawPanel();
-  // dials
-  const dialG = new THREE.CylinderGeometry(1.6, 1.6, 1.6, 40);
-  for (const [x, r] of [[-13, .75], [-7, .75], [0, 1.25], [7, .75], [13, .9]]) { const d = new THREE.Mesh(dialG, steel); d.scale.set(r, .6, r); d.rotation.x = Math.PI / 2 - .18; d.position.set(x, 29.6, 18.6); d.castShadow = true; scene.add(d); }
-  // bean hopper (smoky)
-  const hop = new THREE.Mesh(new RoundedBoxGeometry(12, 14, 12, 4, 2), new THREE.MeshPhysicalMaterial({ color: "#3b2a22", transmission: .55, roughness: .15, thickness: 2, transparent: true, opacity: .85 }));
-  hop.position.set(-12, 49, 2); scene.add(hop);
-  const lid = new THREE.Mesh(new THREE.CylinderGeometry(6.4, 6.4, 1.6, 40), black); lid.position.set(-12, 56.6, 2); scene.add(lid);
+  const pxToX = (cx) => (cx / PW - .5) * 34.4, kyW = 33.6 + (.5 - 505 / PH) * 13.76;
+  const knobG = new THREE.CylinderGeometry(1, 1, 1, 48);
+  for (const [k, r, d] of [["grind", .95, 1.2], ["strength", .95, 1.2], ["hotwater", .95, 1.2], ["size", .95, 1.2], ["milktype", .95, 1.2], ["froth", 1.25, 1.8]]) {
+    const m = new THREE.Mesh(knobG, mirror); m.scale.set(r, d, r); m.rotation.x = Math.PI / 2; m.position.set(pxToX(KX[k]), kyW, 17.65 + d / 2); m.castShadow = true; scene.add(m);
+  }
+  const big = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.75, 2.4, 64), mirror); big.rotation.x = Math.PI / 2; big.position.set(0, 27.4, 18.6); big.castShadow = true; scene.add(big);
+  // power / descale / clean / purge bars
+  [[-12.5, "power"], [-6.5, "descale"], [7.5, "clean"], [13.5, "purge"]].forEach(([x, w]) => {
+    const bar = new THREE.Mesh(new RoundedBoxGeometry(5, .7, 1, 2, .3), mirror); bar.position.set(x, 25.3, 17.9); scene.add(bar);
+    const lb = new THREE.Mesh(new THREE.PlaneGeometry(5, 1.4), new THREE.MeshBasicMaterial({ map: label(w, 256, 72, 40, "#3a3f45"), transparent: true })); lb.position.set(x, 24.2, 17.95); scene.add(lb);
+  });
+  // bean hopper (top left)
+  const hop = new THREE.Mesh(new THREE.CylinderGeometry(6, 5.4, 12, 48), new THREE.MeshPhysicalMaterial({ color: "#3b2a22", transmission: .5, roughness: .12, thickness: 2, transparent: true, opacity: .88 }));
+  hop.position.set(-12, 47, 2); scene.add(hop);
+  const ring = new THREE.Mesh(new THREE.CylinderGeometry(6.3, 6.3, 1.4, 48), mirror); ring.position.set(-12, 41.6, 2); scene.add(ring);
+  const lid = new THREE.Mesh(new THREE.CylinderGeometry(6.2, 6.2, 1.4, 48), black); lid.position.set(-12, 53.6, 2); scene.add(lid);
   const beanG = new THREE.SphereGeometry(.7, 10, 8); beanG.scale(1, .7, .7);
-  const beans = new THREE.InstancedMesh(beanG, new THREE.MeshStandardMaterial({ color: "#5a341c", roughness: .45 }), 140);
+  const beans = new THREE.InstancedMesh(beanG, new THREE.MeshStandardMaterial({ color: "#5a341c", roughness: .45 }), 150);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
-  for (let i = 0; i < 140; i++) { e.set(Math.random() * 3, Math.random() * 3, 0); q.setFromEuler(e); m4.compose(new THREE.Vector3(-12 + (Math.random() - .5) * 9, 43.5 + Math.random() * 6, 2 + (Math.random() - .5) * 9), q, new THREE.Vector3(1, 1, 1)); beans.setMatrixAt(i, m4); }
+  for (let i = 0; i < 150; i++) { e.set(Math.random() * 3, Math.random() * 3, 0); q.setFromEuler(e); const a = Math.random() * 6.3, r = Math.random() * 4.6; m4.compose(new THREE.Vector3(-12 + Math.cos(a) * r, 42.5 + Math.random() * 7, 2 + Math.sin(a) * r), q, new THREE.Vector3(1, 1, 1)); beans.setMatrixAt(i, m4); }
   scene.add(beans);
-  // grinder cradle + chute (left)
-  const cradle = new THREE.Mesh(new RoundedBoxGeometry(9, 4, 9, 3, 1), dark); cradle.position.set(-15, 25.5, 19); scene.add(cradle);
-  const chute = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 2, 20), black); chute.position.set(-15, 23, 19); scene.add(chute);
-  // tamping lever (left side)
-  P.lever = new THREE.Group(); P.lever.position.set(-20.6, 28, 12); scene.add(P.lever);
-  const arm = new THREE.Mesh(new RoundedBoxGeometry(1.4, 3, 16, 2, .6), black); arm.position.set(0, 0, 8); P.lever.add(arm);
-  // group head
-  const gh = new THREE.Mesh(new THREE.CylinderGeometry(4.8, 4.8, 2.6, 48), steel); gh.position.set(3, 23.5, 14); scene.add(gh);
+  // grinder column (front left) with tamp sticker and collar
+  const col = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.6, 16, 48, 1, false), steel); col.position.set(-13, 16.5, 16.2); col.castShadow = true; scene.add(col);
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(4.75, 4.4, 3.2, 48), black); collar.position.set(-13, 8.4, 16.2); scene.add(collar);
+  const gl = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.3), new THREE.MeshBasicMaterial({ map: label("grind ▼", 256, 96, 46, "#9aa0a8"), transparent: true })); gl.position.set(-13, 8.4, 20.62); scene.add(gl);
+  const stk = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 7.2), new THREE.MeshBasicMaterial({ map: label("TAMP AFTER\nGRINDING\n\nPush the lever\nuntil it stops\n\nTAMP TWICE", 320, 412, 34, "#f0a63c", "#141414", 800) }));
+  stk.position.set(-13, 16.6, 20.85); scene.add(stk);
+  // tamping lever (side of grinder)
+  P.lever = new THREE.Group(); P.lever.position.set(-18.4, 22, 16); scene.add(P.lever);
+  const arm = new THREE.Mesh(new RoundedBoxGeometry(1.6, 12, 1.6, 2, .7), mirror); arm.position.set(0, -6, 0); P.lever.add(arm);
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(1.3, 24, 16), black); knob.position.set(0, -12, 0); P.lever.add(knob);
+  // group head with insert / lock ring
+  const gh = new THREE.Mesh(new THREE.CylinderGeometry(5.4, 5.4, 2.6, 64), mirror); gh.position.set(2, 21.6, 14.8); scene.add(gh);
+  const ghr = new THREE.Mesh(new THREE.CylinderGeometry(5.55, 5.55, .9, 64), steel); ghr.position.set(2, 20.6, 14.8); scene.add(ghr);
+  const il = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.2), new THREE.MeshBasicMaterial({ map: label("insert  ⟶  lock", 400, 80, 44, "#2c3036"), transparent: true })); il.position.set(2, 21.6, 20.25); scene.add(il);
   // portafilter
   P.pf = new THREE.Group(); scene.add(P.pf);
-  const basket = lathe([[0, 0], [3.6, .2], [4.1, 2.4], [4.4, 2.6], [0, 2.6]], steel); P.pf.add(basket);
-  const handle = new THREE.Mesh(new RoundedBoxGeometry(2, 2, 13, 3, .9), black); handle.position.set(0, 1.4, 9); handle.rotation.x = -.12; P.pf.add(handle);
+  const basket = lathe([[0, 0], [3.6, .2], [4.1, 2.4], [4.5, 2.6], [0, 2.6]], mirror); P.pf.add(basket);
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(.9, .9, 3, 16), mirror); neck.rotation.x = Math.PI / 2; neck.position.set(0, 1.2, 5.2); P.pf.add(neck);
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.35, 11, 24), black); handle.rotation.x = Math.PI / 2 - .12; handle.position.set(0, 1.9, 11.8); P.pf.add(handle);
   P.puck = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.6, .5, 32), new THREE.MeshStandardMaterial({ color: "#4a2c18", roughness: .9 })); P.puck.position.y = 2.4; P.pf.add(P.puck);
-  // drip tray
-  const tray = new THREE.Mesh(new RoundedBoxGeometry(30, 2.4, 13, 3, 1), steel); tray.position.set(2, 1.3, 20); tray.receiveShadow = true; scene.add(tray);
-  for (let i = -6; i <= 6; i++) { const s = new THREE.Mesh(new THREE.BoxGeometry(1.1, .3, 10), dark); s.position.set(2 + i * 2, 2.6, 20); scene.add(s); }
-  // steam wand + jug
-  const wand = new THREE.Mesh(new THREE.CylinderGeometry(.55, .55, 18, 16), steel); wand.position.set(17, 22, 22); scene.add(wand);
-  const wandArm = new THREE.Mesh(new THREE.CylinderGeometry(.7, .7, 6, 16), steel); wandArm.rotation.x = Math.PI / 2; wandArm.position.set(17, 31, 19); scene.add(wandArm);
+  // drip tray with grate
+  const tray = new THREE.Mesh(new RoundedBoxGeometry(37, 2.4, 13, 3, 1), steel); tray.position.set(0, 1.3, 19.5); tray.receiveShadow = true; scene.add(tray);
+  for (let i = -15; i <= 15; i += 1.6) { const sl = new THREE.Mesh(new RoundedBoxGeometry(.9, .3, 9, 1, .12), dark); sl.position.set(i, 2.55, 19.5); scene.add(sl); }
+  // right side drink-guide label
+  const side = new THREE.Mesh(new THREE.PlaneGeometry(14, 12), new THREE.MeshStandardMaterial({ map: label("FLAT WHITE\n\nLATTE\n\nCOLD BREW", 300, 260, 30, "#d6b36a", "#18181a", 700), roughness: .4 }));
+  side.rotation.y = Math.PI / 2; side.position.set(19.05, 30, 3); scene.add(side);
+  // steam wand (right) + jug
+  const wArm = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 5, 20), mirror); wArm.rotation.x = Math.PI / 2; wArm.position.set(13, 25.8, 18.5); scene.add(wArm);
+  const grip = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 4, 20), black); grip.position.set(13, 23.6, 20.8); scene.add(grip);
+  const wand = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, 12, 16), mirror); wand.position.set(13, 15.6, 20.8); scene.add(wand);
   P.jug = new THREE.Group(); scene.add(P.jug);
-  const jugM = new THREE.MeshPhysicalMaterial({ color: "#e4e7ea", metalness: 1, roughness: .18, side: THREE.DoubleSide, clearcoat: .6 });
-  const jug = lathe([[0, 0], [4.6, 0], [4.9, .4], [5.1, 6], [4.4, 11], [4.9, 12], [4.7, 12.2]], jugM); jug.castShadow = true; P.jug.add(jug);
-  const jh = new THREE.Mesh(new THREE.TorusGeometry(2.6, .45, 12, 24, Math.PI), black); jh.rotation.z = -Math.PI / 2; jh.position.set(5.6, 6, 0); P.jug.add(jh);
-  P.milk = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.4, 1, 40), new THREE.MeshStandardMaterial({ color: "#f3ece0", roughness: .35 })); P.jug.add(P.milk);
-  P.jfoam = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.6, 1, 40), new THREE.MeshStandardMaterial({ color: "#fffdf8", roughness: .8 })); P.jug.add(P.jfoam);
-  // cup (glass) + liquid
-  P.cup = new THREE.Group(); P.cup.position.set(3, 2.8, 20); scene.add(P.cup);
+  const jugM = new THREE.MeshPhysicalMaterial({ color: "#eef0f2", metalness: 1, roughness: .12, side: THREE.DoubleSide, clearcoat: .6 });
+  const jug = lathe([[0, 0], [4.6, 0], [4.9, .4], [5.2, 6], [4.6, 11.5], [5.1, 12.4], [4.9, 12.6]], jugM); jug.castShadow = true; P.jug.add(jug);
+  const jh = new THREE.Mesh(new THREE.TorusGeometry(2.7, .55, 12, 24, Math.PI), black); jh.rotation.z = -Math.PI / 2; jh.position.set(5.7, 6.2, 0); P.jug.add(jh);
+  P.milk = new THREE.Mesh(new THREE.CylinderGeometry(4.7, 4.5, 1, 40), new THREE.MeshStandardMaterial({ color: "#f3ece0", roughness: .35 })); P.jug.add(P.milk);
+  P.jfoam = new THREE.Mesh(new THREE.CylinderGeometry(4.7, 4.7, 1, 40), new THREE.MeshStandardMaterial({ color: "#fffdf8", roughness: .8 })); P.jug.add(P.jfoam);
+  // cup
+  P.cup = new THREE.Group(); P.cup.position.set(2, 2.8, 19.5); scene.add(P.cup);
   const glass = lathe([[0, 0], [3.2, 0], [3.4, .3], [3.9, 9.5], [4.0, 9.7], [3.8, 9.7], [3.7, 9.4], [3.2, .6], [0, .6]], new THREE.MeshPhysicalMaterial({ color: "#ffffff", transmission: 1, roughness: .04, thickness: .4, ior: 1.5, transparent: true, side: THREE.DoubleSide }));
   P.cup.add(glass);
   P.cupHandle = new THREE.Mesh(new THREE.TorusGeometry(2.4, .4, 12, 24, Math.PI), new THREE.MeshPhysicalMaterial({ color: "#fff", transmission: 1, roughness: .05, transparent: true })); P.cupHandle.rotation.z = -Math.PI / 2; P.cupHandle.position.set(4.3, 5, 0); P.cup.add(P.cupHandle);
@@ -544,12 +596,10 @@ function build() {
   [[-1.2, 3, .8], [1.3, 5, -.6], [-.3, 7, -1.2], [.9, 2.2, 1.4]].forEach(p => { const c = new THREE.Mesh(new RoundedBoxGeometry(2.2, 2.2, 2.2, 2, .4), iceM); c.position.set(...p); c.rotation.set(p[0], p[1], 0); P.ice.add(c); });
   P.cup.add(P.ice);
   P.drizzle = new THREE.Mesh(new THREE.TorusGeometry(2.4, .25, 8, 40), new THREE.MeshStandardMaterial({ color: "#c98a3a", roughness: .3 })); P.drizzle.rotation.x = Math.PI / 2; P.cup.add(P.drizzle);
-  // streams
   P.stream = new THREE.Group(); scene.add(P.stream);
   const sm = new THREE.MeshStandardMaterial({ color: "#4a2a16", roughness: .1, transparent: true, opacity: .95 });
   [-1, 1].forEach(x => { const s = new THREE.Mesh(new THREE.CylinderGeometry(.22, .18, 1, 10), sm); s.position.x = x; P.stream.add(s); });
   P.streamMat = sm;
-  // particles: grounds + steam
   P.grounds = makePoints(140, "#5b3a24", .55); scene.add(P.grounds);
   P.steam = makePoints(90, "#ffffff", 1.6, .35); scene.add(P.steam);
   P.bub = makePoints(60, "#ffffff", .5, .9); scene.add(P.bub);
@@ -562,10 +612,10 @@ function makePoints(n, col, size, op = 1) {
   p.visible = false; return p;
 }
 
-const PF = { rest: [-32, 1.6, 24, 0], cradle: [-15, 19.6, 19, 0], head: [3, 20.6, 14, 0] };
+const PF = { rest: [-34, 1.6, 26, 0], cradle: [-13, 4.2, 16.2, 0], head: [2, 17.4, 14.8, 0] };
 const VIEW = {
-  wide: [[58, 56, 112], [0, 26, 4]], panel: [[6, 44, 70], [0, 32, 14]], grind: [[-50, 40, 74], [-13, 23, 16]],
-  brew: [[26, 28, 70], [3, 14, 16]], froth: [[56, 30, 64], [15, 14, 20]], pour: [[34, 28, 70], [7, 13, 18]], done: [[30, 24, 56], [3, 7, 20]]
+  wide: [[56, 52, 110], [0, 24, 4]], panel: [[4, 38, 62], [0, 31, 16]], grind: [[-46, 26, 66], [-13, 12, 17]],
+  brew: [[24, 26, 70], [2, 13, 18]], froth: [[50, 28, 66], [12, 14, 21]], pour: [[34, 26, 70], [6, 12, 20]], done: [[30, 22, 58], [2, 7, 21]]
 };
 function viewFor(s) {
   if (s.done) return "done"; if (s.grind || s.tamp || s.pf === "cradle") return "grind"; if (s.froth || (s.jug && s.jpos === "wand" && s.jf > 0)) return "froth";
@@ -584,7 +634,7 @@ N.init = (host) => {
   controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.enablePan = false; controls.minDistance = 25; controls.maxDistance = 180; controls.maxPolarAngle = Math.PI * .49;
   controls.target.set(...VIEW.wide[1]); controls.addEventListener("start", () => { userAt = clock.getElapsedTime(); });
   clock = new THREE.Clock();
-  Object.assign(C, { pfx: -32, pfy: 1.6, pfz: 24, lever: 0, lvl: 0, foam: 0, jx: 17, jy: 2.6, jz: 22, jr: 0, jf: 0, jfoam: 0 });
+  Object.assign(C, { pfx: -34, pfy: 1.6, pfz: 26, lever: 0, lvl: 0, foam: 0, jx: 13, jy: 2.6, jz: 20.8, jr: 0, jf: 0, jfoam: 0 });
   Object.assign(T, C);
   const ro = new ResizeObserver(() => { const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h, false); renderer.domElement.style.width = "100%"; renderer.domElement.style.height = "100%"; camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix(); });
   ro.observe(host);
@@ -596,7 +646,7 @@ N.apply = (s) => {
   S = s; drawPanel(s.lcd, s.tap, 0);
   const p = PF[s.pf] || PF.rest; T.pfx = p[0]; T.pfy = p[1]; T.pfz = p[2];
   T.lvl = s.lvl; T.foam = s.foam; T.jf = s.jf; T.jfoam = s.jfoam;
-  if (s.jpos === "pour") { T.jx = 9; T.jy = 15; T.jz = 20; T.jr = 1.05; } else { T.jx = 17; T.jy = 2.6; T.jz = 22; T.jr = 0; }
+  if (s.jpos === "pour") { T.jx = 8.5; T.jy = 15; T.jz = 19.5; T.jr = 1.05; } else { T.jx = 13; T.jy = 2.6; T.jz = 20.8; T.jr = 0; }
   colT.set(s.col);
   P.cup.visible = !!s.cup; P.jug.visible = !!s.jug; P.ice.visible = !!s.ice; P.sauce.visible = !!s.sauce; P.drizzle.visible = !!s.top;
   P.cupHandle.visible = !!s.handle; P.puck.visible = !!s.puck;
@@ -611,7 +661,7 @@ function loop() {
   col.lerp(colT, k);
   P.pf.position.set(C.pfx, C.pfy, C.pfz);
   // tamping lever: two presses
-  const tamp = S && S.tamp; const lv = tamp ? Math.max(0, Math.sin(t * 3.2)) * .9 : 0; C.lever = lerp(C.lever, lv, ease(10, dt)); P.lever.rotation.x = C.lever;
+  const tamp = S && S.tamp; const lv = tamp ? Math.max(0, Math.sin(t * 3.2)) * .9 : 0; C.lever = lerp(C.lever, lv, ease(10, dt)); P.lever.rotation.z = -C.lever * .6; P.lever.position.y = 22 - C.lever * 3;
   // cup liquid
   const h = 9 * Math.max(.001, C.lvl); P.liq.scale.y = h; P.liq.position.y = .6 + h / 2; P.liq.material.color.copy(col);
   const fh = 9 * Math.max(.001, C.foam); P.cfoam.scale.y = fh; P.cfoam.position.y = .6 + h + fh / 2; P.cfoam.visible = C.foam > .01;
@@ -621,10 +671,10 @@ function loop() {
   const mh = 11 * Math.max(.001, C.jf); P.milk.scale.y = mh; P.milk.position.y = .3 + mh / 2; P.milk.visible = C.jf > .01;
   const jfh = 11 * Math.max(.001, C.jfoam); P.jfoam.scale.y = jfh; P.jfoam.position.y = .3 + mh + jfh / 2; P.jfoam.visible = C.jfoam > .01;
   // stream from group head (or hot water) to liquid top
-  if (P.stream.visible) { const top = 21.5, bot = 2.8 + .6 + h; const L = Math.max(.5, top - bot); P.stream.children.forEach(c => { c.scale.y = L; c.position.y = bot + L / 2; c.position.z = 20; }); P.stream.position.set(3, 0, 0); P.streamMat.color.copy(colT); P.streamMat.opacity = .75 + .2 * Math.sin(t * 30); }
-  if (P.grounds.visible) animPts(P.grounds, t, (s, i) => [-15 + (s - .5) * 1.2, 22 - ((t * 14 + s * 30) % 3.2), 19 + ((s * 7) % 1 - .5) * 1.2]);
-  if (P.steam.visible) animPts(P.steam, t, (s) => { const a = (t * .6 + s) % 1; return [17 + (s - .5) * 3 + a * 2, 14 + a * 22, 22 + ((s * 13) % 1 - .5) * 3]; });
-  if (P.bub.visible) animPts(P.bub, t, (s) => { const a = (t * 1.4 + s) % 1; return [17 + Math.cos(s * 40) * 3 * (1 - a), 3 + a * (11 * C.jf + 1), 22 + Math.sin(s * 40) * 3 * (1 - a)]; });
+  if (P.stream.visible) { const top = 17.4, bot = 2.8 + .6 + h; const L = Math.max(.5, top - bot); P.stream.children.forEach(c => { c.scale.y = L; c.position.y = bot + L / 2; c.position.z = 19.5; }); P.stream.position.set(2, 0, 0); P.streamMat.color.copy(colT); P.streamMat.opacity = .75 + .2 * Math.sin(t * 30); }
+  if (P.grounds.visible) animPts(P.grounds, t, (s, i) => [-13 + (s - .5) * 1.4, 6.8 - ((t * 10 + s * 30) % 2.2), 16.2 + ((s * 7) % 1 - .5) * 1.4]);
+  if (P.steam.visible) animPts(P.steam, t, (s) => { const a = (t * .6 + s) % 1; return [13 + (s - .5) * 3 + a * 2, 14 + a * 22, 20.8 + ((s * 13) % 1 - .5) * 3]; });
+  if (P.bub.visible) animPts(P.bub, t, (s) => { const a = (t * 1.4 + s) % 1; return [13 + Math.cos(s * 40) * 3 * (1 - a), 3 + a * (11 * C.jf + 1), 20.8 + Math.sin(s * 40) * 3 * (1 - a)]; });
   // camera
   if (camT && t - userAt > 4) { camera.position.lerp(new THREE.Vector3(...camT[0]), ease(1.6, dt)); controls.target.lerp(new THREE.Vector3(...camT[1]), ease(1.6, dt)); }
   if (S && S.done && t - userAt > 4) { const r = 48, a = t * .25; camera.position.lerp(new THREE.Vector3(3 + Math.sin(a) * r, 18, 20 + Math.cos(a) * r), ease(1, dt)); }
