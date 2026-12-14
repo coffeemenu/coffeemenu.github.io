@@ -321,13 +321,14 @@ const SIM = (() => {
     if (sauce && !iced) add(`Pump ${sauce.toLowerCase()} into the mug.`, {sauce:1, syr:1});
     let lv = 0;
     if (btn === "espresso") {
-      add(`Press ESPRESSO, then turn the big dial to ${sty} · ${size}.`, {tap:"espresso", lcd:`ESPRESSO · ${sty.toUpperCase()} · ${size.toUpperCase()}`});
+      add(`Press ESPRESSO. Turn the big dial until ${sty.toUpperCase()} lights up, and check the ${size.toUpperCase()} cup is lit.`, {tap:"espresso", lcd:`ESPRESSO · ${sty.toUpperCase()} · ${size.toUpperCase()}`});
       add("Slide the portafilter into the grinder cradle and press START GRIND. The scale stops it at the right dose.", {pf:"cradle", grind:1, tap:"grind", lcd:"GRINDING…"});
       add("Pull the tamping lever down hard until it stops. Do it twice.", {pf:"cradle", tamp:1, puck:1, lcd:"TAMP ×2"});
       add("Take the portafilter out and lock it into the brew head: insert, then turn to lock.", {pf:"head", lcd:"READY TO BREW"});
       lv = shot; add(`Press START BREW. Your ${sty} shot pours ${iced ? "over the ice" : "into the cup"}.`, {pf:"head", brew:1, tap:"brew", lvl:lv, col:COL.esp, lcd:"BREWING…"});
     } else if (btn === "coffee") {
-      add(`Press COFFEE and turn the dial to ${sty} · ${size}.`, {tap:"coffee", lcd:`COFFEE · ${sty.toUpperCase()} · ${size.toUpperCase()}`});
+      add(`Press COFFEE. Turn the big dial until ${sty.toUpperCase()} lights up.`, {tap:"coffee", lcd:""});
+      add(`Turn the SIZE knob until ${parseInt(size) || 10} lights up on the oz scale.`, {tap:"size", lcd:""});
       lv = (mainOz ? brewLvl * .7 : brewLvl); add(`Press START BREW. ${sty === "cold brew" ? "Cold brew" : "Coffee"} pours ${iced ? "over the ice" : "into the mug"}.`, {brew:1, tap:"brew", lvl:lv, col:COL.cof, lcd:"BREWING…"});
     } else if (btn === "hot water") {
       add("Press HOT WATER and run about 2 oz into the cup. Wait 1 minute.", {tap:"hotwater", brew:1, lvl:.12, col:"#B9D3E6", lcd:"HOT WATER"});
@@ -352,7 +353,7 @@ const SIM = (() => {
       }
       const oz = cold ? (foamOz || 4) : (mainOz || 8);
       add(`Pour ${oz} oz ${cold ? "cold " : ""}${milkName} into the milk jug${cold && foamOz ? " (plus the syrup for the foam)" : ""} and set it on the froth base.`, {jpos:"wand", jf:Math.min(.9, oz / 10), lcd:"JUG IN PLACE"});
-      add(`Press MILK TYPE until ${mtype.toUpperCase()} lights, then turn the froth dial to ${fr.toUpperCase()}.`, {tap:"milktype", lcd:`${mtype.toUpperCase()} · ${fr.toUpperCase()}`});
+      add(`Press MILK TYPE until ${mtype.toUpperCase()} lights, then turn the START FROTH knob until the ${fr} cup lights up.`, {tap:"milktype", lcd:`${mtype.toUpperCase()} · ${fr.toUpperCase()}`});
       add(`Press START FROTH. ${cold ? "It whisks without heat for cold foam." : "It heats and whisks the milk."}`, {tap:"froth", froth:1, hot:cold ? 0 : 1, jfoam:fr === "steamed" ? .08 : fr === "thin froth" ? .18 : .35, lcd:"FROTHING…"});
       if (cold) {
         if (st.cpos !== "side") add(`Slide the glass out and set it on the counter.`, {cpos:"side", lcd:"MOVE CUP"});
@@ -392,7 +393,7 @@ const SIM = (() => {
     const jug = $s("jug"); jug.style.opacity = s.jug ? 1 : 0;
     jug.style.transform = s.jpos === "pour" ? "translate(300px,250px) rotate(-38deg)" : "translate(370px,300px)";
     $s("jfill").style.transform = `scaleY(${s.jf})`; $s("jfoam").style.transform = `translateY(${(1 - s.jf - s.jfoam) * 70}px) scaleY(${s.jfoam})`;
-    const tp = $s("tap"); tp.classList.toggle("on", !!s.tap); if (s.tap) { tp.setAttribute("cx", TAP[s.tap][0]); tp.setAttribute("cy", TAP[s.tap][1]); }
+    const tp = $s("tap"); tp.classList.toggle("on", !!(s.tap && TAP[s.tap])); if (s.tap && TAP[s.tap]) { tp.setAttribute("cx", TAP[s.tap][0]); tp.setAttribute("cy", TAP[s.tap][1]); }
     $s("lcd").textContent = s.lcd.slice(0, 34);
     if (window.NINJA3D && window.NINJA3D.ok) window.NINJA3D.apply(s);
     $s("done").classList.toggle("on", !!s.done && !(window.NINJA3D && window.NINJA3D.ok));
@@ -468,69 +469,79 @@ function brushed() {
 let DR = { btn: "", sty: "", size: "", fr: "", mtype: "dairy" };
 N.setDrink = (o) => { DR = o; };
 const PW = 1400, PH = 525, PANW = 31.2, PANH = 11.7, PANX = .3, PANY = 37.85, PANZ = 14.06;
-const KX = { grind: 89, hotwater: 264, strength: 444, brew: 677, size: 911, milktype: 1090, froth: 1272 };
+const KX = { grind: 89, strength: 264, hotwater: 444, brew: 677, size: 911, milktype: 1090, froth: 1272 };
 const KY = 422;
-function cupIcon(g, x, y, s, kind, on) {
-  g.strokeStyle = on ? "#ffffff" : "#5d6470"; g.fillStyle = g.strokeStyle; g.lineWidth = 3;
+function cupIcon(g, x, y, s, kind, col) {
+  g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 3.2; g.lineJoin = "round";
+  if (kind === 4) { // iced glass with straw
+    g.beginPath(); g.moveTo(x, y - 6); g.lineTo(x + s * .9, y - 6); g.lineTo(x + s * .82, y + s); g.lineTo(x + s * .08, y + s); g.closePath(); g.stroke();
+    g.beginPath(); g.arc(x + s * .98, y + s * .35, s * .22, -1.4, 1.4); g.stroke();
+    g.beginPath(); g.moveTo(x + s * .35, y + s * .6); g.lineTo(x + s * .9, y - s * .5); g.stroke();
+    [[.25, .55], [.5, .75], [.3, .85], [.55, .45]].forEach(([u, v]) => g.strokeRect(x + s * u, y + s * v - 4, 7, 7)); return; }
   g.beginPath(); g.moveTo(x, y); g.lineTo(x + s, y); g.lineTo(x + s * .92, y + s * 1.05); g.lineTo(x + s * .08, y + s * 1.05); g.closePath(); g.stroke();
   g.beginPath(); g.arc(x + s * 1.05, y + s * .45, s * .28, -1.4, 1.4); g.stroke();
   if (kind === 0) { g.beginPath(); g.moveTo(x, y - 7); g.lineTo(x + s, y - 7); g.stroke(); }
-  if (kind === 1) g.fillRect(x, y - 8, s, 8);
-  if (kind >= 2) { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + s * .2, y - 16, x + s * .55, y - 11); g.quadraticCurveTo(x + s * .8, y - 20, x + s, y); g.fill(); }
-  if (kind === 3) { g.font = "700 20px Arial"; g.fillText("✻", x - 12, y - 6); }
+  if (kind === 1) { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + s / 2, y - 14, x + s, y); g.fill(); }
+  if (kind >= 2) { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + s * .1, y - 15, x + s * .45, y - 11); g.quadraticCurveTo(x + s * .75, y - 22, x + s, y); g.fill(); }
+  if (kind === 3) { g.font = "700 22px Arial"; g.fillText("✻", x - 14, y - 8); }
 }
 function drawPanel(lcd = "", tap = "", t = 0) {
   const g = panelCtx; g.textAlign = "center"; g.textBaseline = "middle"; g.shadowBlur = 0;
-  const grd = g.createLinearGradient(0, 0, 0, PH); grd.addColorStop(0, "#111215"); grd.addColorStop(1, "#060607");
+  const grd = g.createLinearGradient(0, 0, 0, PH); grd.addColorStop(0, "#0e0f12"); grd.addColorStop(1, "#040405");
   g.fillStyle = grd; g.fillRect(0, 0, PW, PH);
-  const W = "#f4f6fa", F = "#4d535c", glow = (on) => { g.shadowColor = "#ffffff"; g.shadowBlur = on ? 18 : 0; };
-  // top icons
+  const ON = "#f2f6ff", BLUE = "#86a2ec", DIM = "#33405f", PRINT = "#d7dbe3";
+  const lit = (on, active) => { g.shadowColor = "#9fb8ff"; g.shadowBlur = on ? 16 : 0; return on ? ON : active ? BLUE : DIM; };
+  const mode = DR.btn === "coffee" ? "coffee" : DR.btn === "espresso" ? "espresso" : DR.btn === "hot water" ? "hotwater" : "";
+  const pulse = (k) => tap === k ? .5 + .5 * Math.sin(t * 6) : 0;
+  // top function icons
   for (const [k, x] of [["grind", 175], ["espresso", 444], ["coffee", 909], ["froth", 1177]]) {
-    const on = tap === k || (k === "froth" && (tap === "milktype" || tap === "froth")) || (k === DR.btn && ["espresso", "coffee", "brew", "grind"].includes(tap)) || (k === "grind" && tap === "grind");
-    const lit = on || k !== "coffee";
-    glow(on); g.strokeStyle = lit ? W : F; g.lineWidth = 3; g.beginPath(); g.arc(x, 52, 22, 0, 7); g.stroke();
-    g.fillStyle = lit ? W : F;
-    if (k === "grind") { g.beginPath(); g.ellipse(x, 52, 6, 10, .4, 0, 7); g.fill(); }
-    else if (k === "espresso") { g.fillRect(x - 9, 45, 14, 13); g.fillRect(x + 5, 48, 5, 6); }
-    else if (k === "coffee") { g.beginPath(); g.arc(x, 52, 9, 0, 7); g.stroke(); }
-    else { g.fillRect(x - 7, 44, 14, 16); }
-    g.shadowBlur = 0; g.font = "500 28px Arial"; g.fillText(k, x, 99);
+    const on = k === mode || (k === "froth" && DR.fr) || (k === "grind" && mode === "espresso");
+    g.shadowBlur = 0; g.strokeStyle = on ? "#8fa9f0" : "#3b4766"; g.lineWidth = 3; g.beginPath(); g.arc(x, 52, 24, 0, 7); g.stroke();
+    g.fillStyle = on ? "#8fa9f0" : "#3b4766";
+    if (k === "grind") { g.beginPath(); g.ellipse(x, 52, 7, 11, .35, 0, 7); g.fill(); }
+    else if (k === "espresso") { g.fillRect(x - 10, 44, 15, 14); g.strokeStyle = g.fillStyle; g.beginPath(); g.arc(x + 7, 51, 4, -1.5, 1.5); g.stroke(); }
+    else if (k === "coffee") { g.fillRect(x - 9, 48, 15, 12); g.beginPath(); g.moveTo(x - 2, 38); g.lineTo(x + 2, 45); g.lineTo(x - 6, 45); g.fill(); }
+    else { g.fillRect(x - 8, 48, 15, 12); g.beginPath(); g.arc(x - 1, 46, 7, Math.PI, 0); g.fill(); }
+    g.fillStyle = PRINT; g.font = "500 28px Arial"; g.fillText(k, x, 99);
   }
-  g.font = "800 66px Arial"; g.fillStyle = W; g.fillText("NINJA", 677, 62);
-  // strength dashes
-  for (let i = 0; i < 5; i++) { g.fillStyle = i < 3 ? W : "#2b2f36"; g.fillRect(548 + i * 54, 140, 40, 9); }
-  // dividers
-  g.fillStyle = "#2a2d33"; g.fillRect(337, 140, 2, 160); g.fillRect(1022, 140, 2, 160);
+  // chrome NINJA badge
+  { const mg = g.createLinearGradient(0, 35, 0, 90); mg.addColorStop(0, "#ffffff"); mg.addColorStop(.5, "#a9adb4"); mg.addColorStop(1, "#eceef1"); g.fillStyle = mg; g.font = "800 66px Arial"; g.fillText("NINJA", 677, 64); }
   // grind size
-  g.fillStyle = W; g.font = "500 19px Arial"; g.fillText("grind size", 182, 150);
-  const gs = DR.btn === "coffee" ? "14" : "10";
-  g.font = "700 78px 'Courier New', monospace"; g.fillText(gs, 104, 208); g.fillText(gs, 256, 208);
-  g.font = "500 21px Arial"; g.fillText("current", 104, 266); g.fillText("recommended", 256, 266);
-  // espresso style list
-  const st = ["ristretto", "espresso", "lungo", "over ice", "cold-pressed"];
-  const sel = DR.btn === "espresso" ? DR.sty : "espresso";
-  st.forEach((w, k) => { const on = w === sel; glow(on && !!tap); g.fillStyle = on ? W : F; g.font = (on ? "700 " : "500 ") + "22px Arial"; g.fillText(w, 444, 162 + k * 28); });
+  g.fillStyle = BLUE; g.font = "600 20px Arial"; g.fillText("grind size", 182, 150);
+  const gs = mode === "coffee" ? "14" : DR.sty === "cold-pressed" ? "8" : "10";
+  g.font = "700 76px 'Courier New', monospace"; g.fillStyle = mode === "espresso" ? ON : DIM; g.fillText(gs, 104, 208); g.fillStyle = mode === "espresso" ? "#dfe8ff" : DIM; g.fillText(gs, 256, 208);
+  g.fillStyle = BLUE; g.font = "600 21px Arial"; g.fillText("current", 104, 264); g.fillText("recommended", 256, 264);
+  g.fillStyle = "#c9cfdb"; g.fillRect(337, 140, 3, 175); g.fillRect(1022, 140, 3, 175);
+  // espresso styles
+  ["ristretto", "espresso", "lungo", "americano", "cold-pressed"].forEach((w, k) => { const on = mode === "espresso" && DR.sty === w; g.fillStyle = lit(on, mode === "espresso"); g.font = (on ? "800 " : "600 ") + "25px Arial"; g.fillText(w, 444, 160 + k * 32); });
+  // espresso sizes: single / double / luxe
+  const esz = /quad|luxe|4/.test(DR.size || "") ? 2 : /single|1/.test(DR.size || "") ? 0 : 1;
+  [["single", 585], ["double", 677], ["luxe", 769]].forEach(([w, x], k) => { const on = mode === "espresso" && k === esz, c = lit(on, mode === "espresso" || k === 2 && mode === "coffee");
+    g.strokeStyle = c; g.lineWidth = 3; g.beginPath();
+    if (k === 0) g.rect(x - 16, 202, 32, 7); else if (k === 1) { g.moveTo(x - 18, 194); g.lineTo(x + 18, 194); g.lineTo(x + 15, 214); g.lineTo(x - 15, 214); g.closePath(); } else { g.moveTo(x - 17, 182); g.lineTo(x + 17, 182); g.lineTo(x + 13, 216); g.lineTo(x - 13, 216); g.closePath(); }
+    g.stroke(); g.fillStyle = c; g.font = (on ? "800 " : "600 ") + "19px Arial"; g.fillText(w, x, 240); });
   g.shadowBlur = 0;
-  // size icons
-  const sizes = ["single", "double", "quad"]; const sz = /quad|4/.test(DR.size || "") ? 2 : /single|1/.test(DR.size || "") ? 0 : 1;
-  sizes.forEach((w, k) => { const x = 600 + k * 77, on = k === sz; g.strokeStyle = on ? W : F; g.lineWidth = 3; g.strokeRect(x - 13, 198 + (2 - k) * 3, 26, 18 + k * 3); g.fillStyle = on ? W : F; g.font = "500 18px Arial"; g.fillText(w, x, 252); });
-  // coffee list (faint unless coffee)
-  ["classic", "rich", "over ice", "cold brew"].forEach((w, k) => { const on = DR.btn === "coffee" && (DR.sty || "classic") === w; g.fillStyle = on ? W : F; g.font = "500 22px Arial"; g.fillText(w, 909, 162 + k * 28); });
-  // status text
-  if (lcd) { glow(true); g.fillStyle = "#ffffff"; g.font = "700 22px Arial"; g.fillText(lcd.slice(0, 30), 677, 300); g.shadowBlur = 0; }
-  // froth cups
-  const fr = ["steamed", "thin froth", "thick froth", "cold foam", "extra thick"];
-  fr.forEach((w, j) => { const on = DR.fr === w; glow(on); cupIcon(g, 1060 + j * 48, 196, 30, j === 3 ? 3 : j === 4 ? 2 : j, on); });
+  // coffee styles
+  ["classic", "rich", "over ice", "cold brew"].forEach((w, k) => { const on = mode === "coffee" && DR.sty === w; g.fillStyle = lit(on, mode === "coffee"); g.font = (on ? "800 " : "600 ") + "25px Arial"; g.fillText(w, 909, 160 + k * 32); });
+  // oz scale
+  const oz = parseInt(DR.size) || 0;
+  [6, 8, 10, 12, 14, 16, 18].forEach((n, k) => { const on = mode === "coffee" && n === oz; g.fillStyle = lit(on, mode === "coffee"); g.font = (on ? "800 " : "600 ") + "24px Arial"; g.fillText(String(n), 792 + k * 37, 322); });
   g.shadowBlur = 0;
-  // dots
-  [[233, 2], [413, 3]].forEach(([x, n]) => { for (let i = 0; i < 3; i++) { g.fillStyle = i < n ? W : "#2b2f36"; g.beginPath(); g.arc(x + i * 22, 318, 6, 0, 7); g.fill(); } });
-  ["dairy", "plant-based"].forEach((w, k) => { const on = DR.mtype === w; glow(on && (tap === "milktype" || tap === "froth")); g.fillStyle = on ? W : F; g.font = (on ? "700 " : "500 ") + "22px Arial"; g.fillText(w, 1090, 290 + k * 30); });
+  // froth presets
+  const FR = ["steamed", "thin froth", "thick froth", "cold foam", "iced"];
+  FR.forEach((w, j) => { const on = DR.fr === w; cupIcon(g, 1052 + j * 50, 190, 30, j, lit(on, !!DR.fr)); });
   g.shadowBlur = 0;
+  ["dairy", "plant-based"].forEach((w, k) => { const on = !!DR.fr && DR.mtype === w; g.fillStyle = lit(on, !!DR.fr); g.font = (on ? "800 " : "600 ") + "23px Arial"; g.fillText(w, 1090, 282 + k * 30); });
+  g.shadowBlur = 0;
+  // strength dots
+  for (let i = 0; i < 3; i++) { g.fillStyle = mode === "espresso" || mode === "coffee" ? (i < 2 ? "#a9bdf5" : "#4d5f8f") : DIM; g.beginPath(); g.arc(242 + i * 22, 318, 6, 0, 7); g.fill(); }
   // knob labels
-  g.font = "600 21px Arial";
-  [["start grind", "grind"], ["temp", "hotwater"], ["strength", "strength"], ["size", "size"], ["milk type", "milktype"], ["start froth", "froth"]].forEach(([w, k]) => { g.fillStyle = tap === k ? "#ffd27a" : (w === "temp" || w === "milk type" ? W : F); g.fillText(w, KX[k], 362); });
-  g.fillStyle = tap === "brew" ? "#ffd27a" : F; g.fillText("start brew", 677, 312);
-  if (tap && KX[tap]) { g.strokeStyle = `rgba(255,200,90,${.55 + .45 * Math.sin(t * 6)})`; g.lineWidth = 7; g.beginPath(); g.arc(KX[tap], KY, tap === "brew" ? 104 : 56, 0, 7); g.stroke(); }
+  g.font = "700 22px Arial";
+  [["start grind", "grind"], ["strength", "strength"], ["hot water", "hotwater"], ["size", "size"], ["milk type", "milktype"], ["start froth", "froth"]].forEach(([w, k]) => { g.fillStyle = tap === k ? "#ffffff" : BLUE; g.fillText(w, KX[k] - (k === "size" ? 18 : 0), 365); });
+  g.strokeStyle = BLUE; g.lineWidth = 2.5; g.beginPath(); g.arc(KX.size + 40, 365, 15, 0, 7); g.stroke(); g.fillStyle = BLUE; g.font = "700 14px Arial"; g.fillText("oz", KX.size + 40, 366);
+  g.font = "700 22px Arial"; g.fillStyle = tap === "brew" ? "#ffffff" : BLUE; g.fillText("start brew", 677, 296);
+  // active knob halo (the blue ring lights when that control is used)
+  if (tap && KX[tap]) { const p = .55 + .45 * Math.sin(t * 6); g.strokeStyle = `rgba(150,180,255,${p})`; g.lineWidth = 8; g.shadowColor = "#9fb8ff"; g.shadowBlur = 22; g.beginPath(); g.arc(KX[tap], KY, tap === "brew" ? 104 : 56, 0, 7); g.stroke(); g.shadowBlur = 0; }
   panelTex.needsUpdate = true;
 }
 function lathe(points, m) { return new THREE.Mesh(new THREE.LatheGeometry(points.map(p => new THREE.Vector2(p[0], p[1])), 48), m); }
@@ -772,7 +783,8 @@ function build() {
     const m = new THREE.Mesh(knobG, [chrome, knobTop, chrome]); m.scale.set(r, 1.1, r); m.rotation.x = Math.PI / 2; m.position.set(kx(KX[k]), ky, PANZ + .7); m.castShadow = true; scene.add(m);
   }
   const dial = new THREE.Mesh(new THREE.CylinderGeometry(2.05, 2.15, 2.2, 64), [chrome, knobTop, chrome]);
-  dial.rotation.x = Math.PI / 2; dial.position.set(kx(KX.brew), ky, PANZ + 1.2); dial.castShadow = true; scene.add(dial); P.dial = dial;
+  dial.rotation.x = Math.PI / 2; dial.position.set(kx(KX.brew), ky, PANZ + 1.2);
+  [[KX.brew, 2.45], [KX.froth, 1.4]].forEach(([cx, r]) => { const kr = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 1.4, 64), new THREE.MeshStandardMaterial({ color: "#16171a", metalness: .6, roughness: .45 })); kr.rotation.x = Math.PI / 2; kr.position.set(kx(cx), ky, PANZ + .55); scene.add(kr); }); dial.castShadow = true; scene.add(dial); P.dial = dial;
   // power / descale / clean / purge bars
   [[-13.2, "power"], [-9.2, "descale"], [9.4, "clean"], [13.4, "purge"]].forEach(([x, w]) => {
     rbox(3.6, .45, .5, .2, chrome, x, 31.35, 14.15);
