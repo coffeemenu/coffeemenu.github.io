@@ -11,6 +11,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Rubik,system-ui,sans-serif;margin:0;line-height:1.05}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.szw{margin:14px 0 2px}.szw small{display:block;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:12px;color:var(--soft);margin-bottom:6px}.sz{display:flex;flex-wrap:wrap;gap:8px}.szb{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 15px Rubik,sans-serif;cursor:pointer}.szb[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 </style></head><body>
 <style>
 header{background:linear-gradient(160deg,#3A2416,#1E130C);color:#F3DDB5;padding:28px 16px 24px}
@@ -156,10 +157,11 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:24px 16px 40px
 @keyframes puff{from{transform:translate(0,0) scale(.6);opacity:.8}to{transform:translate(10px,-50px) scale(1.6);opacity:0}}
 @keyframes tamp{0%,100%{transform:rotate(0)}40%,60%{transform:rotate(-55deg)}}
 @keyframes ring{from{r:10;opacity:1}to{r:26;opacity:0}}
+.pipw{position:absolute;left:10px;top:10px;z-index:3;width:min(34%,230px);border-radius:16px;overflow:hidden;box-shadow:0 6px 22px rgb(0 0 0/.35);background:#e9e4dc;pointer-events:none}.pipw span{position:absolute;left:8px;top:7px;font:800 11px Rubik,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#5a4a3c;background:rgb(255 255 255/.75);padding:3px 8px;border-radius:99px}.pipw canvas{display:block;width:100%;height:auto;aspect-ratio:1}
 </style>
 <div id="sim" role="dialog" aria-modal="true" aria-labelledby="simt"><div class="sbox">
 <div class="stage" id="stage">
-<div id="three" style="position:absolute;inset:0;border-radius:18px;overflow:hidden"></div>
+<div class="pipw" id="pipw"><span>In your glass</span><canvas id="spip" width="560" height="560"></canvas></div><div id="three" style="position:absolute;inset:0;border-radius:18px;overflow:hidden"></div>
 <svg id="m" viewBox="0 0 520 520" aria-label="Animated Ninja Luxe Café Pro making your drink" role="img">
 <defs>
 <linearGradient id="ss" x1="0" x2="1"><stop offset="0" stop-color="#8d969e"/><stop offset=".18" stop-color="#eef1f3"/><stop offset=".5" stop-color="#b9c0c6"/><stop offset=".8" stop-color="#e6e9ec"/><stop offset="1" stop-color="#7f888f"/></linearGradient>
@@ -292,16 +294,54 @@ function drawMilk(){
   $("mtip").textContent = mk ? MK[mk][2] + (have.has(mk) ? "" : " Tick it under My ingredients when you have it.") : "Pick a milk to switch all 50 recipes to it, with machine settings and tips.";
 }
 function drawChips(){ chips.innerHTML = F.map(([k,l]) => `<button type="button" data-k="${k}" aria-pressed="${k===f}">${l}</button>`).join("") }
+// ---- size customising: only for drinks whose whole recipe scales cleanly
+const SIZE = (() => { try { return JSON.parse(localStorage.getItem("cf-size") || "{}"); } catch (e) { return {}; } })();
+const OPEN = new Set();
+const FRQ = { "½": .5, "¼": .25, "¾": .75, "⅓": 1 / 3, "⅔": 2 / 3 };
+const pq = s => { let v = 0; const m = String(s).match(/(\d+(?:\.\d+)?)?\s*([½¼¾⅓⅔])?/); if (m && m[1]) v += +m[1]; if (m && m[2]) v += FRQ[m[2]]; return v; };
+const fq = v => { v = Math.round(v * 4) / 4; const w = Math.floor(v), r = v - w; const s = r === .25 ? "¼" : r === .5 ? "½" : r === .75 ? "¾" : ""; return ((w || !s ? String(w) : "") + s) || "0"; };
+const QRE = /((?:\d+(?:\.\d+)?)?[½¼¾⅓⅔]?)\s*(tbsp|tsp|oz|packets?|pumps?)\b/g;
+function milkOz(d) { for (const x of d.i) { if (/^foam/i.test(x)) continue; const m = x.match(/(\d+)\s*oz[^,]*milk/i); if (m) return +m[1]; } return 0; }
+function sizeInfo(d) {
+  const btn = d.m[0], mo = milkOz(d);
+  if (d.k === "frap" || !["espresso", "coffee"].includes(btn)) return null;
+  if (btn === "espresso" && mo < 4) return null;
+  const shot = d.m[2] === "single" ? 1 : 2;
+  const base = !d.hot ? 16 : btn === "espresso" ? shot + mo : (parseInt(d.m[2]) || 10) + (mo || 0);
+  const opts = !d.hot ? [12, 16] : btn === "espresso" ? [6, 8, 12] : [6, 8, 10, 12];
+  return { base, opts: [...new Set([...opts, base])].sort((a, b) => a - b), mo, shot };
+}
+function sized(d) {
+  const n = D.indexOf(d), oz = SIZE[n], inf = sizeInfo(d); if (!oz || !inf || oz === inf.base) return d;
+  const r = oz / inf.base, btn = d.m[0];
+  const shots = btn === "espresso" ? (d.hot ? (oz <= 8 ? 1 : 2) : (oz <= 12 ? 1 : 2)) : 0;
+  const newMilk = btn === "espresso" && d.hot ? oz - shots : Math.max(1, Math.round(inf.mo * r));
+  const sc = (s, milk) => s.replace(QRE, (all, q, u) => { if (!q) return all; const v = pq(q); if (u === "oz" && milk) return `${newMilk} oz`; return `${fq(v * r)} ${u}`; });
+  const isMilk = x => !/^foam/i.test(x) && /\d+\s*oz[^,]*milk/i.test(x);
+  const m = [...d.m];
+  if (btn === "espresso") m[2] = shots === 1 ? "single" : "double";
+  else { const brew = Math.max(6, Math.min(18, Math.round((oz - (inf.mo ? newMilk : 0)) / 2) * 2)); m[2] = `${brew} oz`; }
+  const swap = s => btn === "espresso" ? s.replace(/\b(double|single)\b/g, m[2]) : s;
+  const i = d.i.map(x => sc(x, isMilk(x)));
+  const s = d.s.map(x => swap(inf.mo ? x.replace(new RegExp(`\\b${inf.mo}\\s*oz(?=[^.]*milk)`, "g"), `${newMilk} oz`) : x));
+  const sw2 = d.sw.replace(/^([\d½¼¾]+)(\s*packets?)/, (a, q, u) => `${fq(pq(q) * r)}${u}`).replace(/\(or ([\d½¼¾]+) tsp/, (a, q) => `(or ${fq(pq(q) * r)} tsp`);
+  return { ...d, n: `${d.n} · ${oz} oz`, m, i, s, sw: sw2, _oz: oz };
+}
+function sizeUI(d, idx) {
+  const inf = sizeInfo(d); if (!inf) return "";
+  const cur = SIZE[idx] || inf.base;
+  return `<div class="szw"><small>Size</small><div class="sz" role="group" aria-label="Cup size">${inf.opts.map(o => `<button type="button" class="szb" data-n="${idx}" data-oz="${o}" aria-pressed="${o === cur}">${o} oz${o === inf.base ? " · original" : ""}</button>`).join("")}</div></div>`;
+}
 function draw(){
   const can = D.filter(d => !missing(d).length).length;
   $("have").textContent = have.size + " ticked · you can make " + can;
   const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
   const hits = D.filter(d => pass(d) && words.every(w => [d.n,d.c,d.ch,d.f,d.m.join(" "),d.i.join(" "),d.hot?"hot":"iced cold"].join(" ").toLowerCase().includes(w)));
   count.textContent = (f === "can" ? `You can make ${hits.length} of ${D.length} drinks` : `${hits.length} ${hits.length === 1 ? "drink" : "drinks"} · you can make ${can} of ${D.length}`);
-  list.innerHTML = hits.length ? hits.map(d => { const m = missing(d); return `<details class="d"><summary><span class="pic" style="background:${tint(d)}"><span>${d.svg}</span></span><span class="nm"><b>${esc(d.n)}</b><span>${esc(d.c)} · ${esc(d.ch)}</span></span><span class="tag${m.length?" n":""}">${m.length?"Need "+m.length:"Can make"}</span></summary><div class="body"><div class="big" style="background:${tint(d)}"><span>${d.svg}</span></div>
+  list.innerHTML = hits.length ? hits.map(d0 => { const idx = D.indexOf(d0), d = sized(d0); const m = missing(d0); return `<details class="d" data-n="${idx}"${OPEN.has(idx) ? " open" : ""}><summary><span class="pic" style="background:${tint(d)}"><span>${d.svg}</span></span><span class="nm"><b>${esc(d.n)}</b><span>${esc(d.c)} · ${esc(d.ch)}</span></span><span class="tag${m.length?" n":""}">${m.length?"Need "+m.length:"Can make"}</span></summary><div class="body"><div class="big" style="background:${tint(d)}"><span>${d.svg}</span></div>
   ${m.length?`<p class="miss">You still need: ${esc(m.map(x=>x==="milk"&&mk?MK[mk][0]:NAME[x]).join(", "))}</p>`:""}${mnote(d)}
   <div class="set"><div><small>Button</small><span class="vi">${ico(d.m[0])}<b>${esc(d.m[0])}</b></span></div><div><small>Style</small><b>${esc(d.m[1])}</b></div><div><small>Size</small><b>${esc(d.m[2])}</b></div><div><small>Froth</small><span class="vi">${ico(fk(d.f))}<b>${esc(d.f)}</b></span>${d.r.includes("milk")?`<small style="text-transform:none;margin-top:2px">milk type: ${mk?MK[mk][1]:"dairy"}</small>`:""}</div></div>
-  <button type="button" class="start" data-n="${D.indexOf(d)}">▶ Start: show me how</button><button type="button" class="gbtn" data-n="${D.indexOf(d)}">✨ Glass view</button>
+  ${sizeUI(d0, idx)}<button type="button" class="start" data-n="${idx}">▶ Start: show me how</button><button type="button" class="gbtn" data-n="${idx}">✨ Glass view</button>
   <h3>Ingredients</h3><ul>${d.i.map(x=>`<li>${esc(sw(x))}</li>`).join("")}</ul>
   <h3>Steps</h3><ol>${d.s.map(x=>`<li>${esc(sw(x))}</li>`).join("")}</ol>
   <p class="sw"><b>Sweetener:</b> ${esc(d.sw)}</p></div></details>`}).join("")
@@ -315,6 +355,8 @@ pin.addEventListener("click", e => {
   save(); drawPantry(); drawMilk(); draw();
 });
 q.addEventListener("input", draw);
+list.addEventListener("toggle", e => { const el = e.target; if (!el.matches || !el.matches("details.d")) return; const n = +el.dataset.n; el.open ? OPEN.add(n) : OPEN.delete(n); }, true);
+list.addEventListener("click", e => { const b = e.target.closest(".szb"); if (!b) return; const n = +b.dataset.n, oz = +b.dataset.oz, inf = sizeInfo(D[n]); if (inf && oz === inf.base) delete SIZE[n]; else SIZE[n] = oz; try { localStorage.setItem("cf-size", JSON.stringify(SIZE)); } catch (e2) {} OPEN.add(n); draw(); const el = list.querySelector(`.szb[data-n="${n}"][data-oz="${oz}"]`); if (el) el.focus(); });
 const SIM = (() => {
   const $s = id => document.getElementById(id), svg = $s("m");
   const TAP = {grind:[135,155], espresso:[190,155], coffee:[330,155], froth:[385,155], brew:[260,158], hotwater:[160,140], milktype:[360,140]};
@@ -322,6 +364,9 @@ const SIM = (() => {
   let S = [], i = 0, timer = null, d = null, rot = -14;
   const COL = {esp:"#2B150A", cof:"#3A2214", latte:"#C9A27A", mocha:"#8A5A3B", matcha:"#8DB255", frap:"#C9A27A", water:"#6A4228"};
   function ozOf(re) { for (const x of d.i) { const m = x.match(re); if (m) return +m[1]; } return 0; }
+  const ozJf = oz => { const P = [[0, 0], [2, .8], [5, 2], [8, 3.4], [12, 5], [16, 6.6]]; for (let k = 1; k < P.length; k++) if (oz <= P[k][0]) { const [a, ya] = P[k - 1], [b, yb] = P[k]; return (ya + (yb - ya) * (oz - a) / (b - a)) / 11; } return .6; };
+  const lineName = oz => oz <= 2.5 ? "the 2 oz line" : oz <= 5.5 ? "the 5 oz CAPPUCCINO line" : oz <= 8.5 ? "the 8 oz LATTE line" : "the 12 oz line";
+  const GRIND = {ristretto:10, espresso:10, lungo:10, americano:10, "cold-pressed":7, classic:23, rich:22, "over ice":22, "cold brew":21};
   function build() {
     const L = []; const iced = !d.hot; const [btn, sty, size] = d.m; const fr = fk(d.f);
     const milkName = mk ? MK[mk][0] : "milk"; const mtype = mk ? MK[mk][1] : "dairy";
@@ -335,8 +380,9 @@ const SIM = (() => {
     const kind = iced ? 2 : (btn === "espresso" && !fr && !mainOz) ? 0 : 1;      // 0 small glass on rest · 1 mug on tray · 2 tall glass on tray
     const shot = kind === 0 ? .45 : kind === 1 ? .2 : .14, brewLvl = kind === 2 ? .5 : .7;
     const mixCol = isMatcha ? COL.matcha : isMocha ? COL.mocha : (btn === "coffee" ? COL.water : COL.latte);
-    const st = {pf:"rest", cup:0, big:kind, cpos:"brew", ice:0, sauce:0, syr:0, lvl:0, ml:0, col:base, foam:0, jug:1, jf:0, jfoam:0, jpos:"wand", mpour:0, stir:0, grind:0, tamp:0, brew:0, froth:0, hot:1, tap:"", lcd:"LUXE CAFÉ PRO", puck:0, handle:kind === 1, top:0};
-    const add = (t, ch) => { Object.assign(st, {tap:"", grind:0, tamp:0, brew:0, froth:0, mpour:0, stir:0, syr:0}, ch); L.push({t, s:{...st}}); };
+    const GR = GRIND[sty] || 10, G0 = GR >= 20 ? 16 : GR === 10 ? 14 : 10;
+    const st = {gcur:G0, grec:10, wheel:0, pf:"rest", cup:0, big:kind, cpos:"brew", ice:0, sauce:0, syr:0, lvl:0, ml:0, col:base, foam:0, jug:1, jf:0, jfoam:0, jpos:"wand", mpour:0, stir:0, grind:0, tamp:0, brew:0, froth:0, hot:1, tap:"", lcd:"LUXE CAFÉ PRO", puck:0, handle:kind === 1, top:0};
+    const add = (t, ch) => { Object.assign(st, {tap:"", grind:0, tamp:0, brew:0, froth:0, mpour:0, stir:0, syr:0, wheel:0}, ch); L.push({t, s:{...st}}); };
     add("Fill the water tank, add beans to the hopper and press power.", {lcd:"READY"});
     if (iced) add(frap ? "Fold up the cup rest. Put a tall 16 oz glass on the drip tray with 1 cup of ice (you'll blend it later)." : "Fold up the cup rest. Fill a tall 16 oz glass with ice and set it on the drip tray.", {cup:1, ice:1});
     else if (kind === 0) add("Put a small espresso glass on the raised cup rest.", {cup:1});
@@ -344,14 +390,18 @@ const SIM = (() => {
     if (sauce && !iced) add(`Pump ${sauce.toLowerCase()} into the mug.`, {sauce:1, syr:1});
     let lv = 0;
     if (btn === "espresso") {
-      add(`Press ESPRESSO. Turn the big dial until ${sty.toUpperCase()} lights up, and check the ${size.toUpperCase()} cup is lit.`, {tap:"espresso", lcd:`ESPRESSO · ${sty.toUpperCase()} · ${size.toUpperCase()}`});
+      add(`Press ESPRESSO. Turn the big dial until ${sty.toUpperCase()} lights up, and check the ${size.toUpperCase()} cup is lit. RECOMMENDED grind size shows ${GR}.`, {grec:GR, tap:"espresso", lcd:`ESPRESSO · ${sty.toUpperCase()} · ${size.toUpperCase()}`});
+      if (G0 !== GR) add(`Turn the grind-size wheel on the left side until CURRENT shows ${GR}, the same as RECOMMENDED.`, {wheel:1, gcur:GR, lcd:""});
       add("Slide the portafilter into the grinder cradle and press START GRIND. The scale stops it at the right dose.", {pf:"cradle", grind:1, tap:"grind", lcd:"GRINDING…"});
       add("Pull the tamping lever down hard until it stops. Do it twice.", {pf:"cradle", tamp:1, puck:1, lcd:"TAMP ×2"});
       add("Take the portafilter out and lock it into the brew head: insert, then turn to lock.", {pf:"head", lcd:"READY TO BREW"});
       lv = shot; add(`Press START BREW. Your ${sty} shot pours ${iced ? "over the ice" : "into the cup"}.`, {pf:"head", brew:1, tap:"brew", lvl:lv, col:COL.esp, lcd:"BREWING…"});
     } else if (btn === "coffee") {
-      add(`Press COFFEE. Turn the big dial until ${sty.toUpperCase()} lights up.`, {tap:"coffee", lcd:""});
+      add(`Press COFFEE. Turn the big dial until ${sty.toUpperCase()} lights up. RECOMMENDED grind size shows ${GR}.`, {grec:GR, tap:"coffee", lcd:""});
       add(`Turn the SIZE knob until ${parseInt(size) || 10} lights up on the oz scale.`, {tap:"size", lcd:""});
+      if (G0 !== GR) add(`Turn the grind-size wheel on the left side until CURRENT shows ${GR}, the same as RECOMMENDED.`, {wheel:1, gcur:GR, lcd:""});
+      add("Put the LUXE basket in the portafilter, slide it into the grinder cradle and press START GRIND.", {pf:"cradle", grind:1, tap:"grind", lcd:""});
+      add("Lock the portafilter into the brew head: insert, then turn to lock.", {pf:"head", puck:1, lcd:""});
       lv = (mainOz ? brewLvl * .7 : brewLvl); add(`Press START BREW. ${sty === "cold brew" ? "Cold brew" : "Coffee"} pours ${iced ? "over the ice" : "into the mug"}.`, {brew:1, tap:"brew", lvl:lv, col:COL.cof, lcd:"BREWING…"});
     } else if (btn === "hot water") {
       add("Press HOT WATER and run about 2 oz into the cup. Wait 1 minute.", {tap:"hotwater", brew:1, lvl:.12, col:"#B9D3E6", lcd:"HOT WATER"});
@@ -362,20 +412,20 @@ const SIM = (() => {
     const pourMix = (oz, what) => {
       add(`Slide the ${kind === 1 ? "mug" : "glass"} out from under the brew head and set it on the counter.`, {cpos:"side", pf:st.pf, lcd:"MOVE CUP"});
       const ml = Math.min(room, Math.max(.2, oz / (kind === 2 ? 16 : 12)));
-      add(`Pour the ${what} into the ${kind === 1 ? "mug" : "glass"}.`, {jpos:"pour", mpour:1, jf:0, jfoam:0, ml, lcd:"POUR"});
+      add(`Pour the ${what} into the ${kind === 1 ? "mug" : "glass"}.`, {mk:1, jpos:"pour", mpour:1, jf:0, jfoam:0, ml, lcd:"POUR"});
       add("Stir with a long spoon until the coffee and milk are fully mixed.", {jpos:"wand", stir:1, lvl:lv + ml, ml:0, col:mixCol, lcd:"MIX"});
       lv = lv + ml;
     };
     if (frap) {
-      add("Pour the glass with ice and the shot into a blender, add the milk and sauce, and blend 30–45 seconds. Pour it back into the glass.", {lvl:.85, col:isMocha ? COL.mocha : "#D7B48C", ice:0, lcd:"BLEND"});
+      add("Pour the glass with ice and the shot into a blender, add the milk and sauce, and blend 30–45 seconds. Pour it back into the glass.", {blend:1, lvl:.85, col:isMocha ? COL.mocha : "#D7B48C", ice:0, lcd:"BLEND"});
     } else if (fr) {
       const cold = fr === "cold foam";
       if (cold && mainOz) {
-        add(`Pour ${mainOz} oz cold ${milkName} into the milk jug.`, {jf:Math.min(.85, mainOz / 10), lcd:"MILK"});
+        add(`Pour cold ${milkName} into the milk jug up to ${lineName(mainOz)}.`, {jf:ozJf(mainOz), lcd:"MILK"});
         pourMix(mainOz, `cold ${milkName}`);
       }
       const oz = cold ? (foamOz || 4) : (mainOz || 8);
-      add(`Pour ${oz} oz ${cold ? "cold " : ""}${milkName} into the milk jug${cold && foamOz ? " (plus the syrup for the foam)" : ""} and set it on the froth base.`, {jpos:"wand", jf:Math.min(.9, oz / 10), lcd:"JUG IN PLACE"});
+      add(`Pour ${cold ? "cold " : ""}${milkName} into the milk jug up to ${lineName(oz)}${cold && foamOz ? " (plus the syrup for the foam)" : ""} and set it on the froth base.`, {jpos:"wand", jf:ozJf(oz), lcd:"JUG IN PLACE"});
       add(`Press MILK TYPE until ${mtype.toUpperCase()} lights, then turn the START FROTH knob until the ${fr} cup lights up.`, {tap:"milktype", lcd:`${mtype.toUpperCase()} · ${fr.toUpperCase()}`});
       add(`Press START FROTH. ${cold ? "It whisks without heat for cold foam." : "It heats and whisks the milk."}`, {tap:"froth", froth:1, hot:cold ? 0 : 1, jfoam:fr === "steamed" ? .08 : fr === "thin froth" ? .18 : .35, lcd:"FROTHING…"});
       if (cold) {
@@ -384,12 +434,12 @@ const SIM = (() => {
       } else {
         add(`Slide the ${kind === 1 ? "mug" : "glass"} out from under the brew head and set it on the counter.`, {cpos:"side", lcd:"MOVE CUP"});
         const ml = Math.min(room, .35);
-        add(`Pour the ${fr} ${milkName} into the ${kind === 1 ? "mug" : "glass"}, holding back the foam, then spoon the foam on top.`, {jpos:"pour", mpour:1, jf:0, jfoam:0, ml, foam:fr === "steamed" ? .04 : fr === "thin froth" ? .09 : .18, lcd:"POUR"});
+        add(`Pour the ${fr} ${milkName} into the ${kind === 1 ? "mug" : "glass"}, holding back the foam, then spoon the foam on top.`, {mk:1, jpos:"pour", mpour:1, jf:0, jfoam:0, ml, foam:fr === "steamed" ? .04 : fr === "thin froth" ? .09 : .18, lcd:"POUR"});
         add("Stir gently so the espresso and milk mix. The foam stays on top.", {jpos:"wand", stir:1, lvl:lv + ml, ml:0, col:mixCol, lcd:"MIX"});
       }
       add("Rinse the jug, set it back on the froth base and press PURGE.", {jpos:"wand", jf:0, jfoam:0, lcd:"PURGE"});
     } else if (/cold milk/.test(d.f) && mainOz) {
-      add(`Pour ${mainOz} oz cold ${milkName} into the milk jug.`, {jf:Math.min(.85, mainOz / 10), lcd:"MILK"});
+      add(`Pour cold ${milkName} into the milk jug up to ${lineName(mainOz)}.`, {jf:ozJf(mainOz), lcd:"MILK"});
       pourMix(mainOz, `cold ${milkName}`);
     } else if (all.includes("milk") && btn === "coffee") {
       add(`Pour a splash of ${milkName} into the milk jug.`, {jf:.2, lcd:"MILK"});
@@ -397,12 +447,12 @@ const SIM = (() => {
     }
     if (/drizzle|whipped|cocoa|crushed|kataifi|sprinkle|cinnamon/.test(all + " " + d.s.join(" ").toLowerCase()))
       add("Add the toppings: drizzle, whipped cream or a sprinkle, as the recipe says.", {top:1, lcd:"FINISH"});
-    if (btn === "espresso") add("Knock out the used puck and rinse the portafilter.", {pf:"rest", puck:0, lcd:"CLEAN"});
+    if (btn === "espresso" || btn === "coffee") add(btn === "espresso" ? "Knock out the used puck and rinse the portafilter." : "Empty the used grounds from the luxe basket and rinse it.", {pf:"rest", puck:0, lcd:"CLEAN"});
     add(`Your ${d.n} is ready!`, {done:1, lcd:"ENJOY"});
     return L;
   }
   function render() {
-    const s = S[i].s;
+    const s = S[i].s; if (window.GLASS) window.GLASS.pipStep(s);
     svg.classList.toggle("grinding", !!s.grind); svg.classList.toggle("tamping", !!s.tamp);
     svg.classList.toggle("brewing", !!s.brew); svg.classList.toggle("frothing", !!s.froth); svg.classList.toggle("hot", !!s.hot);
     $s("st1").setAttribute("stroke", s.col); $s("st2").setAttribute("stroke", s.col);
@@ -429,7 +479,7 @@ const SIM = (() => {
   function go(n) { i = Math.max(0, Math.min(S.length - 1, n)); render(); }
   function stop() { clearInterval(timer); timer = null; $s("sauto").textContent = "▶ Play all"; }
   function open(drink) {
-    d = drink; S = build(); i = 0; stop();
+    d = drink; S = build(); i = 0; stop(); if (window.GLASS) window.GLASS.pipStart(d, $s("spip"));
     $s("simt").textContent = d.n; $s("simsub").textContent = `${d.c} · ${mk ? "with " + MK[mk][0] : "as written"} · on your Ninja Luxe Café Pro`;
     $s("dk").innerHTML = d.svg; $s("dname").textContent = d.n;
     $s("sim").classList.add("on"); document.body.style.overflow = "hidden";
@@ -439,7 +489,7 @@ const SIM = (() => {
     if (N3 && N3.ok) { $s("sstore").hidden = false; svg.style.display = "none"; $s("hint").textContent = "Drag to look around · pinch or scroll to zoom"; }
     render(); $s("snext").focus();
   }
-  function close() { stop(); $s("sim").classList.remove("on"); document.body.style.overflow = ""; }
+  function close() { stop(); if (window.GLASS) window.GLASS.pipStop(); $s("sim").classList.remove("on"); document.body.style.overflow = ""; }
   $s("snext").addEventListener("click", () => { stop(); go(i === S.length - 1 ? 0 : i + 1); });
   $s("sback").addEventListener("click", () => { stop(); go(i - 1); });
   $s("sclose").addEventListener("click", close);
@@ -460,11 +510,11 @@ const SIM = (() => {
   tilt();
   return {open};
 })();
-list.addEventListener("click", e => { const b = e.target.closest(".start"); if (!b) return; SIM.open(D[+b.dataset.n]); });
+list.addEventListener("click", e => { const b = e.target.closest(".start"); if (!b) return; SIM.open(sized(D[+b.dataset.n])); });
 
 const GLASS = (() => {
   const $g = id => document.getElementById(id);
-  const cv = $g("glc"), g = cv.getContext("2d"), W = 760, H = 600;
+  const cvMain = $g("glc"), W = 760, H = 600; let cv = cvMain, g = cv.getContext("2d");
   const COLS = [[/pistachio/, "#a9c25e"], [/matcha/, "#86ad4f"], [/white choc/, "#efe2c8"], [/choc|mocha|cocoa/, "#5b3420"], [/caramel|dulce|toffee/, "#c27a2e"], [/vanilla|sugar cookie/, "#e6d2a0"], [/raspberry|strawberry/, "#c74a6b"], [/peppermint|coconut/, "#eef0ee"], [/brown sugar|cinnamon/, "#9b5b28"], [/cookie butter|hazelnut/, "#b9824a"], [/honey/, "#e0a83a"], [/pumpkin/, "#d9853b"], [/lavender/, "#b7a3d6"], [/maple/, "#c07a2a"]];
   const colOf = t => { t = t.toLowerCase(); for (const [re, c] of COLS) if (re.test(t)) return c; return "#c99a5a"; };
   const ESP = "#3a1c0b", MILK = "#f3eee4", FOAM = "#f6efe2";
@@ -474,7 +524,7 @@ const GLASS = (() => {
   const clean = s => s.replace(/\(.*?\)/g, "").replace(/^[\d½¼¾⅓⅔\/.\s-]+(?:tbsp|tsp|oz|cups?|pumps?|packets?)?\s*/i, "").replace(/\s*\+.*$/, "").trim();
   const amt = s => { const m = s.match(/^([\d½¼¾⅓⅔\/.\s-]+(?:tbsp|tsp|oz|cups?|pumps?|packets?)?)/i); return m ? m[1].trim() : ""; };
 
-  function plan(dr) {
+  function plan(dr, simOrder) {
     const all = (dr.i.join(" ") + " " + dr.n).toLowerCase(), L = [];
     const iced = !dr.hot, frap = dr.k === "frap", btn = dr.m[0], fr = (dr.f || "").toLowerCase();
     const mOz = (() => { for (const x of dr.i) { if (/^foam/i.test(x)) continue; const m = x.match(/(\d+)\s*oz[^,]*milk/i); if (m) return +m[1]; } return /milk/.test(all) ? 6 : 0; })();
@@ -502,6 +552,7 @@ const GLASS = (() => {
     const top = /whipped/.test(all) ? "whip" : /drizzle/.test(all) ? "drizzle" : /cocoa|cinnamon|crushed|kataifi|sprinkle|crumbs/.test(all) ? "dust" : "";
     if (top) L.push({ k: "top", top, word: top === "whip" ? "whipped" : top === "drizzle" ? "drizzle" : "finish", name: top === "whip" ? "Whipped cream" : top === "drizzle" ? `${/choc|mocha/.test(all) ? "Chocolate" : "Caramel"} drizzle` : /pistachio|kataifi/.test(all) ? "Pistachio crumbs" : /cinnamon/.test(all) ? "Cinnamon" : "Cocoa dust",
       amt: "to finish", col: top === "drizzle" ? (/choc|mocha/.test(all) ? "#4a2614" : "#c27a2e") : /pistachio|kataifi/.test(all) ? "#8fae4a" : "#6b3a1f", cap: "Finish it off." });
+    if (simOrder) { const R = hot ? { syr: 0, esp: 1, coffee: 1, matcha: 1, art: 2, top: 3 } : { ice: 0, blend: 1, esp: 2, coffee: 2, matcha: 2, syr: 3, milk: 4, foam: 5, top: 6 }; L.sort((a, b) => (R[a.k] ?? 9) - (R[b.k] ?? 9)); }
     let at = .6; L.forEach(l => { l.t0 = at; l.dur = l.k === "ice" ? 1.9 : l.k === "top" ? 2.2 : l.k === "art" ? 4.2 : 3; at += l.dur + .35; }); P = L; return at;
   }
   let total = 0;
@@ -574,8 +625,8 @@ const GLASS = (() => {
     if (lvl > .002) {
       const bodyCol = milk ? MILK : blend ? blend.col : base ? base.col : MILK;
       const lg = g.createLinearGradient(GX - 90, 0, GX + 90, 0); lg.addColorStop(0, bodyCol); lg.addColorStop(.5, "#ffffff00"); lg.addColorStop(1, bodyCol);
-      if (milk) { const mg = g.createLinearGradient(GX - 90, 0, GX + 90, 0); mg.addColorStop(0, "#ddd5c7"); mg.addColorStop(.3, "#fbf8f2"); mg.addColorStop(.62, "#f6f1e8"); mg.addColorStop(1, "#d6cdbd"); g.fillStyle = mg; }
-      else g.fillStyle = bodyCol;
+      if (milk && pm > .02) { const mg = g.createLinearGradient(GX - 90, 0, GX + 90, 0); mg.addColorStop(0, "#ddd5c7"); mg.addColorStop(.3, "#fbf8f2"); mg.addColorStop(.62, "#f6f1e8"); mg.addColorStop(1, "#d6cdbd"); g.fillStyle = mg; }
+      else g.fillStyle = blend && pl > 0 ? blend.col : base && pb > 0 ? base.col : bodyCol;
       g.globalAlpha = milk || blend ? 1 : .9; g.fillRect(GX - 100, surf, 200, IB - surf + 12); g.globalAlpha = 1;
       if (blend) { for (let i = 0; i < 90; i++) { const x = GX + ((i * 37) % 150) - 75, y = surf + ((i * 53) % Math.max(1, IB - surf)); g.fillStyle = i % 3 ? "rgba(255,255,255,.35)" : "rgba(90,55,30,.35)"; g.fillRect(x, y, 2.5, 2.5); } }
       // syrups: pool at bottom + swirling ribbons rising through the milk
@@ -585,7 +636,7 @@ const GLASS = (() => {
         if (milk) for (let r = 0; r < 3; r++) ribbon(l.col, GX + (r - 1) * 38 + j * 10, Math.max(surf + 8, IB - (IB - surf) * (.2 + .8 * sink)), IB, r * 1.7 + j, 26, 13 + r * 4, .75 * ps, t);
       });
       // espresso / coffee band on top marbling downward
-      if (base && pb > 0 && milk) {
+      if (base && pb > 0 && milk && pm > .02) {
         const bt = surf, bh = base.h * span * pb, mix = ease((t - base.t0 - .5) / 4);
         const eg = g.createLinearGradient(0, bt, 0, bt + bh * 1.25); eg.addColorStop(0, base.col); eg.addColorStop(.55, base.col + "d0"); eg.addColorStop(1, base.col + "00");
         g.fillStyle = eg; g.fillRect(GX - 100, bt, 200, bh * 1.25);
@@ -704,6 +755,31 @@ const GLASS = (() => {
     const cap = t > total ? `Your ${d.n} is ready. Enjoy!` : cur ? cur.cap : "Get your glass ready.";
     if ($g("glcap").textContent !== cap) $g("glcap").textContent = cap;
   }
+  // ---------- picture-in-picture inside barista mode, driven by the machine steps
+  const pip = { on: false, cv: null, g: null, P: [], hot: false, art: "rosetta", d: null, t: 0, target: 0, last: 0, raf: 0 };
+  function pipStart(drink, canvas) {
+    pip.cv = canvas; pip.g = canvas.getContext("2d"); pip.d = drink; art = "rosetta";
+    const keep = { P, hot, art, d }; plan(drink, true); pip.P = P; pip.hot = hot; pip.art = art; ({ P, hot, art, d } = keep);
+    pip.t = 0; pip.target = 0; pip.on = true; pip.last = performance.now(); cancelAnimationFrame(pip.raf); pipLoop();
+  }
+  function pipStep(s) {
+    if (!pip.on) return;
+    const ok = l => l.k === "ice" ? s.ice : l.k === "syr" ? s.sauce : ["esp", "coffee", "matcha"].includes(l.k) ? s.lvl > 0 : l.k === "milk" || l.k === "art" ? s.mk : l.k === "foam" ? s.foam > 0 : l.k === "top" ? s.top : l.k === "blend" ? s.blend : 0;
+    let n = 0; pip.P.forEach((l, i) => { if (ok(l)) n = i + 1; });
+    const tg = n ? pip.P[n - 1].t0 + pip.P[n - 1].dur : 0;
+    if (tg < pip.t) pip.t = tg; else if (n && pip.t < pip.P[n - 1].t0) pip.t = pip.P[n - 1].t0;
+    pip.target = s.done ? tg + 99 : tg;
+  }
+  function pipLoop() {
+    pip.raf = requestAnimationFrame(pipLoop);
+    const now = performance.now(), dt = Math.min(.1, (now - pip.last) / 1000); pip.last = now; pip.t = Math.min(pip.target, pip.t + dt);
+    const keep = { cv, g, P, hot, art, d }; cv = pip.cv; g = pip.g; P = pip.P; hot = pip.hot; art = pip.art; d = pip.d;
+    const vx = hot ? 60 : 55, vy = hot ? 105 : 95, vw = 470, sc = cv.width / vw;
+    g.setTransform(sc, 0, 0, sc, -vx * sc, -vy * sc);
+    backdrop(pip.t); hot ? hotCup(pip.t) : iced(pip.t);
+    ({ cv, g, P, hot, art, d } = keep);
+  }
+  function pipStop() { pip.on = false; cancelAnimationFrame(pip.raf); }
   function open(drink) {
     d = drink; art = "rosetta"; total = plan(d) + .2; $g("gln").textContent = d.n; $g("gl").classList.add("on"); document.body.style.overflow = "hidden";
     t0 = performance.now(); paused = false; $g("glp").textContent = "⏸ Pause"; cancelAnimationFrame(raf); frame(); $g("glx").focus();
@@ -714,10 +790,10 @@ const GLASS = (() => {
   $g("glp").addEventListener("click", () => { if (paused) { t0 = performance.now() - pauseAt * 1000; paused = false; $g("glp").textContent = "⏸ Pause"; } else { pauseAt = (performance.now() - t0) / 1000; paused = true; $g("glp").textContent = "▶ Play"; } });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && $g("gl").classList.contains("on")) close(); });
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) { /* still plays, the user can pause */ }
-  return { open, close };
+  return { open, close, pipStart, pipStep, pipStop };
 })();
 window.GLASS = GLASS;
-list.addEventListener("click", e => { const b = e.target.closest(".gbtn"); if (!b) return; GLASS.open(D[+b.dataset.n]); });
+list.addEventListener("click", e => { const b = e.target.closest(".gbtn"); if (!b) return; GLASS.open(sized(D[+b.dataset.n])); });
 
 drawPantry(); drawMilk(); drawChips(); draw();
 }
@@ -747,6 +823,7 @@ function brushed() {
   const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 }
 
+let GREC = 10, lastGc = -1;
 let DR = { btn: "", sty: "", size: "", fr: "", mtype: "dairy" };
 N.setDrink = (o) => { DR = o; };
 const PW = 1400, PH = 525, PANW = 31.2, PANH = 11.7, PANX = .3, PANY = 37.85, PANZ = 14.06;
@@ -789,8 +866,8 @@ function drawPanel(lcd = "", tap = "", t = 0) {
   { const mg = g.createLinearGradient(0, 35, 0, 90); mg.addColorStop(0, "#ffffff"); mg.addColorStop(.5, "#a9adb4"); mg.addColorStop(1, "#eceef1"); g.fillStyle = mg; g.font = "800 66px Arial"; g.fillText("NINJA", 677, 64); }
   // grind size
   g.fillStyle = BLUE; g.font = "600 20px Arial"; g.fillText("grind size", 182, 150);
-  const gs = mode === "coffee" ? "14" : DR.sty === "cold-pressed" ? "8" : "10";
-  g.font = "700 76px 'Courier New', monospace"; g.fillStyle = mode === "espresso" ? ON : DIM; g.fillText(gs, 104, 208); g.fillStyle = mode === "espresso" ? "#dfe8ff" : DIM; g.fillText(gs, 256, 208);
+  const gc = String(Math.round(C.gc ?? 10)), gr = String(GREC);
+  g.font = "700 76px 'Courier New', monospace"; g.fillStyle = gc === gr ? ON : "#ffd27a"; g.fillText(gc, 104, 208); g.fillStyle = "#dfe8ff"; g.fillText(gr, 256, 208);
   g.fillStyle = BLUE; g.font = "600 21px Arial"; g.fillText("current", 104, 264); g.fillText("recommended", 256, 264);
   g.fillStyle = "#c9cfdb"; g.fillRect(337, 140, 3, 175); g.fillRect(1022, 140, 3, 175);
   // espresso styles
@@ -950,6 +1027,19 @@ function dripTex() {
   g.font = "800 26px Arial"; ["EMPTY THE", "DRIP TRAY"].forEach((w, k) => g.fillText(w, 110, 148 + k * 30));
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
+const JUGLINES = [.8, 2, 3.4, 5];   // 2, 5, 8, 12 oz
+function jugTex() {
+  const cv = document.createElement("canvas"); cv.width = 768; cv.height = 512; const g = cv.getContext("2d");
+  const Y = y => (6.3 - y) / 6 * 512;
+  g.fillStyle = "#1d1e21"; g.strokeStyle = "#1d1e21"; g.lineWidth = 3; g.textBaseline = "middle";
+  const cup = (x, y, foam) => { g.beginPath(); g.moveTo(x, y - 14); g.lineTo(x + 26, y - 14); g.lineTo(x + 23, y + 14); g.lineTo(x + 3, y + 14); g.closePath(); g.stroke(); g.beginPath(); g.arc(x + 28, y - 1, 7, -1.4, 1.4); g.stroke(); if (foam) { g.beginPath(); g.moveTo(x, y - 14); g.quadraticCurveTo(x + 6, y - 26, x + 14, y - 22); g.quadraticCurveTo(x + 22, y - 28, x + 26, y - 14); g.fill(); } };
+  g.font = "600 34px Arial";
+  cup(250, (Y(2) + Y(3.4)) / 2, true); g.fillText("cappuccino", 300, (Y(2) + Y(3.4)) / 2 + 2);
+  cup(250, (Y(3.4) + Y(5)) / 2, false); g.fillText("latte", 300, (Y(3.4) + Y(5)) / 2 + 2);
+  g.font = "600 24px Arial"; g.fillStyle = "#3a3c40";
+  [["2 oz", .8], ["5 oz", 2], ["8 oz", 3.4], ["12 oz", 5]].forEach(([w, y]) => g.fillText(w, 560, Y(y) - 16));
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
 function build() {
   scene = new THREE.Scene();
   const pm = new THREE.PMREMGenerator(renderer);
@@ -1081,12 +1171,13 @@ function build() {
   [-1, 1].forEach(x => { const sp = new THREE.Mesh(new THREE.CylinderGeometry(.35, .25, 1.1, 12), chrome); sp.position.set(x * .9, -.5, 0); P.pf.add(sp); });
   const neck = new THREE.Mesh(new THREE.CylinderGeometry(.8, .8, 3, 16), chrome); neck.rotation.x = Math.PI / 2; neck.position.set(0, 1.3, 5); P.pf.add(neck);
   const hdl = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.05, 9, 32), gloss); hdl.rotation.x = Math.PI / 2 - .12; hdl.position.set(0, .8, 10.6); P.pf.add(hdl);
-  const cap = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.4, .7, 48), [chrome, new THREE.MeshStandardMaterial({ map: pinkBadge(), metalness: .9, roughness: .14 }), chrome]);
-  cap.rotation.x = Math.PI / 2 - .12; cap.position.set(0, .25, 15.3); P.pf.add(cap);
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(1.31, 1.31, .34, 64), [chrome, new THREE.MeshStandardMaterial({ map: pinkBadge(), metalness: .9, roughness: .14 }), chrome]);
+  cap.rotation.x = Math.PI / 2 - .12; cap.position.set(0, 1.36, 15.2);
+  { const rim = new THREE.Mesh(new THREE.TorusGeometry(1.3, .07, 10, 64), chrome); rim.rotation.x = -.12; rim.position.set(0, 1.35, 15.12); P.pf.add(rim); } P.pf.add(cap);
   { const rim = new THREE.Mesh(new THREE.TorusGeometry(4.05, .28, 10, 56), black); rim.rotation.x = Math.PI / 2; rim.position.y = 2.65; P.pf.add(rim);
     [1.2, 1.8].forEach(y => { const g2 = new THREE.Mesh(new THREE.TorusGeometry(3.6 + y * .17, .05, 6, 56), chrome); g2.rotation.x = Math.PI / 2; g2.position.y = y; P.pf.add(g2); });
     [-1, 1].forEach(sx => { const ear = new THREE.Mesh(new RoundedBoxGeometry(1.3, .5, 1, 2, .15), chrome); ear.position.set(sx * 4.6, 2.3, -.6); ear.rotation.y = sx * .3; P.pf.add(ear); });
-    const dot = new THREE.Mesh(new THREE.CircleGeometry(.16, 20), new THREE.MeshBasicMaterial({ color: "#ff4a1c" })); dot.rotation.x = -Math.PI / 2 + .12; dot.position.set(0, 2.05, 7.6); P.pf.add(dot); }
+    const dot = new THREE.Mesh(new THREE.CircleGeometry(.16, 20), new THREE.MeshBasicMaterial({ color: "#ff4a1c" })); dot.rotation.x = -Math.PI / 2 + .12; dot.position.set(0, 1.6, 7.6); P.pf.add(dot); }
   P.mound = new THREE.Mesh(new THREE.ConeGeometry(3.4, 1, 40), new THREE.MeshStandardMaterial({ color: "#6b3f22", roughness: 1 })); P.mound.visible = false; P.pf.add(P.mound);
   P.puck = new THREE.Mesh(new THREE.CylinderGeometry(3.3, 3.3, .5, 32), new THREE.MeshStandardMaterial({ color: "#4a2c18", roughness: .9 })); P.puck.position.y = 2.4; P.pf.add(P.puck);
   // fold-down cup rest
@@ -1142,7 +1233,9 @@ function build() {
     const br = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, 6.5, 16), black); br.position.set(-1.2, 10.4, -11.6); P.storeIn.add(br);
     const brh = new THREE.Mesh(new RoundedBoxGeometry(.9, 1.8, .5, 2, .2), new THREE.MeshStandardMaterial({ color: "#5c5f64", roughness: .7 })); brh.position.set(-1.2, 14.4, -11.6); P.storeIn.add(brh);
   }
-  [1.5, 2.3, 3.1].forEach(y => { const r = new THREE.Mesh(new THREE.TorusGeometry(4.74, .08, 8, 64), chrome); r.rotation.x = Math.PI / 2; r.position.y = y; P.jug.add(r); });
+  JUGLINES.forEach(y => { const gv = new THREE.Mesh(new THREE.TorusGeometry(4.72, .06, 8, 72), new THREE.MeshStandardMaterial({ color: "#6d7177", metalness: 1, roughness: .3 })); gv.rotation.x = Math.PI / 2; gv.position.y = y; P.jug.add(gv);
+    const hl = new THREE.Mesh(new THREE.TorusGeometry(4.74, .035, 6, 72), chrome); hl.rotation.x = Math.PI / 2; hl.position.y = y + .09; P.jug.add(hl); });
+  { const mk = new THREE.Mesh(new THREE.CylinderGeometry(4.76, 4.76, 6, 48, 1, true, -.75, 1.5), new THREE.MeshStandardMaterial({ map: jugTex(), transparent: true, metalness: .3, roughness: .4, depthWrite: false })); mk.position.y = 3.3; P.jug.add(mk); }
   // double-wall glass
   P.cup = new THREE.Group(); P.cup.position.set(0, 13.7, 10.5); P.cup.scale.set(1, .68, 1); scene.add(P.cup);
   const glass = lathe([[0, 0], [3.0, 0], [3.5, .5], [3.9, 6], [3.8, 9.7], [3.6, 9.7], [3.6, 9.2], [3.1, 1.2], [0, 1.2]], new THREE.MeshPhysicalMaterial({ color: "#ffffff", transmission: 1, roughness: .03, thickness: .5, ior: 1.5, transparent: true, side: THREE.DoubleSide }));
@@ -1188,6 +1281,7 @@ function makePoints(n, col, size, op = 1) {
 
 const PF = { rest: [-31, .4, 8], cradle: [-13.4, 11.2, 6.4], head: [0, 24.1, 10.5] };
 const VIEW = {
+  wheel: [[-50, 42, 52], [-11, 31, 8]],
   side: [[20, 26, 80], [4, 11, 25]],
   store: [[66, 20, 4], [16, 13, -8]],
   wide: [[46, 40, 98], [0, 22, 4]], panel: [[0, 40, 54], [0, 36, 14]], grind: [[-36, 32, 64], [-13, 25, 6]],
@@ -1196,7 +1290,7 @@ const VIEW = {
 const CUPAT = { brew: [[0, 13.7, 10.5], [0, 7.05, 10.5], [0, 7.05, 10.5]], side: [-4, .02, 28] };
 const CUPSC = [[1, .68, 1], [1.12, 1, 1.12], [1.12, 1.32, 1.12]];
 function viewFor(s) {
-  if (s.done) return "done"; if (s.grind || s.tamp || s.pf === "cradle") return "grind";
+  if (s.done) return "done"; if (s.wheel) return "wheel"; if (s.grind || s.tamp || s.pf === "cradle") return "grind";
   if (s.froth || (s.jpos === "wand" && s.jf > 0 && !s.stir)) return "froth";
   if (s.cpos === "side") return "side";
   if (s.syr) return "brew"; if (s.brew) return "brew"; if (s.tap) return "panel"; if (s.cup) return "brew"; return "wide";
@@ -1220,7 +1314,7 @@ N.init = (host) => {
   controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.enablePan = false; controls.minDistance = 22; controls.maxDistance = 180; controls.maxPolarAngle = Math.PI * .49;
   controls.target.set(...VIEW.wide[1]); controls.addEventListener("start", () => { userAt = clock.getElapsedTime(); });
   clock = new THREE.Clock();
-  Object.assign(C, { pfx: PF.rest[0], pfy: PF.rest[1], pfz: PF.rest[2], lever: 0, xr: 0, door: 0, fold: 0, cx: 0, cy: 13.7, cz: 10.5, csx: 1, csy: .68, csz: 1, ml: 0, bt: 0, lvl: 0, foam: 0, jx: JUGX, jy: JUGY, jz: JUGZ, jr: 0, jf: 0, jfoam: 0 });
+  Object.assign(C, { pfx: PF.rest[0], pfy: PF.rest[1], pfz: PF.rest[2], lever: 0, xr: 0, gc: 10, door: 0, fold: 0, cx: 0, cy: 13.7, cz: 10.5, csx: 1, csy: .68, csz: 1, ml: 0, bt: 0, lvl: 0, foam: 0, jx: JUGX, jy: JUGY, jz: JUGZ, jr: 0, jf: 0, jfoam: 0 });
   Object.assign(T, C);
   const ro = new ResizeObserver(() => { const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h, false); renderer.domElement.style.width = "100%"; renderer.domElement.style.height = "100%"; camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix(); if (composer) composer.setSize(w, h); });
   ro.observe(host);
@@ -1234,7 +1328,7 @@ N.storage = (on) => { storeOpen = on === undefined ? !storeOpen : !!on; T.door =
 N.apply = (s) => {
   S = s; drawPanel(s.lcd, s.tap, 0);
   const p = PF[s.pf] || PF.rest; T.pfx = p[0]; T.pfy = p[1]; T.pfz = p[2];
-  T.xr = (s.grind || s.tamp) ? 1 : 0; T.lvl = s.lvl; T.foam = s.foam; T.jf = s.jf; T.jfoam = s.jfoam;
+  T.xr = (s.grind || s.tamp) ? 1 : 0; T.gc = s.gcur ?? 10; GREC = s.grec ?? 10; T.lvl = s.lvl; T.foam = s.foam; T.jf = s.jf; T.jfoam = s.jfoam;
   const k = s.big || 0, cp = s.cpos === "side" ? CUPAT.side : CUPAT.brew[k], sc = CUPSC[k];
   T.cx = cp[0]; T.cy = cp[1]; T.cz = cp[2]; T.csx = sc[0]; T.csy = sc[1]; T.csz = sc[2]; T.fold = k > 0 ? 1 : 0; T.ml = s.ml || 0; T.bt = s.syr ? 1 : 0;
   if (s.jpos === "pour") { const top = cp[1] + 9.7 * sc[1]; T.jx = cp[0] + 17.6; T.jy = top - .6; T.jz = cp[2]; T.jr = 1.05; } else { T.jx = JUGX; T.jy = JUGY; T.jz = JUGZ; T.jr = 0; }
@@ -1250,7 +1344,8 @@ function loop() {
   const dt = Math.min(.05, clock.getDelta()), t = clock.elapsedTime, k = ease(3.2, dt);
   for (const key in T) C[key] = lerp(C[key], T[key], k);
   col.lerp(colT, k);
-  P.pf.position.set(C.pfx, C.pfy, C.pfz); P.store.rotation.y = 1.75 * C.door; if (S && (S.grind || S.tap === "grind")) P.wheel.rotation.y += dt * 1.5;
+  P.pf.position.set(C.pfx, C.pfy, C.pfz); P.store.rotation.y = 1.75 * C.door; if (S && S.wheel && Math.abs(C.gc - T.gc) > .05) P.wheel.rotation.y += dt * 6 * Math.sign(T.gc - C.gc);
+  if (Math.round(C.gc) !== lastGc) { lastGc = Math.round(C.gc); drawPanel(S ? S.lcd : "", S ? S.tap : "", t); }
   const tamp = S && S.tamp; const lv = tamp ? Math.max(0, Math.sin(t * 3.2)) * .9 : 0; C.lever = lerp(C.lever, lv, ease(10, dt)); P.lever.rotation.x = C.lever * .55;
   if (S && S.tap === "brew") P.dial.rotation.y = Math.sin(t * 2) * .5;
   // x-ray grinder + tamper
