@@ -220,9 +220,32 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:24px 16px 40px
 <h2 id="simt"></h2><p class="sub" id="simsub"></p>
 <div class="cap"><small id="sn"></small><p id="scap"></p></div>
 <div class="bar"><i id="sbar"></i></div>
-<div class="ctl"><button type="button" id="sback">‹ Back</button><button type="button" class="pri" id="snext">Next ›</button><button type="button" id="sauto">▶ Play all</button><button type="button" id="sstore" hidden>🧰 Side storage</button><button type="button" id="sclose">Close</button></div>
+<div class="ctl"><button type="button" id="sback">‹ Back</button><button type="button" class="pri" id="snext">Next ›</button><button type="button" id="sauto">▶ Play all</button><button type="button" id="sglass">🥤 Glass view</button><button type="button" id="sstore" hidden>🧰 Side storage</button><button type="button" id="sclose">Close</button></div>
 <ol class="sl" id="slist"></ol>
 </div></div></div>
+
+<style>
+.gbtn{display:inline-flex;align-items:center;gap:8px;min-height:48px;margin:12px 12px 0 0;padding:0 20px;border:1.5px solid #9A5414;border-radius:999px;background:transparent;color:inherit;font:700 16px Rubik,sans-serif;cursor:pointer}
+#gl{position:fixed;inset:0;z-index:60;display:none;background:#ebe6de;color:#2b231c;overflow:auto}
+#gl.on{display:block}
+.glwrap{max-width:980px;margin:0 auto;padding:14px 14px 28px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.glhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.glhead h2{flex:1;margin:0;font:800 clamp(20px,3.2vw,30px) Rubik,sans-serif;letter-spacing:-.01em}
+.glhead small{display:block;font:600 13px 'Nunito Sans',sans-serif;color:#7a6a5c;letter-spacing:.08em;text-transform:uppercase}
+.glbtn{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid #2b231c;background:transparent;color:#2b231c;font:700 15px Rubik,sans-serif;cursor:pointer}
+.glbtn.pri{background:#2b231c;color:#f4efe8}
+#glc{display:block;width:100%;height:auto;max-height:72vh;aspect-ratio:760/600;border-radius:22px;background:#e9e4dc;touch-action:pan-y}
+#glcap{min-height:52px;font:600 18px 'Nunito Sans',sans-serif;text-align:center;color:#3b2f25;margin:0}
+@media (prefers-reduced-motion:reduce){#glc{animation:none}}
+</style>
+<div id="gl" role="dialog" aria-modal="true" aria-labelledby="glt">
+  <div class="glwrap">
+    <div class="glhead"><h2 id="glt"><small>Glass view</small><span id="gln"></span></h2>
+      <button type="button" class="glbtn" id="glp">⏸ Pause</button><button type="button" class="glbtn" id="glr">↺ Replay</button><button type="button" class="glbtn pri" id="glx">Close</button></div>
+    <canvas id="glc" width="1520" height="1200" aria-label="Animated glass showing each ingredient being added"></canvas>
+    <p id="glcap" aria-live="polite"></p>
+  </div>
+</div>
 
 <script>
 {
@@ -278,7 +301,7 @@ function draw(){
   list.innerHTML = hits.length ? hits.map(d => { const m = missing(d); return `<details class="d"><summary><span class="pic" style="background:${tint(d)}"><span>${d.svg}</span></span><span class="nm"><b>${esc(d.n)}</b><span>${esc(d.c)} · ${esc(d.ch)}</span></span><span class="tag${m.length?" n":""}">${m.length?"Need "+m.length:"Can make"}</span></summary><div class="body"><div class="big" style="background:${tint(d)}"><span>${d.svg}</span></div>
   ${m.length?`<p class="miss">You still need: ${esc(m.map(x=>x==="milk"&&mk?MK[mk][0]:NAME[x]).join(", "))}</p>`:""}${mnote(d)}
   <div class="set"><div><small>Button</small><span class="vi">${ico(d.m[0])}<b>${esc(d.m[0])}</b></span></div><div><small>Style</small><b>${esc(d.m[1])}</b></div><div><small>Size</small><b>${esc(d.m[2])}</b></div><div><small>Froth</small><span class="vi">${ico(fk(d.f))}<b>${esc(d.f)}</b></span>${d.r.includes("milk")?`<small style="text-transform:none;margin-top:2px">milk type: ${mk?MK[mk][1]:"dairy"}</small>`:""}</div></div>
-  <button type="button" class="start" data-n="${D.indexOf(d)}">▶ Start: show me how</button>
+  <button type="button" class="start" data-n="${D.indexOf(d)}">▶ Start: show me how</button><button type="button" class="gbtn" data-n="${D.indexOf(d)}">✨ Glass view</button>
   <h3>Ingredients</h3><ul>${d.i.map(x=>`<li>${esc(sw(x))}</li>`).join("")}</ul>
   <h3>Steps</h3><ol>${d.s.map(x=>`<li>${esc(sw(x))}</li>`).join("")}</ol>
   <p class="sw"><b>Sweetener:</b> ${esc(d.sw)}</p></div></details>`}).join("")
@@ -420,6 +443,7 @@ const SIM = (() => {
   $s("snext").addEventListener("click", () => { stop(); go(i === S.length - 1 ? 0 : i + 1); });
   $s("sback").addEventListener("click", () => { stop(); go(i - 1); });
   $s("sclose").addEventListener("click", close);
+  $s("sglass").addEventListener("click", () => { stop(); if (window.GLASS) window.GLASS.open(d); });
   $s("sstore").addEventListener("click", () => { const N3 = window.NINJA3D; if (!N3 || !N3.ok) return; stop(); const o = N3.storage(); $s("sstore").textContent = o ? "✕ Close storage" : "🧰 Side storage"; });
   $s("sauto").addEventListener("click", () => {
     if (timer) return stop();
@@ -437,6 +461,263 @@ const SIM = (() => {
   return {open};
 })();
 list.addEventListener("click", e => { const b = e.target.closest(".start"); if (!b) return; SIM.open(D[+b.dataset.n]); });
+
+const GLASS = (() => {
+  const $g = id => document.getElementById(id);
+  const cv = $g("glc"), g = cv.getContext("2d"), W = 760, H = 600;
+  const COLS = [[/pistachio/, "#a9c25e"], [/matcha/, "#86ad4f"], [/white choc/, "#efe2c8"], [/choc|mocha|cocoa/, "#5b3420"], [/caramel|dulce|toffee/, "#c27a2e"], [/vanilla|sugar cookie/, "#e6d2a0"], [/raspberry|strawberry/, "#c74a6b"], [/peppermint|coconut/, "#eef0ee"], [/brown sugar|cinnamon/, "#9b5b28"], [/cookie butter|hazelnut/, "#b9824a"], [/honey/, "#e0a83a"], [/pumpkin/, "#d9853b"], [/lavender/, "#b7a3d6"], [/maple/, "#c07a2a"]];
+  const colOf = t => { t = t.toLowerCase(); for (const [re, c] of COLS) if (re.test(t)) return c; return "#c99a5a"; };
+  const ESP = "#3a1c0b", MILK = "#f3eee4", FOAM = "#f6efe2";
+  let d = null, P = [], t0 = 0, paused = false, pauseAt = 0, raf = 0, hot = false, art = "rosetta";
+  const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+  const nz = x => Math.sin(x) * .5 + Math.sin(x * 2.3 + 1.3) * .3 + Math.sin(x * 5.1 + .7) * .2;
+  const clean = s => s.replace(/\(.*?\)/g, "").replace(/^[\d½¼¾⅓⅔\/.\s-]+(?:tbsp|tsp|oz|cups?|pumps?|packets?)?\s*/i, "").replace(/\s*\+.*$/, "").trim();
+  const amt = s => { const m = s.match(/^([\d½¼¾⅓⅔\/.\s-]+(?:tbsp|tsp|oz|cups?|pumps?|packets?)?)/i); return m ? m[1].trim() : ""; };
+
+  function plan(dr) {
+    const all = (dr.i.join(" ") + " " + dr.n).toLowerCase(), L = [];
+    const iced = !dr.hot, frap = dr.k === "frap", btn = dr.m[0], fr = (dr.f || "").toLowerCase();
+    const mOz = (() => { for (const x of dr.i) { if (/^foam/i.test(x)) continue; const m = x.match(/(\d+)\s*oz[^,]*milk/i); if (m) return +m[1]; } return /milk/.test(all) ? 6 : 0; })();
+    const fOz = (() => { for (const x of dr.i) { const m = x.match(/Foam:\s*(\d+)\s*oz/i); if (m) return +m[1]; } return 0; })();
+    const syr = dr.i.filter(x => /syrup|sauce|pistachio cream|cookie butter|honey|brown sugar|spread/i.test(x) && !/^foam|drizzle|whipped/i.test(x));
+    const base = all.includes("matcha") ? { k: "matcha", word: "matcha", name: "Matcha", amt: "1–2 tsp", col: "#7da447" }
+      : btn === "coffee" ? { k: "coffee", word: dr.m[1] === "cold brew" ? "cold brew" : "coffee", name: dr.m[1] === "cold brew" ? "Cold brew" : "Coffee", amt: dr.m[2], col: "#2a150a" }
+      : btn === "espresso" ? { k: "esp", word: "espresso", name: "Espresso", amt: `${dr.m[2]} · ${dr.m[2] === "single" ? "1" : "2"} oz`, col: ESP } : null;
+    hot = !iced;
+    if (!hot) {
+      if (!frap) L.push({ k: "ice", word: "ice", name: "Ice", amt: "1 cup", col: "#dfeef6", cap: "Fill the glass with ice." });
+      if (frap) { L.push({ k: "blend", word: "blend", name: "Blended", amt: "ice · milk · shot", col: /mocha|choc|java/.test(all) ? "#a5744f" : "#d8b98f", h: .72, cap: "Pour in the blended frappé." }); }
+      else {
+        if (mOz) L.push({ k: "milk", word: "milk", name: "Milk", amt: `${mOz} oz`, col: MILK, h: Math.min(.55, Math.max(.3, mOz / 13)), cap: `Pour ${mOz} oz cold milk over the ice.` });
+        syr.forEach(x => L.push({ k: "syr", word: clean(x).split(" ")[0].toLowerCase(), name: clean(x).replace(/^\w/, c => c.toUpperCase()), amt: amt(x), col: colOf(x), h: .04, cap: `Add ${x.toLowerCase()}. It sinks and swirls through the milk.` }));
+        if (base) L.push({ ...base, h: base.k === "coffee" && !mOz ? .78 : base.k === "coffee" ? .3 : .17, cap: base.k === "esp" ? "Pour the espresso shot on top and watch it marble down." : base.k === "coffee" ? `Pour the ${base.name.toLowerCase()} over the ice.` : "Pour in the whisked matcha." });
+      }
+      if (/foam/.test(fr) || fOz) L.push({ k: "foam", word: "cold foam", name: "Cold foam", amt: `${fOz || 4} oz`, col: FOAM, h: .14, cap: "Spoon the cold foam on top. It floats in a soft dome." });
+    } else {
+      syr.forEach(x => L.push({ k: "syr", word: clean(x).split(" ")[0].toLowerCase(), name: clean(x).replace(/^\w/, c => c.toUpperCase()), amt: amt(x), col: colOf(x), cap: `Add ${x.toLowerCase()} to the cup.` }));
+      if (base) L.push({ ...base, cap: base.k === "esp" ? "Pull the shot. Golden crema spreads across the cup." : base.k === "coffee" ? "Brew the coffee into the cup." : "Whisk the matcha in a little hot water." });
+      if (mOz && /steam|froth/.test(fr)) { art = /thick/.test(fr) ? "heart" : "rosetta"; L.push({ k: "art", word: "milk", name: `${fr.replace(/\b\w/g, c => c.toUpperCase())} milk`, amt: `${mOz} oz`, col: MILK, cap: art === "heart" ? "Pour the thick froth. Push, then pull through to draw a heart." : "Pour the silky milk. Wiggle side to side to draw a rosetta." }); }
+      else if (mOz) L.push({ k: "art", word: "milk", name: "Milk", amt: `${mOz} oz`, col: MILK, cap: "Pour in the milk." });
+    }
+    const top = /whipped/.test(all) ? "whip" : /drizzle/.test(all) ? "drizzle" : /cocoa|cinnamon|crushed|kataifi|sprinkle|crumbs/.test(all) ? "dust" : "";
+    if (top) L.push({ k: "top", top, word: top === "whip" ? "whipped" : top === "drizzle" ? "drizzle" : "finish", name: top === "whip" ? "Whipped cream" : top === "drizzle" ? `${/choc|mocha/.test(all) ? "Chocolate" : "Caramel"} drizzle` : /pistachio|kataifi/.test(all) ? "Pistachio crumbs" : /cinnamon/.test(all) ? "Cinnamon" : "Cocoa dust",
+      amt: "to finish", col: top === "drizzle" ? (/choc|mocha/.test(all) ? "#4a2614" : "#c27a2e") : /pistachio|kataifi/.test(all) ? "#8fae4a" : "#6b3a1f", cap: "Finish it off." });
+    let at = .6; L.forEach(l => { l.t0 = at; l.dur = l.k === "ice" ? 1.9 : l.k === "top" ? 2.2 : l.k === "art" ? 4.2 : 3; at += l.dur + .35; }); P = L; return at;
+  }
+  let total = 0;
+  const prog = (l, t) => ease((t - l.t0) / l.dur);
+  const has = k => P.find(l => l.k === k);
+
+  // ---------- shared pieces
+  function backdrop(t) {
+    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#efeae3"); bg.addColorStop(1, "#ddd6cb"); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.fillStyle = "rgba(255,255,255,.35)"; g.fillRect(0, H * .72, W, 2);
+    let cur = P[0], k = 0; P.forEach((l, i) => { if (t >= l.t0 - .2) { cur = l; k = i; } });
+    if (cur) { const a = Math.min(1, (t - cur.t0 + .3) / .6); g.save(); g.globalAlpha = .13 * Math.max(0, a); g.fillStyle = "#6b5a49"; g.font = "italic 700 210px Georgia, 'Times New Roman', serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(cur.word, 300 + (1 - a) * 40, 250); g.restore(); }
+    return k;
+  }
+  function gauge(t, k) {
+    const x = 612, y0 = 500, y1 = 110, n = P.length;
+    g.strokeStyle = "rgba(60,48,38,.25)"; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y1 - 20); g.lineTo(x, y0 + 20); g.stroke();
+    const done = P.filter(l => t > l.t0 + l.dur).length, cur = P[k];
+    g.fillStyle = "rgba(255,255,255,.75)"; g.beginPath(); g.roundRect(x - 92, 38, 236, 32, 16); g.fill();
+    g.fillStyle = "#6b5a49"; g.font = "700 13px Arial"; g.textAlign = "left"; g.textBaseline = "middle"; g.fillText(`PREVIEW · AFTER ${(done ? P[done - 1].name : "START").toUpperCase()}`.slice(0, 32), x - 78, 54);
+    P.forEach((l, i) => {
+      const y = n > 1 ? y0 - (y0 - y1) * i / (n - 1) : (y0 + y1) / 2, on = i === k && t < l.t0 + l.dur + .3, fin = t > l.t0 + l.dur;
+      if (on) { g.fillStyle = "rgba(143,191,74,.25)"; g.beginPath(); g.arc(x, y, 26, 0, 7); g.fill(); }
+      g.fillStyle = "#fff"; g.strokeStyle = on ? "#8fbf4a" : "rgba(60,48,38,.35)"; g.lineWidth = on ? 3 : 1.5; g.beginPath(); g.arc(x, y, 16, 0, 7); g.fill(); g.stroke();
+      g.fillStyle = l.k === "ice" ? "#a8cde0" : l.col; g.beginPath(); g.arc(x, y, fin || on ? 9 : 5, 0, 7); g.fill();
+      g.fillStyle = on ? "#2b231c" : "rgba(43,35,28,.7)"; g.font = (on ? "800 " : "600 ") + "16px Arial"; g.fillText(l.name.length > 18 ? l.name.slice(0, 17) + "…" : l.name, x + 28, y - 7);
+      g.fillStyle = "rgba(43,35,28,.55)"; g.font = "600 13px Arial"; g.fillText(l.amt, x + 28, y + 11);
+    });
+  }
+  function stream(x0, y0, x1, y1, w, col, t, gloss) {
+    const grd = g.createLinearGradient(x0 - w, 0, x0 + w, 0); grd.addColorStop(0, col); grd.addColorStop(.45, gloss || col); grd.addColorStop(1, col);
+    g.strokeStyle = grd; g.lineCap = "round";
+    for (let i = 0; i < 3; i++) { g.lineWidth = w * (1 - i * .25); g.globalAlpha = i ? .5 : .95; g.beginPath(); g.moveTo(x0, y0); g.bezierCurveTo(x0, (y0 + y1) / 2, x1 + Math.sin(t * 11) * 2, (y0 + y1) / 2, x1, y1); g.stroke(); }
+    g.globalAlpha = 1;
+  }
+  function ribbon(col, xb, ya, yb, ph, amp, w, a, t) {
+    for (const [mw, ma] of [[1.9, .14], [1.25, .3], [.7, .6]]) {
+      g.strokeStyle = col; g.globalAlpha = a * ma; g.lineWidth = w * mw; g.lineCap = "round"; g.beginPath();
+      for (let y = ya; (ya < yb ? y <= yb : y >= yb); y += (ya < yb ? 5 : -5)) { const x = xb + amp * nz(y * .018 + ph + t * .25) + amp * .5 * Math.sin(y * .05 + ph * 2); y === ya ? g.moveTo(x, y) : g.lineTo(x, y); }
+      g.stroke();
+    }
+    g.globalAlpha = 1;
+  }
+
+  // ---------- iced: tall glass
+  const GX = 290, GT = 140, GB = 520, IT = 150, IB = 498;
+  const hw = y => 74 + (90 - 74) * (IB - y) / (IB - IT);
+  const ICE = [[-32, 470, 46, .3], [24, 474, 44, -.2], [-8, 432, 46, .6], [-40, 398, 42, -.4], [30, 408, 44, .9], [0, 366, 44, .2], [-30, 330, 40, -.6], [28, 338, 42, .4]];
+  function interior() { g.beginPath(); g.moveTo(GX - hw(IT), IT); g.lineTo(GX + hw(IT), IT); g.lineTo(GX + hw(IB), IB); g.quadraticCurveTo(GX, IB + 10, GX - hw(IB), IB); g.closePath(); }
+  function cube(x, y, s, r, sub) {
+    g.save(); g.translate(x, y); g.rotate(r);
+    g.fillStyle = sub ? "rgba(255,255,255,.22)" : "rgba(235,246,252,.55)"; g.strokeStyle = sub ? "rgba(255,255,255,.65)" : "rgba(255,255,255,.95)"; g.lineWidth = 2;
+    g.beginPath(); g.roundRect(-s / 2, -s / 2, s, s, 9); g.fill(); g.stroke();
+    g.strokeStyle = "rgba(255,255,255,.8)"; g.lineWidth = 2.5; g.beginPath(); g.moveTo(-s / 2 + 8, -s / 2 + 10); g.lineTo(-s / 2 + 8, s / 2 - 14); g.stroke();
+    g.fillStyle = "rgba(160,200,220,.18)"; g.fillRect(-s / 2 + 12, -s / 2 + 12, s - 24, s - 24); g.restore();
+  }
+  function iced(t) {
+    // coaster + shadow
+    g.fillStyle = "rgba(60,45,30,.18)"; g.beginPath(); g.ellipse(GX + 14, 540, 150, 26, 0, 0, 7); g.fill();
+    g.fillStyle = "#e9e4dc"; g.beginPath(); g.ellipse(GX, 532, 140, 30, 0, 0, 7); g.fill(); g.fillStyle = "#d9d2c6"; g.fillRect(GX - 140, 532, 280, 10); g.beginPath(); g.ellipse(GX, 542, 140, 30, 0, 0, Math.PI); g.fill();
+    g.fillStyle = "#f1ece5"; g.beginPath(); g.ellipse(GX, 532, 140, 30, 0, 0, 7); g.fill();
+    // glass back tint
+    g.fillStyle = "rgba(255,255,255,.16)"; interior(); g.fill();
+    const span = IB - IT, ice = has("ice"), milk = has("milk"), base = P.find(l => ["esp", "coffee", "matcha"].includes(l.k)), foam = has("foam"), blend = has("blend");
+    const pm = milk ? prog(milk, t) : 0, pb = base ? prog(base, t) : 0, pf = foam ? prog(foam, t) : 0, pl = blend ? prog(blend, t) : 0;
+    let lvl = (milk ? milk.h * pm : 0) + (base ? base.h * pb : 0) + (blend ? blend.h * pl : 0);
+    P.filter(l => l.k === "syr").forEach(l => lvl += l.h * prog(l, t));
+    const surf = IB - lvl * span;
+    g.save(); interior(); g.clip();
+    if (lvl > .002) {
+      const bodyCol = milk ? MILK : blend ? blend.col : base ? base.col : MILK;
+      const lg = g.createLinearGradient(GX - 90, 0, GX + 90, 0); lg.addColorStop(0, bodyCol); lg.addColorStop(.5, "#ffffff00"); lg.addColorStop(1, bodyCol);
+      if (milk) { const mg = g.createLinearGradient(GX - 90, 0, GX + 90, 0); mg.addColorStop(0, "#ddd5c7"); mg.addColorStop(.3, "#fbf8f2"); mg.addColorStop(.62, "#f6f1e8"); mg.addColorStop(1, "#d6cdbd"); g.fillStyle = mg; }
+      else g.fillStyle = bodyCol;
+      g.globalAlpha = milk || blend ? 1 : .9; g.fillRect(GX - 100, surf, 200, IB - surf + 12); g.globalAlpha = 1;
+      if (blend) { for (let i = 0; i < 90; i++) { const x = GX + ((i * 37) % 150) - 75, y = surf + ((i * 53) % Math.max(1, IB - surf)); g.fillStyle = i % 3 ? "rgba(255,255,255,.35)" : "rgba(90,55,30,.35)"; g.fillRect(x, y, 2.5, 2.5); } }
+      // syrups: pool at bottom + swirling ribbons rising through the milk
+      P.filter(l => l.k === "syr").forEach((l, j) => {
+        const ps = prog(l, t); if (ps <= 0) return; const sink = ease((t - l.t0 - .4) / 2.6);
+        const pg = g.createLinearGradient(0, IB - 30, 0, IB + 6); pg.addColorStop(0, l.col + "00"); pg.addColorStop(1, l.col); g.fillStyle = pg; g.globalAlpha = ps; g.fillRect(GX - 100, IB - 30, 200, 40); g.globalAlpha = 1;
+        if (milk) for (let r = 0; r < 3; r++) ribbon(l.col, GX + (r - 1) * 38 + j * 10, Math.max(surf + 8, IB - (IB - surf) * (.2 + .8 * sink)), IB, r * 1.7 + j, 26, 13 + r * 4, .75 * ps, t);
+      });
+      // espresso / coffee band on top marbling downward
+      if (base && pb > 0 && milk) {
+        const bt = surf, bh = base.h * span * pb, mix = ease((t - base.t0 - .5) / 4);
+        const eg = g.createLinearGradient(0, bt, 0, bt + bh * 1.25); eg.addColorStop(0, base.col); eg.addColorStop(.55, base.col + "d0"); eg.addColorStop(1, base.col + "00");
+        g.fillStyle = eg; g.fillRect(GX - 100, bt, 200, bh * 1.25);
+        const tone = base.k === "matcha" ? base.col : "#7a4422";
+        for (let r = 0; r < 6; r++) ribbon(tone, GX + (r - 2.5) * 27, bt + bh * .6, bt + bh + mix * (IB - bt - bh) * (.35 + .1 * (r % 3)), r * 1.3 + 3, 20, 6 + (r % 3) * 4, .5 * pb, t);
+        for (let r = 0; r < 3; r++) ribbon("#c58a52", GX + (r - 1) * 40 + 12, bt + bh * .8, bt + bh + mix * (IB - bt) * .3, r * 2.1 + 1, 16, 5, .45 * pb, t);
+        const cg = g.createLinearGradient(0, bt, 0, bt + 12); cg.addColorStop(0, "#c98d4e"); cg.addColorStop(1, "#c98d4e00"); g.fillStyle = cg; g.globalAlpha = pb * (1 - pf); g.fillRect(GX - 100, bt, 200, 12); g.globalAlpha = 1;
+      }
+      // meniscus line
+      g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 2; g.beginPath(); g.ellipse(GX, surf, hw(surf) - 2, 6, 0, 0, 7); g.stroke();
+    }
+    // ice cubes
+    if (ice) { const pi = prog(ice, t); ICE.forEach(([dx, y, s, r], i) => { const a = ease((t - ice.t0 - i * .12) / .9); if (a <= 0) return; const yy = y - (1 - a) * (y + 80) + Math.sin(a * Math.PI) * 6 * (1 - a); cube(GX + dx, yy, s, r + (1 - a) * 1.5, yy > surf); }); }
+    // foam
+    if (foam && pf > 0) {
+      const fb = surf, ft = Math.max(IT - 24 * pf, fb - foam.h * span * pf);
+      const fg = g.createLinearGradient(0, ft, 0, fb + 10); fg.addColorStop(0, "#fffaf1"); fg.addColorStop(.7, FOAM); fg.addColorStop(1, "#e9dcc6");
+      g.fillStyle = fg; g.fillRect(GX - 100, Math.max(IT, ft), 200, fb - Math.max(IT, ft) + 10);
+      g.restore(); g.save();
+      if (ft < IT + 4) { g.fillStyle = "#fffaf1"; g.beginPath(); g.moveTo(GX - hw(IT) + 2, IT + 4); g.bezierCurveTo(GX - 70, IT - 30 * pf, GX + 70, IT - 30 * pf, GX + hw(IT) - 2, IT + 4); g.closePath(); g.fill(); }
+      for (let i = 0; i < 40; i++) { g.fillStyle = "rgba(220,205,180,.35)"; g.beginPath(); g.arc(GX - 70 + (i * 29) % 140, Math.max(IT - 10, ft) + 6 + (i * 17) % 30, 1.6, 0, 7); g.fill(); }
+    }
+    g.restore();
+    // toppings
+    const tp = has("top"); if (tp) { const p = prog(tp, t), yTop = foam ? IT - 18 : Math.max(IT + 6, surf);
+      if (tp.top === "whip") { g.fillStyle = "#fffdf8"; for (let i = 0; i < 6; i++) { const r = (34 - i * 4) * p; g.beginPath(); g.ellipse(GX + Math.sin(i * 2) * 6, yTop - i * 9 * p, r * 1.6, r * .6, 0, 0, 7); g.fill(); } }
+      if (tp.top === "drizzle" || tp.top === "whip") { g.strokeStyle = tp.top === "whip" ? "#c27a2e" : tp.col; g.lineWidth = 4; g.globalAlpha = p; g.beginPath(); for (let i = 0; i <= 40 * p; i++) { const x = GX - 70 + i * 3.5, y = yTop - (tp.top === "whip" ? 20 : 2) + Math.sin(i * .9) * 8; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); g.globalAlpha = 1; }
+      if (tp.top === "dust") { for (let i = 0; i < 160 * p; i++) { g.fillStyle = tp.col; g.globalAlpha = .7; g.beginPath(); g.arc(GX - 72 + (i * 47) % 144, yTop - 8 + (i * 13) % 14, 1.4 + (i % 3) * .7, 0, 7); g.fill(); } g.globalAlpha = 1; }
+    }
+    // glass front: walls, base, rim, highlights
+    g.strokeStyle = "rgba(255,255,255,.9)"; g.lineWidth = 3; g.beginPath(); g.moveTo(GX - 92, GT); g.lineTo(GX - 78, GB - 8); g.quadraticCurveTo(GX, GB + 8, GX + 78, GB - 8); g.lineTo(GX + 92, GT); g.stroke();
+    g.strokeStyle = "rgba(120,130,140,.35)"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(GX - 95, GT); g.lineTo(GX - 81, GB - 8); g.moveTo(GX + 95, GT); g.lineTo(GX + 81, GB - 8); g.stroke();
+    const bg2 = g.createLinearGradient(0, IB, 0, GB + 6); bg2.addColorStop(0, "rgba(255,255,255,.15)"); bg2.addColorStop(1, "rgba(255,255,255,.6)"); g.fillStyle = bg2; g.beginPath(); g.moveTo(GX - hw(IB), IB); g.quadraticCurveTo(GX, IB + 10, GX + hw(IB), IB); g.lineTo(GX + 78, GB - 8); g.quadraticCurveTo(GX, GB + 8, GX - 78, GB - 8); g.closePath(); g.fill();
+    g.strokeStyle = "rgba(255,255,255,.95)"; g.lineWidth = 2.5; g.beginPath(); g.ellipse(GX, GT, 93, 9, 0, 0, 7); g.stroke();
+    g.fillStyle = "rgba(255,255,255,.28)"; g.beginPath(); g.moveTo(GX - 78, GT + 14); g.lineTo(GX - 68, GT + 14); g.lineTo(GX - 58, GB - 30); g.lineTo(GX - 66, GB - 30); g.fill();
+    g.fillStyle = "rgba(255,255,255,.18)"; g.beginPath(); g.moveTo(GX + 60, GT + 20); g.lineTo(GX + 68, GT + 20); g.lineTo(GX + 62, GB - 40); g.lineTo(GX + 55, GB - 40); g.fill();
+    // pour streams
+    const cur = P.find(l => t >= l.t0 && t < l.t0 + l.dur * .8 && !["ice", "top"].includes(l.k));
+    if (cur) { const sy = cur.k === "foam" ? IT - 10 : surf; if (cur.k === "esp") { stream(GX - 6, 0, GX - 6, sy, 7, "#5a2e12", t, "#b9783c"); stream(GX + 8, 0, GX + 8, sy, 6, "#5a2e12", t + 1, "#b9783c"); } else stream(GX + (cur.k === "syr" ? -20 : 4), 0, GX + (cur.k === "syr" ? -14 : 0), sy, cur.k === "foam" ? 18 : cur.k === "syr" ? 7 : 12, cur.col, t, cur.k === "milk" || cur.k === "foam" ? "#ffffff" : null); }
+  }
+
+  // ---------- hot: latte art cup from above
+  const CX = 290, CY = 300;
+  function hotCup(t) {
+    g.fillStyle = "rgba(60,45,30,.2)"; g.beginPath(); g.ellipse(CX + 18, 478, 270, 62, 0, 0, 7); g.fill();
+    const sg = g.createLinearGradient(0, 420, 0, 520); sg.addColorStop(0, "#fbfbfa"); sg.addColorStop(1, "#dedbd6"); g.fillStyle = sg; g.beginPath(); g.ellipse(CX, 468, 262, 66, 0, 0, 7); g.fill();
+    g.strokeStyle = "rgba(0,0,0,.06)"; g.lineWidth = 2; g.beginPath(); g.ellipse(CX, 462, 200, 46, 0, 0, 7); g.stroke();
+    g.strokeStyle = "#ecebe8"; g.lineWidth = 20; g.beginPath(); g.ellipse(CX + 218, 342, 42, 56, .2, -1.4, 1.9); g.stroke(); g.strokeStyle = "#cfcbc5"; g.lineWidth = 4; g.beginPath(); g.ellipse(CX + 218, 342, 30, 44, .2, -1.2, 1.7); g.stroke();
+    const bg = g.createLinearGradient(CX - 200, 0, CX + 200, 0); bg.addColorStop(0, "#d8d4ce"); bg.addColorStop(.35, "#ffffff"); bg.addColorStop(1, "#cfcac3");
+    g.fillStyle = bg; g.beginPath(); g.moveTo(CX - 196, CY); g.bezierCurveTo(CX - 190, CY + 120, CX - 120, CY + 168, CX, CY + 170); g.bezierCurveTo(CX + 120, CY + 168, CX + 190, CY + 120, CX + 196, CY); g.closePath(); g.fill();
+    g.fillStyle = "#fbfaf8"; g.beginPath(); g.ellipse(CX, CY, 196, 116, 0, 0, 7); g.fill();
+    g.fillStyle = "#ebe7e1"; g.beginPath(); g.ellipse(CX, CY + 4, 176, 100, 0, 0, 7); g.fill();
+    const base = P.find(l => ["esp", "coffee", "matcha"].includes(l.k)), milk = has("art"), tp = has("top");
+    const pe = base ? prog(base, t) : 0, pm = milk ? prog(milk, t) : 0;
+    g.save(); g.beginPath(); g.ellipse(CX, CY + 6, 172, 97, 0, 0, 7); g.clip();
+    P.filter(l => l.k === "syr").forEach(l => { const p = prog(l, t); if (p > 0) { g.fillStyle = l.col; g.globalAlpha = .9 * p; g.beginPath(); g.ellipse(CX, CY + 40, 60 * p, 26 * p, 0, 0, 7); g.fill(); g.globalAlpha = 1; } });
+    if (pe > 0) {
+      const isM = base.k === "matcha";
+      const cr = g.createRadialGradient(CX - 10, CY - 4, 10, CX, CY + 6, 180);
+      if (isM) { cr.addColorStop(0, "#a9c76a"); cr.addColorStop(.7, "#7fa143"); cr.addColorStop(1, "#5a7a2c"); } else if (base.k === "coffee") { cr.addColorStop(0, "#5a3218"); cr.addColorStop(1, "#24110a"); } else { cr.addColorStop(0, "#d79b58"); cr.addColorStop(.45, "#b06f34"); cr.addColorStop(.85, "#7a3f1a"); cr.addColorStop(1, "#4a2412"); }
+      g.globalAlpha = Math.min(1, pe * 1.3); g.fillStyle = cr; g.beginPath(); g.ellipse(CX, CY + 6, 60 + 120 * pe, 34 + 66 * pe, 0, 0, 7); g.fill();
+      for (let i = 0; i < 90; i++) { const a = i * 2.39, r = Math.sqrt(i / 90) * 160 * pe; g.fillStyle = i % 2 ? "rgba(70,30,10,.16)" : "rgba(240,190,130,.16)"; g.beginPath(); g.arc(CX + Math.cos(a) * r, CY + 6 + Math.sin(a) * r * .57, .8 + (i % 3) * .45, 0, 7); g.fill(); }
+      for (let r = 0; r < 4; r++) { g.strokeStyle = r % 2 ? "rgba(120,60,20,.18)" : "rgba(235,180,120,.18)"; g.lineWidth = 6; g.beginPath(); g.ellipse(CX + 6, CY + 6, (40 + r * 32) * pe, (22 + r * 18) * pe, .2, t * .3 + r, t * .3 + r + 2.4); g.stroke(); }
+      g.globalAlpha = 1;
+    }
+    if (pm > 0) {
+      const mixC = base && base.k === "matcha" ? "#bcd38a" : "#c8925a";
+      g.fillStyle = mixC; g.globalAlpha = .45 * pm; g.beginPath(); g.ellipse(CX, CY + 6, 172, 97, 0, 0, 7); g.fill(); g.globalAlpha = 1;
+      const crem = base && base.k === "matcha" ? "#8fb150" : "#b97a3e";
+      if (art === "rosetta") {
+        const n = 10;
+        for (let j = 0; j < n; j++) { const a = ease((pm - j / n * .8) / .25); if (a <= 0) continue; const y = CY - 66 + j * 13.5, r = (26 + j * 8.5) * a, wig = Math.sin(j * 1.7) * 3;
+          g.fillStyle = "#fbf8f2"; g.beginPath(); g.ellipse(CX + wig, y, r, r * .42, 0, 0, 7); g.fill();
+          g.fillStyle = crem; g.beginPath(); g.ellipse(CX + wig, y - 4 - r * .14, r * .7, r * .27, 0, 0, 7); g.fill(); }
+        const pull = ease((pm - .85) / .15); if (pull > 0) { g.strokeStyle = "#fbf8f2"; g.lineWidth = 5; g.beginPath(); g.moveTo(CX, CY - 84); g.lineTo(CX, CY - 84 + 170 * pull); g.stroke(); g.fillStyle = "#fbf8f2"; g.beginPath(); g.ellipse(CX, CY - 82, 14, 8, 0, 0, 7); g.fill(); }
+      } else {
+        const a = ease(pm / .8), r = 92 * a;
+        g.fillStyle = "#fbf8f2"; g.beginPath(); g.ellipse(CX, CY + 18, r, r * .62, 0, 0, 7); g.fill();
+        g.fillStyle = crem; g.globalAlpha = .55; g.beginPath(); g.ellipse(CX, CY + 10, r * .62, r * .36, 0, 0, 7); g.fill(); g.globalAlpha = 1;
+        g.fillStyle = "#fbf8f2"; g.beginPath(); g.ellipse(CX, CY + 14, r * .4, r * .22, 0, 0, 7); g.fill();
+        const pull = ease((pm - .8) / .2); if (pull > 0) { g.fillStyle = mixC; g.beginPath(); g.moveTo(CX - 30 * pull, CY - 40); g.quadraticCurveTo(CX, CY - 6, CX + 30 * pull, CY - 40); g.lineTo(CX, CY - 46); g.fill(); g.strokeStyle = "#fbf8f2"; g.lineWidth = 4; g.beginPath(); g.moveTo(CX, CY - 20); g.lineTo(CX, CY - 20 + 110 * pull); g.stroke(); }
+      }
+      for (let i = 0; i < 60; i++) { g.fillStyle = "rgba(255,255,255,.35)"; g.beginPath(); g.arc(CX - 150 + (i * 53) % 300, CY - 70 + (i * 31) % 150, 1.2, 0, 7); g.fill(); }
+    }
+    if (tp) { const p = prog(tp, t); if (tp.top === "drizzle") { g.strokeStyle = tp.col; g.lineWidth = 4; g.globalAlpha = p; for (let r = 0; r < 3; r++) { g.beginPath(); g.ellipse(CX, CY + 6, 50 + r * 40, 28 + r * 23, 0, 0, 6.3 * p); g.stroke(); } g.globalAlpha = 1; }
+      else if (tp.top === "whip") { g.fillStyle = "#fffdf8"; for (let i = 0; i < 7; i++) { g.beginPath(); g.ellipse(CX + Math.cos(i) * 40 * p, CY + Math.sin(i) * 20 * p, 46 * p, 26 * p, 0, 0, 7); g.fill(); } }
+      else for (let i = 0; i < 220 * p; i++) { const a = i * 2.39, r = Math.sqrt(i / 220) * 150; g.fillStyle = tp.col; g.globalAlpha = .55; g.beginPath(); g.arc(CX + Math.cos(a) * r, CY + 6 + Math.sin(a) * r * .57, 1.3 + (i % 3) * .6, 0, 7); g.fill(); g.globalAlpha = 1; } }
+    g.restore();
+    g.strokeStyle = "rgba(255,255,255,.9)"; g.lineWidth = 3; g.beginPath(); g.ellipse(CX, CY, 195, 115, 0, Math.PI * 1.05, Math.PI * 1.75); g.stroke();
+    // pours
+    const cur = P.find(l => t >= l.t0 && t < l.t0 + l.dur * .92 && l.k !== "top");
+    if (cur && cur.k === "art") {
+      const p = prog(cur, t), py = art === "rosetta" ? CY - 60 + 130 * p : CY + 18 - 30 * Math.max(0, p - .8) * 5, px = CX + (art === "rosetta" ? Math.sin(t * 14) * 10 * (1 - p) : 0);
+      g.save(); g.translate(CX + 180, 40); g.rotate(-.75);
+      const jg = g.createLinearGradient(-90, 0, 90, 0); jg.addColorStop(0, "#7d8187"); jg.addColorStop(.4, "#f3f4f5"); jg.addColorStop(.7, "#b5b9be"); jg.addColorStop(1, "#6d7176");
+      g.fillStyle = jg; g.beginPath(); g.moveTo(-80, -170); g.lineTo(80, -170); g.lineTo(70, 30); g.quadraticCurveTo(0, 70, -70, 30); g.closePath(); g.fill();
+      g.fillStyle = "#e9eaec"; g.beginPath(); g.ellipse(0, 34, 72, 22, 0, 0, 7); g.fill(); g.fillStyle = "#fbf8f2"; g.beginPath(); g.ellipse(0, 36, 62, 16, 0, 0, 7); g.fill(); g.restore();
+      stream(CX + 120, 92, px, py, 20, "#f4efe6", t, "#ffffff");
+    } else if (cur && ["esp", "coffee", "matcha", "syr"].includes(cur.k)) {
+      if (cur.k === "esp") { stream(CX - 8, 0, CX - 8, CY + 6, 7, "#5a2e12", t, "#c4843f"); stream(CX + 8, 0, CX + 8, CY + 6, 6, "#5a2e12", t + 1, "#c4843f"); }
+      else stream(CX - 40, 0, CX - 30, CY + 20, 9, cur.col, t);
+    }
+    // steam at the end
+    const end = P.length ? P[P.length - 1].t0 + P[P.length - 1].dur : 0;
+    if (t > end - .5 || t > (base ? base.t0 + 1 : 0)) { for (let i = 0; i < 5; i++) { const ph = (t * .25 + i * .2) % 1; g.strokeStyle = `rgba(255,255,255,${.28 * Math.sin(ph * Math.PI)})`; g.lineWidth = 10; g.lineCap = "round"; g.beginPath(); const x = CX - 80 + i * 40, y = CY - 20 - ph * 220; g.moveTo(x, y + 60); g.bezierCurveTo(x + 30 * Math.sin(t + i), y + 30, x - 30 * Math.sin(t * .8 + i), y, x + 10 * Math.sin(t + i * 2), y - 40); g.stroke(); } }
+  }
+
+  function frame() {
+    raf = requestAnimationFrame(frame);
+    const t = paused ? pauseAt : (performance.now() - t0) / 1000;
+    g.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+    const k = backdrop(t);
+    hot ? hotCup(t) : iced(t);
+    gauge(t, k);
+    const cur = [...P].reverse().find(l => t >= l.t0 - .2);
+    const cap = t > total ? `Your ${d.n} is ready. Enjoy!` : cur ? cur.cap : "Get your glass ready.";
+    if ($g("glcap").textContent !== cap) $g("glcap").textContent = cap;
+  }
+  function open(drink) {
+    d = drink; art = "rosetta"; total = plan(d) + .2; $g("gln").textContent = d.n; $g("gl").classList.add("on"); document.body.style.overflow = "hidden";
+    t0 = performance.now(); paused = false; $g("glp").textContent = "⏸ Pause"; cancelAnimationFrame(raf); frame(); $g("glx").focus();
+  }
+  function close() { $g("gl").classList.remove("on"); document.body.style.overflow = ""; cancelAnimationFrame(raf); }
+  $g("glx").addEventListener("click", close);
+  $g("glr").addEventListener("click", () => { t0 = performance.now(); paused = false; $g("glp").textContent = "⏸ Pause"; });
+  $g("glp").addEventListener("click", () => { if (paused) { t0 = performance.now() - pauseAt * 1000; paused = false; $g("glp").textContent = "⏸ Pause"; } else { pauseAt = (performance.now() - t0) / 1000; paused = true; $g("glp").textContent = "▶ Play"; } });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && $g("gl").classList.contains("on")) close(); });
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { /* still plays, the user can pause */ }
+  return { open, close };
+})();
+window.GLASS = GLASS;
+list.addEventListener("click", e => { const b = e.target.closest(".gbtn"); if (!b) return; GLASS.open(D[+b.dataset.n]); });
 
 drawPantry(); drawMilk(); drawChips(); draw();
 }
