@@ -986,8 +986,20 @@ if (fromQR >= 0) { const can = D.filter(d => !missing(d).length).length, t = doc
   function paint() {
     if (standalone()) { body.innerHTML = `<p class="iok">✓ You're already using the app. Nice!</p>`; return; }
     if (deferred) { body.innerHTML = `<button type="button" class="ibig" id="instgo">Install Home Coffee Bar</button><p class="shsub">Free, no app store, about 1 MB.</p>`; $("instgo").onclick = async () => { deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; paint(); }; return; }
-    if (ios()) { body.innerHTML = `<ol class="isteps"><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button ${SHARE} at the bottom (or top on iPad).</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. The coffee cup icon appears on your home screen.</li></ol>`; return; }
-    body.innerHTML = `<ol class="isteps"><li>Open your browser menu (<b>⋮</b> in Chrome or Edge).</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li><li>Confirm. The coffee cup icon appears with your apps.</li></ol>`;
+    const ua = navigator.userAgent;
+    const inApp = /Reddit|Instagram|FBAN|FBAV|FB_IAB|Snapchat|Twitter|Line\/|GSA\//i.test(ua);
+    if (inApp) { body.innerHTML = `<p class="shsub"><b>You're inside another app's browser</b> (like Reddit). Apps can only be installed from your phone's real browser.</p><ol class="isteps"><li>Tap <b>⋯</b> or <b>⋮</b> at the top of this screen.</li><li>Tap <b>Open in browser</b> (${ios() ? "Safari" : "Chrome"}).</li><li>Open ☰ → <b>Install the app</b> again there.</li></ol>`; return; }
+    if (ios()) { const chromeIOS = /CriOS|FxiOS|EdgiOS/.test(ua); body.innerHTML = `<p class="shsub"><b>iPhone &amp; iPad</b></p><ol class="isteps">${chromeIOS ? "" : "<li>Make sure you're in <b>Safari</b>.</li>"}<li>Tap the <b>Share</b> button ${SHARE} ${chromeIOS ? "in the address bar" : "at the bottom (top on iPad)"}.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. The coffee cup icon appears on your home screen.</li></ol>`; return; }
+    const android = /Android/i.test(ua);
+    if (android) {
+      const samsung = /SamsungBrowser/i.test(ua), firefox = /Firefox/i.test(ua), edge = /EdgA/i.test(ua);
+      const steps = samsung ? ["Tap the <b>☰ menu</b> at the bottom right.", "Tap <b>Add page to</b>, then <b>Home screen</b>.", "Tap <b>Add</b>."]
+        : firefox ? ["Tap <b>⋮</b> (top or bottom right).", "Tap <b>Install</b> or <b>Add to Home screen</b>.", "Confirm with <b>Add</b>."]
+        : edge ? ["Tap <b>⋯</b> at the bottom.", "Tap <b>Add to phone</b>.", "Tap <b>Install</b>."]
+        : ["Tap <b>⋮</b> at the top right of Chrome.", "Tap <b>Install app</b> (or <b>Add to Home screen</b>).", "Tap <b>Install</b>."];
+      body.innerHTML = `<p class="shsub"><b>Android</b></p><ol class="isteps">${steps.map(s => `<li>${s}</li>`).join("")}<li>The coffee cup icon appears with your apps and on your home screen.</li></ol>`; return;
+    }
+    body.innerHTML = `<p class="shsub"><b>Computer</b></p><ol class="isteps"><li>In Chrome or Edge, click the <b>install icon</b> at the right end of the address bar (a screen with a down arrow), or open the <b>⋮</b> menu.</li><li>Click <b>Install</b>.</li><li>Home Coffee Bar opens in its own window and appears with your apps.</li></ol>`;
   }
   paint();
 })();
