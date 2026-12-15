@@ -454,7 +454,7 @@ const SIM = (() => {
     if (sauce && !iced) add(`Pump ${sauce.toLowerCase()} into the mug.`, {sauce:1, syr:1});
     let lv = 0;
     if (btn === "espresso") {
-      add(`Press ESPRESSO. Turn the big dial until ${sty.toUpperCase()} lights up, and check the ${size.toUpperCase()} cup is lit. RECOMMENDED grind size shows ${GR}.`, {sel:`ESPRESSO → ${sty.toUpperCase()} · ${size.toUpperCase()} cup`, grec:GR, tap:"espresso", lcd:`ESPRESSO · ${sty.toUpperCase()} · ${size.toUpperCase()}`});
+      add(`Turn the big dial until ${sty.toUpperCase()} lights up (it's one of the espresso styles), and check the ${/luxe|quad/.test(size) ? "LUXE" : size.toUpperCase()} cup is lit. RECOMMENDED grind size shows ${GR}.`, {sel:`TURN BIG DIAL → ${sty.toUpperCase()}`, grec:GR, tap:"espresso", lcd:`ESPRESSO · ${sty.toUpperCase()} · ${size.toUpperCase()}`});
       const bk = /luxe|quad/.test(size) ? "luxe" : /single/.test(size) ? "single" : "double";
       if (bk !== "double") add(`Open the side storage. Take out the ${bk.toUpperCase()} basket, put it in the portafilter, and store the double basket in its place.`, {door:1, sel:`SIDE STORAGE → ${bk.toUpperCase()} basket`, lcd:""});
       if (G0 !== GR) add(`Turn the grind-size wheel on the left side until CURRENT shows ${GR}, the same as RECOMMENDED.`, {sel:`GRIND SIZE → ${GR}`, wheel:1, gcur:GR, lcd:""});
@@ -463,7 +463,7 @@ const SIM = (() => {
       add("Take the portafilter out and lock it into the brew head: insert, then turn to lock.", {pf:"head", lcd:"READY TO BREW"});
       lv = shot; add(`Press START BREW. Your ${sty} shot pours ${iced ? "over the ice" : "into the cup"}.`, {pf:"head", sel:"PRESS START BREW", brew:1, tap:"brew", lvl:lv, col:COL.esp, lcd:"BREWING…"});
     } else if (btn === "coffee") {
-      add(`Press COFFEE. Turn the big dial until ${sty.toUpperCase()} lights up. RECOMMENDED grind size shows ${GR}.`, {sel:`COFFEE → ${sty.toUpperCase()}`, grec:GR, tap:"coffee", lcd:""});
+      add(`Turn the big dial until ${sty.toUpperCase()} lights up (it's one of the coffee styles). RECOMMENDED grind size shows ${GR}.`, {sel:`TURN BIG DIAL → ${sty.toUpperCase()}`, grec:GR, tap:"coffee", lcd:""});
       add(`Turn the SIZE knob until ${parseInt(size) || 10} lights up on the oz scale.`, {sel:`SIZE → ${parseInt(size) || 10} oz`, tap:"size", lcd:""});
       if (G0 !== GR) add(`Turn the grind-size wheel on the left side until CURRENT shows ${GR}, the same as RECOMMENDED.`, {sel:`GRIND SIZE → ${GR}`, wheel:1, gcur:GR, lcd:""});
       add("Open the side storage. Take out the LUXE basket, put it in the portafilter, and store the double basket in its place.", {door:1, sel:"SIDE STORAGE → LUXE basket", lcd:""});
@@ -1011,7 +1011,8 @@ function brushed() {
   const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 }
 
-let GREC = 10, lastGc = -1;
+let GREC = 10, lastGc = -1, tapAt = 0, dialK = 0, lastTap = "";
+const DIAL = ["ristretto", "espresso", "lungo", "americano", "cold-pressed", "classic", "rich", "over ice", "cold brew"];
 let DR = { btn: "", sty: "", size: "", fr: "", mtype: "dairy" };
 N.setDrink = (o) => { DR = o; setBasket(o.basket || (/luxe|quad/.test(o.size || "") ? "luxe" : /single/.test(o.size || "") ? "single" : "double")); };
 function setBasket(b) {
@@ -1041,8 +1042,10 @@ function drawPanel(lcd = "", tap = "", t = 0) {
   const grd = g.createLinearGradient(0, 0, 0, PH); grd.addColorStop(0, "#0e0f12"); grd.addColorStop(1, "#040405");
   g.fillStyle = grd; g.fillRect(0, 0, PW, PH);
   const ON = "#f2f6ff", BLUE = "#86a2ec", DIM = "#33405f", PRINT = "#d7dbe3";
-  const lit = (on, active) => { g.shadowColor = "#9fb8ff"; g.shadowBlur = on ? 16 : 0; return on ? ON : active ? BLUE : DIM; };
-  const mode = DR.btn === "coffee" ? "coffee" : DR.btn === "espresso" ? "espresso" : DR.btn === "hot water" ? "hotwater" : "";
+  const OFF = "#1f2638"; const lit = (on, active) => { g.shadowColor = "#9fb8ff"; g.shadowBlur = on ? 18 : 0; return on ? ON : OFF; };
+  let mode = DR.btn === "coffee" ? "coffee" : DR.btn === "espresso" ? "espresso" : DR.btn === "hot water" ? "hotwater" : "";
+  let selSty = DR.sty; const tgt = DIAL.indexOf(DR.sty);
+  if ((tap === "espresso" || tap === "coffee") && tgt >= 0) { const k = Math.min(tgt, Math.max(0, Math.floor((t - tapAt) / .45))); selSty = DIAL[k]; mode = k < 5 ? "espresso" : "coffee"; dialK = k; } else if (tgt >= 0) dialK = tgt;
   const pulse = (k) => tap === k ? .5 + .5 * Math.sin(t * 6) : 0;
   // top function icons
   for (const [k, x] of [["grind", 175], ["espresso", 444], ["coffee", 909], ["froth", 1177]]) {
@@ -1064,7 +1067,7 @@ function drawPanel(lcd = "", tap = "", t = 0) {
   g.fillStyle = BLUE; g.font = "600 21px Arial"; g.fillText("current", 104, 264); g.fillText("recommended", 256, 264);
   g.fillStyle = "#c9cfdb"; g.fillRect(337, 140, 3, 175); g.fillRect(1022, 140, 3, 175);
   // espresso styles
-  ["ristretto", "espresso", "lungo", "americano", "cold-pressed"].forEach((w, k) => { const on = mode === "espresso" && DR.sty === w; g.fillStyle = lit(on, mode === "espresso"); g.font = (on ? "800 " : "600 ") + "25px Arial"; g.fillText(w, 444, 160 + k * 32); });
+  ["ristretto", "espresso", "lungo", "americano", "cold-pressed"].forEach((w, k) => { const on = mode === "espresso" && selSty === w; g.fillStyle = lit(on, mode === "espresso"); g.font = (on ? "800 " : "600 ") + "25px Arial"; g.fillText(w, 444, 160 + k * 32); });
   // espresso sizes: single / double / luxe
   const esz = /quad|luxe|4/.test(DR.size || "") ? 2 : /single|1/.test(DR.size || "") ? 0 : 1;
   [["single", 585], ["double", 677], ["luxe", 769]].forEach(([w, x], k) => { const on = mode === "espresso" && k === esz, c = lit(on, mode === "espresso" || k === 2 && mode === "coffee");
@@ -1073,7 +1076,7 @@ function drawPanel(lcd = "", tap = "", t = 0) {
     g.stroke(); g.fillStyle = c; g.font = (on ? "800 " : "600 ") + "19px Arial"; g.fillText(w, x, 240); });
   g.shadowBlur = 0;
   // coffee styles
-  ["classic", "rich", "over ice", "cold brew"].forEach((w, k) => { const on = mode === "coffee" && DR.sty === w; g.fillStyle = lit(on, mode === "coffee"); g.font = (on ? "800 " : "600 ") + "25px Arial"; g.fillText(w, 909, 160 + k * 32); });
+  ["classic", "rich", "over ice", "cold brew"].forEach((w, k) => { const on = mode === "coffee" && selSty === w; g.fillStyle = lit(on, mode === "coffee"); g.font = (on ? "800 " : "600 ") + "25px Arial"; g.fillText(w, 909, 160 + k * 32); });
   // oz scale
   const oz = parseInt(DR.size) || 0;
   [6, 8, 10, 12, 14, 16, 18].forEach((n, k) => { const on = mode === "coffee" && n === oz; g.fillStyle = lit(on, mode === "coffee"); g.font = (on ? "800 " : "600 ") + "24px Arial"; g.fillText(String(n), 792 + k * 37, 322); });
@@ -1529,7 +1532,7 @@ N.storage = (on) => { storeOpen = on === undefined ? !storeOpen : !!on; T.door =
 N.apply = (s) => {
   S = s; drawPanel(s.lcd, s.tap, 0);
   const p = PF[s.pf] || PF.rest; T.pfx = p[0]; T.pfy = p[1]; T.pfz = p[2];
-  T.xr = (s.grind || s.tamp) ? 1 : 0; if (!storeOpen) T.door = s.door ? 1 : 0; T.gc = s.gcur ?? 10; GREC = s.grec ?? 10; T.lvl = s.lvl; T.foam = s.foam; T.jf = s.jf; T.jfoam = s.jfoam;
+  if (s.tap !== lastTap) { lastTap = s.tap; tapAt = clock ? clock.getElapsedTime() : 0; } T.xr = (s.grind || s.tamp) ? 1 : 0; if (!storeOpen) T.door = s.door ? 1 : 0; T.gc = s.gcur ?? 10; GREC = s.grec ?? 10; T.lvl = s.lvl; T.foam = s.foam; T.jf = s.jf; T.jfoam = s.jfoam;
   const k = s.big || 0, cp = s.cpos === "side" ? CUPAT.side : CUPAT.brew[k], sc = CUPSC[k];
   T.cx = cp[0]; T.cy = cp[1]; T.cz = cp[2]; T.csx = sc[0]; T.csy = sc[1]; T.csz = sc[2]; T.fold = k > 0 ? 1 : 0; T.ml = s.ml || 0; T.bt = s.syr ? 1 : 0;
   if (s.jpos === "pour") { const top = cp[1] + 9.7 * sc[1]; T.jx = cp[0] + 17.6; T.jy = top - .6; T.jz = cp[2]; T.jr = 1.05; } else { T.jx = JUGX; T.jy = JUGY; T.jz = JUGZ; T.jr = 0; }
@@ -1548,7 +1551,7 @@ function loop() {
   P.pf.position.set(C.pfx, C.pfy, C.pfz); P.store.rotation.y = 1.75 * C.door; if (S && S.wheel && Math.abs(C.gc - T.gc) > .05) P.wheel.rotation.y += dt * 6 * Math.sign(T.gc - C.gc);
   if (Math.round(C.gc) !== lastGc) { lastGc = Math.round(C.gc); drawPanel(S ? S.lcd : "", S ? S.tap : "", t); }
   const tamp = S && S.tamp; const lv = tamp ? Math.max(0, Math.sin(t * 3.2)) * .9 : 0; C.lever = lerp(C.lever, lv, ease(10, dt)); P.lever.rotation.x = C.lever * .55;
-  if (S && S.tap === "brew") P.dial.rotation.y = Math.sin(t * 2) * .5;
+  if (S && S.tap === "brew") P.dial.rotation.y = Math.sin(t * 2) * .5; else P.dial.rotation.y += (-dialK * .55 - P.dial.rotation.y) * Math.min(1, dt * 6);
   // x-ray grinder + tamper
   P.ghost.opacity = 1 - .8 * C.xr; P.ghost.depthWrite = C.xr < .1; P.ghost2.opacity = 1 - .8 * C.xr; P.ghost2.depthWrite = C.xr < .1; P.inner.visible = C.xr > .04;
   if (S && S.grind) { moundK = Math.min(1, moundK + dt / 4); P.burr.rotation.y += dt * 14; } else if (!(S && (S.puck || S.tamp))) { moundK = 0; tamped = false; }
