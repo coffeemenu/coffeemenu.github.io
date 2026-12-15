@@ -890,7 +890,7 @@ function draw(){
   list.innerHTML = hits.length ? hits.map(d0 => { const idx = D.indexOf(d0), d = sized(d0); const m = missing(d0); return `<details class="d" data-n="${idx}"${OPEN.has(idx) ? " open" : ""}><summary><span class="pic" style="background:${tint(d)}"><span>${d.svg}</span></span><span class="nm"><b>${esc(d.n)}</b><span>${esc(d.c)} · ${esc(d.ch)}</span></span><span class="tag${m.length?" n":""}">${m.length?"Need "+m.length:"Can make"}</span></summary><div class="body"><div class="big" style="background:${tint(d)}"><span>${d.svg}</span></div>
   ${m.length?`<p class="miss">You still need: ${esc(m.map(x=>x==="milk"&&mk?MK[mk][0]:NAME[x]).join(", "))}</p>`:""}${mnote(d)}
   <div class="set"><div><small>Button</small><span class="vi">${ico(d.m[0])}<b>${esc(d.m[0])}</b></span></div><div><small>Style</small><b>${esc(d.m[1])}</b></div><div><small>Size</small><b>${esc(d.m[2])}</b></div><div><small>Froth</small><span class="vi">${ico(fk(d.f))}<b>${esc(d.f)}</b></span>${d.r.includes("milk")?`<small style="text-transform:none;margin-top:2px">milk type: ${mk?MK[mk][1]:"dairy"}</small>`:""}</div></div>
-  ${d0.note ? `<p class="hnote">🏠 <b>Home version.</b> ${esc(d0.note.items[0])}</p>` : ""}${recoUI(d0)}${sizeUI(d0, idx)}${shotUI(d0, idx)}<div class="acts"><button type="button" class="start" data-n="${idx}">▶ Start: show me how</button><button type="button" class="gbtn" data-n="${idx}">✨ Glass view</button></div>
+  ${d0.note ? `<p class="hnote">🏠 <b>Home version.</b> ${esc(d0.note.items[0])}</p>` : ""}${recoUI(d0)}${sizeUI(d0, idx)}${shotUI(d0, idx)}<div class="acts"><button type="button" class="start" data-n="${idx}">▶ Start: show me how</button><button type="button" class="gbtn" data-n="${idx}">✨ Glass view</button></div>${POUR.box(d, idx)}
   <h3>Ingredients</h3><ul>${d.i.map(x=>`<li>${esc(sw(x))}</li>`).join("")}</ul>
   <h3>Steps</h3><ol>${d.s.map(x=>`<li>${esc(sw(x))}</li>`).join("")}</ol>
   <p class="sw"><b>Sweetener:</b> ${esc(d.sw)}</p></div></details>`}).join("")
@@ -1240,6 +1240,183 @@ DR.load();
 list.addEventListener("toggle", e => { const el = e.target; if (!el.matches || !el.matches("details.d")) return; const n = +el.dataset.n; el.open ? OPEN.add(n) : OPEN.delete(n); }, true);
 list.addEventListener("click", e => { const h = e.target.closest(".shb"); if (!h) return; e.stopImmediatePropagation(); const n = +h.dataset.n, sh = +h.dataset.sh; if (sh === shotBase(sizeOnly(D[n]))) delete SHOT[n]; else SHOT[n] = sh; try { localStorage.setItem("cf-shot", JSON.stringify(SHOT)); } catch (e2) {} OPEN.add(n); draw(); const el = list.querySelector(`.shb[data-n="${n}"][data-sh="${sh}"]`); if (el) el.focus(); });
 list.addEventListener("click", e => { const b = e.target.closest(".szb"); if (!b || b.classList.contains("shb")) return; const n = +b.dataset.n, oz = +b.dataset.oz, inf = sizeInfo(D[n]); if (inf && oz === inf.base) delete SIZE[n]; else SIZE[n] = oz; try { localStorage.setItem("cf-size", JSON.stringify(SIZE)); } catch (e2) {} OPEN.add(n); draw(); const el = list.querySelector(`.szb[data-n="${n}"][data-oz="${oz}"]`); if (el) el.focus(); });
+// Pour + layers animations: the home screen "Now pouring" cup and the
+// "What's in the cup" box on each drink. Built from each drink's own cup
+// SVG (layer rects inside its clipPath), so new drinks work automatically.
+const POUR = (() => {
+  const T = 0.85, G = 58, LX = 330;
+  const RM = matchMedia("(prefers-reduced-motion: reduce)");
+  const css = `
+.pourbox{position:relative;clear:both;border-radius:18px;padding:12px 12px 10px;margin:14px 0 6px;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.pourbox h3{margin:0!important}
+.pourbox .pvw{display:block;width:100%;max-width:420px;margin:0 auto;aspect-ratio:570/620}
+.pourbox .pvw svg{display:block;width:100%;height:100%;overflow:visible}
+.pbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.pbtns button{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 15px Rubik,sans-serif;cursor:pointer}
+.pbtns button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.body .big{display:none}
+.pv .pf,.pv .ps,.pv .pt,.pv .pi,.pv .pst{transform-box:fill-box}
+.pv .pf{transform-origin:50% 100%}
+.pv .ps{transform-origin:50% 0;opacity:0}
+.pv .pst{opacity:0}
+.pv.go .pf{animation:pv-rise ${T}s cubic-bezier(.4,0,.3,1) calc(var(--t0) + var(--i) * ${T}s) backwards}
+.pv.go .ps{animation:pv-stream ${T + .15}s linear calc(var(--t0) + var(--i) * ${T}s - .1s) both}
+.pv.go .pi{animation:pv-drop .55s cubic-bezier(.3,1.5,.6,1) calc(var(--j) * .09s) backwards}
+.pv.go .pt{animation:pv-top .5s ease-out var(--tt) backwards}
+.pv.go .pst{animation:pv-steam 2.8s ease-in-out calc(var(--tt) + .3s + var(--j) * .7s) infinite}
+.pv:not(.go) .pst{opacity:.55}
+@keyframes pv-rise{from{transform:scaleY(0)}}
+@keyframes pv-stream{0%{transform:scaleY(0);opacity:1}18%{transform:scaleY(1);opacity:1}82%{opacity:1}100%{opacity:0}}
+@keyframes pv-drop{from{transform:translateY(-340px)}}
+@keyframes pv-top{from{transform:translateY(-30px);opacity:0}}
+@keyframes pv-steam{0%{opacity:0;transform:translateY(14px)}35%{opacity:.6}100%{opacity:0;transform:translateY(-34px)}}
+.pv .pl,.pv .plb,.pv .ptw{transition:transform .65s cubic-bezier(.3,1.35,.5,1),opacity .35s}
+.pv .plb{opacity:0}
+.pv.ex .pl,.pv.ex .ptw,.pv.ex .plb{transform:translateY(var(--dy))}
+.pv.ex .plb{opacity:1;transition-delay:calc(var(--i) * .08s)}
+.pv .pc{transition:opacity .4s}.pv.ex .pc{opacity:.25}.pv.ex .pk{opacity:0}.pv.ex .pst{visibility:hidden}
+.pourbox .pv [stroke="#2A1C14"]{stroke:var(--ink)}
+.pv .plb text{font:700 29px Rubik,sans-serif;fill:var(--ink)}
+.pv .plb line{stroke:var(--soft);stroke-width:2.5;stroke-dasharray:5 5}
+.pv .plb circle{fill:var(--acc)}
+.pourhero{display:flex;align-items:center;gap:12px;background:#F3EADD;border-radius:22px;padding:10px 16px 10px 8px;color:#2A1C14}
+.pourhero .pvw{display:block;width:clamp(112px,28vw,140px);aspect-ratio:330/500}
+.pourhero .pvw svg{display:block;width:100%;height:100%;overflow:visible}
+.pourhero .pvw{transition:opacity .35s}.pourhero.fade .pvw{opacity:0}
+.pourhero small{display:block;font:700 12px Rubik,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#9A5414}
+.pourhero button{display:block;margin:2px 0 0;padding:0;border:0;background:none;color:#2A1C14;font:800 18px/1.2 Rubik,sans-serif;text-align:left;cursor:pointer;max-width:12em}
+.pourhero button::after{content:" ›";color:#9A5414}
+.pourhero .pnames{font-size:13px;color:#6B5444;margin-top:4px;max-width:14em;line-height:1.35}`;
+  document.head.insertAdjacentHTML("beforeend", `<style>${css}</style>`);
+
+  // Layer colours -> plain names. Some colours mean different things hot vs iced.
+  const NAME = {
+    "#4A2A16": "Espresso", "#6B3F22": "Espresso", "#B07A45": "Crema", "#3A2214": "Espresso + water",
+    "#4E3020": "Cold brew", "#6A4228": "Coffee", "#A9784F": "Coffee + milk", "#C9A27E": "Milk",
+    "#C98A3A": "Caramel sauce", "#3B2216": "Chocolate sauce", "#8A5A3B": "Mocha", "#F1E2BF": "White chocolate sauce",
+    "#EEDCB0": "Vanilla syrup", "#B88A5E": "Steamed milk", "#D8BE98": "Iced latte", "#A98459": "Espresso + sauce",
+    "#DCC7A6": "Milk over ice", "#C85A72": "Raspberry syrup", "#B9824E": "Cookie butter", "#C9D79A": "Pistachio foam",
+    "#B5CF8A": "Matcha milk", "#6E9A3A": "Matcha", "#F7F0E2": "Cold foam", "#F3E4CC": "Cold foam",
+  };
+  const nameOf = (fill, d, top) => {
+    const c = fill.toUpperCase(), hot = !!d.hot;
+    if (c === "#C9A27A" || c === "#EFE6D8") return hot ? "Steamed milk" : "Milk";
+    if (c === "#FBF7EF") return /cold/i.test(d.f) ? "Cold foam" : top ? "Foam" : "Milk";
+    if (NAME[c]) return NAME[c];
+    return d.k === "frap" ? "Blended ice + milk" : "Drink";
+  };
+  const wrap = s => { if (s.length <= 13) return [s]; const w = s.split(" "); let a = ""; while (w.length && (a + " " + w[0]).trim().length <= 13) a = (a + " " + w.shift()).trim(); return [a, w.join(" ")]; };
+
+  let uid = 0;
+  const parse = svg => {
+    const doc = new DOMParser().parseFromString(svg, "image/svg+xml"), root = doc.documentElement;
+    const cp = root.querySelector("clipPath path"), outline = cp ? cp.getAttribute("d") : "";
+    const clipG = root.querySelector("g[clip-path]");
+    const layers = [], inClip = [], top = [], cup = [], straw = [];
+    if (clipG) for (const el of clipG.children) {
+      if (el.tagName === "rect" && el.getAttribute("x") === "0" && el.getAttribute("width") === "300") layers.push({ y: +el.getAttribute("y"), h: +el.getAttribute("height"), fill: el.getAttribute("fill") });
+      else inClip.push(el.outerHTML);
+    }
+    for (const el of root.children) {
+      if (el === clipG || el.tagName === "defs") continue;
+      const dd = el.getAttribute("d") || "";
+      if (dd === outline || dd.startsWith("M250 150") || dd.startsWith("M20 408")) cup.push(el.outerHTML);
+      else if (el.getAttribute("stroke-width") === "10") straw.push(el.outerHTML);
+      else top.push(el.outerHTML);
+    }
+    layers.sort((a, b) => b.y - a.y); // bottom first
+    const vessel = /L222 400/.test(outline) ? "glass" : /Q250 400/.test(outline) ? "mug" : "frappe";
+    return { outline, layers, inClip, top, cup, straw, vessel };
+  };
+
+  // Animated cup. labels=true adds the "layers" callouts on the right.
+  const svg = (d, labels) => {
+    const p = parse(d.svg), id = "pv" + (++uid), n = p.layers.length;
+    const ice = p.inClip.length > 0 && p.vessel !== "mug";
+    const t0 = ice ? 0.65 : 0.2, tt = t0 + n * T;
+    const clip = `<clipPath id="${id}"><path d="${p.outline}"/></clipPath>`;
+    const rim = p.vessel === "glass" ? 40 : p.vessel === "mug" ? 90 : 120;
+    let lay = "", lab = "";
+    p.layers.forEach((L, i) => {
+      const dy = -i * G;
+      lay += `<g class="pl" style="--dy:${dy}px"><g clip-path="url(#${id})"><rect class="pf" style="--i:${i}" x="0" y="${L.y}" width="300" height="${L.h}" fill="${L.fill}"/></g></g>`;
+      lay += `<rect class="ps" style="--i:${i}" x="144" y="${rim - 130}" width="16" height="${L.y + L.h - rim + 130}" rx="8" fill="${L.fill}"/>`;
+      if (labels) {
+        const cy = L.y + L.h / 2, nm = nameOf(L.fill, d, i === n - 1), lines = wrap(nm);
+        lab += `<g class="plb" style="--dy:${dy}px;--i:${i}"><line x1="262" y1="${cy}" x2="${LX - 10}" y2="${cy}"/><circle cx="262" cy="${cy}" r="6"/>` +
+          `<text x="${LX}" y="${cy + 10 - (lines.length - 1) * 16}">${lines.map((s, k) => `<tspan x="${LX}" dy="${k ? 32 : 0}">${esc(s)}</tspan>`).join("")}</text></g>`;
+      }
+    });
+    const icy = p.inClip.map((h, j) => h.replace(/^<(\w+)/, `<$1 class="pi" style="--j:${j}"`)).join("");
+    const surf = n ? p.layers[n - 1].y : rim;
+    const steam = d.hot ? [110, 150, 190].map((x, j) => `<path class="pst" style="--j:${j}" d="M${x} ${surf - 18} q-14 -22 0 -44 q14 -22 0 -44" fill="none" stroke="#B9A48E" stroke-width="7" stroke-linecap="round"/>`).join("") : "";
+    const vb = labels ? "-10 -200 570 620" : "-10 -80 330 500";
+    return `<svg class="pv" viewBox="${vb}" style="--t0:${t0}s;--tt:${tt}s" aria-hidden="true"><defs>${clip}</defs>` +
+      `${steam}${lay}<g class="pk" clip-path="url(#${id})">${icy}</g>` +
+      `<g class="ptw" style="--dy:${-(Math.max(n, 1) - 1) * G}px"><g class="pt">${p.top.join("")}</g></g>` +
+      `<g class="pc">${p.cup.join("")}<g class="pk">${p.straw.join("")}</g></g>${lab}</svg>`;
+  };
+  const what = d => parse(d.svg).layers.map((L, i, a) => nameOf(L.fill, d, i === a.length - 1));
+
+  const play = (s, after) => {
+    if (!s) return 0;
+    s.classList.remove("go", "ex"); void s.getBoundingClientRect(); s.classList.add("go");
+    const n = s.querySelectorAll(".pf").length, ice = s.querySelector(".pi") ? .45 : 0;
+    const ms = RM.matches ? 0 : (0.2 + ice + n * T + .5) * 1000;
+    if (after) setTimeout(after, ms);
+    return ms;
+  };
+
+  // Drink page box
+  const box = (d, idx) => `<div class="pourbox" data-n="${idx}" style="background:${tint(d)}" role="img" aria-label="What's in the cup, bottom to top: ${esc(what(d).join(", "))}"><h3>What's in the cup</h3><div class="pvw">${svg(d, true)}</div>` +
+    `<div class="pbtns"><button type="button" class="pagain" data-n="${idx}">↻ Pour again</button><button type="button" class="playr" data-n="${idx}" aria-pressed="false">Show layers</button></div></div>`;
+  const PLAYED = new Set(), TIMERS = {};
+  const setEx = (b, on) => { const s = b.querySelector(".pv"), t = b.querySelector(".playr"); if (!s) return; s.classList.toggle("ex", on); if (t) { t.setAttribute("aria-pressed", on); t.textContent = on ? "Put it back" : "Show layers"; } };
+  const run = b => {
+    const n = b.dataset.n; clearTimeout(TIMERS[n]); setEx(b, false);
+    const s = b.querySelector(".pv");
+    play(s, () => { if (!b.isConnected || RM.matches) return; setEx(b, true); TIMERS[n] = setTimeout(() => b.isConnected && setEx(b, false), 3400); });
+  };
+  list.addEventListener("toggle", e => {
+    const el = e.target; if (!el.matches || !el.matches("details.d")) return;
+    const n = el.dataset.n;
+    if (!el.open) { PLAYED.delete(n); return; }
+    if (PLAYED.has(n)) return; PLAYED.add(n);
+    const b = el.querySelector(".pourbox"); if (b) run(b);
+  }, true);
+  list.addEventListener("click", e => {
+    const a = e.target.closest(".pagain"), l = e.target.closest(".playr"); if (!a && !l) return;
+    const b = e.target.closest(".pourbox"); clearTimeout(TIMERS[b.dataset.n]);
+    if (a) run(b); else setEx(b, l.getAttribute("aria-pressed") !== "true");
+  });
+
+  // Home screen: one big cup that pours a different drink each time.
+  const HERO = ["Caffè Latte", "Iced Caramel Macchiato", "Raspberry Sugar Cookie Cold Foam Latte", "Iced Matcha Latte", "Caramel Frappé", "Cappuccino"];
+  const hero = () => {
+    const host = document.querySelector(".hero .cups"); if (!host) return;
+    const picks = HERO.map(nm => D.findIndex(x => x.n === nm)).filter(i => i >= 0); if (!picks.length) return;
+    host.className = "pourhero";
+    host.removeAttribute("aria-hidden");
+    host.innerHTML = `<span class="pvw" aria-hidden="true"></span><span><small>Now pouring</small><button type="button" class="pgo"></button><span class="pnames"></span></span>`;
+    const vw = host.querySelector(".pvw"), go = host.querySelector(".pgo"), nm = host.querySelector(".pnames");
+    let k = 0, timer = 0, seen = true;
+    const show = () => {
+      const i = picks[k % picks.length], d = D[i];
+      vw.innerHTML = svg(d, false); go.textContent = d.n; go.dataset.n = i;
+      nm.textContent = what(d).slice().reverse().join(" · ");
+      host.classList.remove("fade");
+      if (RM.matches) return;
+      const ms = play(vw.querySelector(".pv"));
+      timer = setTimeout(() => { host.classList.add("fade"); timer = setTimeout(() => { k++; if (seen && !document.hidden) show(); else timer = 0; }, 400); }, ms + 2600);
+    };
+    go.onclick = () => { const i = +go.dataset.n, d = D[i]; if (!pass(d)) { f = "all"; save(); drawChips(); syncF(); } q.value = ""; OPEN.add(i); draw(); const el = list.querySelector(`details.d[data-n="${i}"]`); if (el) { el.scrollIntoView({ block: "start", behavior: "smooth" }); el.querySelector("summary").focus({ preventScroll: true }); } };
+    new IntersectionObserver(es => { seen = es[0].isIntersecting; if (seen && !timer) show(); }).observe(host);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && seen && !timer) show(); });
+    show();
+  };
+  return { box, hero, svg, what };
+})();
+
 const SIM = (() => {
   const $s = id => document.getElementById(id), svg = $s("m");
   const TAP = {grind:[135,155], espresso:[190,155], coffee:[330,155], froth:[385,155], brew:[260,158], hotwater:[160,140], milktype:[360,140]};
@@ -1880,7 +2057,7 @@ const CLEAN = (() => {
 })();
 window.CLEAN = CLEAN;
 
-drawPantry(); drawMilk(); drawChips(); draw();
+drawPantry(); drawMilk(); drawChips(); draw(); POUR.hero();
 }
 </script>
 <script type="module">import * as THREE from "three";
