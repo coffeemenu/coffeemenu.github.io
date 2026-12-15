@@ -161,7 +161,7 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:24px 16px 40px
 </style>
 <div id="sim" role="dialog" aria-modal="true" aria-labelledby="simt"><div class="sbox">
 <div class="stage" id="stage">
-<div class="pipw" id="pipw"><span>In your glass</span><canvas id="spip" width="560" height="560"></canvas></div><div id="three" style="position:absolute;inset:0;border-radius:18px;overflow:hidden"></div>
+<div id="three" style="position:absolute;inset:0;border-radius:18px;overflow:hidden"></div>
 <svg id="m" viewBox="0 0 520 520" aria-label="Animated Ninja Luxe Café Pro making your drink" role="img">
 <defs>
 <linearGradient id="ss" x1="0" x2="1"><stop offset="0" stop-color="#8d969e"/><stop offset=".18" stop-color="#eef1f3"/><stop offset=".5" stop-color="#b9c0c6"/><stop offset=".8" stop-color="#e6e9ec"/><stop offset="1" stop-color="#7f888f"/></linearGradient>
@@ -452,7 +452,7 @@ const SIM = (() => {
     return L;
   }
   function render() {
-    const s = S[i].s; if (window.GLASS) window.GLASS.pipStep(s);
+    const s = S[i].s;
     svg.classList.toggle("grinding", !!s.grind); svg.classList.toggle("tamping", !!s.tamp);
     svg.classList.toggle("brewing", !!s.brew); svg.classList.toggle("frothing", !!s.froth); svg.classList.toggle("hot", !!s.hot);
     $s("st1").setAttribute("stroke", s.col); $s("st2").setAttribute("stroke", s.col);
@@ -479,7 +479,7 @@ const SIM = (() => {
   function go(n) { i = Math.max(0, Math.min(S.length - 1, n)); render(); }
   function stop() { clearInterval(timer); timer = null; $s("sauto").textContent = "▶ Play all"; }
   function open(drink) {
-    d = drink; S = build(); i = 0; stop(); if (window.GLASS) window.GLASS.pipStart(d, $s("spip"));
+    d = drink; S = build(); i = 0; stop();
     $s("simt").textContent = d.n; $s("simsub").textContent = `${d.c} · ${mk ? "with " + MK[mk][0] : "as written"} · on your Ninja Luxe Café Pro`;
     $s("dk").innerHTML = d.svg; $s("dname").textContent = d.n;
     $s("sim").classList.add("on"); document.body.style.overflow = "hidden";
@@ -489,7 +489,7 @@ const SIM = (() => {
     if (N3 && N3.ok) { $s("sstore").hidden = false; svg.style.display = "none"; $s("hint").textContent = "Drag to look around · pinch or scroll to zoom"; }
     render(); $s("snext").focus();
   }
-  function close() { stop(); if (window.GLASS) window.GLASS.pipStop(); $s("sim").classList.remove("on"); document.body.style.overflow = ""; }
+  function close() { stop(); $s("sim").classList.remove("on"); document.body.style.overflow = ""; }
   $s("snext").addEventListener("click", () => { stop(); go(i === S.length - 1 ? 0 : i + 1); });
   $s("sback").addEventListener("click", () => { stop(); go(i - 1); });
   $s("sclose").addEventListener("click", close);
