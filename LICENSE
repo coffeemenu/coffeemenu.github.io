@@ -13,7 +13,18 @@ You may not, without prior written permission from the copyright holder:
   - copy, modify, adapt or translate any part of it;
   - publish, host, redistribute or sell it or any modified version of it;
   - use it, or any part of it, in another website, app or product;
+  - build a mobile app, desktop app, browser extension or any other product
+    that copies or imitates this site's content, recipes data, design, features
+    or overall look and feel, or present such a product as your own;
+  - copy, scrape or bulk-download the recipes, settings, step-by-step guides,
+    3D model, images or voice recordings, or use them to train or build any
+    machine-learning or AI system;
+  - use the name "Home Coffee Bar", the coffee-cup logo or the QR card design
+    for any other product;
   - remove or change this notice.
+
+All rights not expressly granted above are reserved. Any use beyond personal
+viewing requires a written licence from the copyright holder.
 
 The voice recordings were generated with the open Kokoro-82M model (Apache 2.0).
 The QR code library qrcode-generator is (c) Kazuhiko Arase under the MIT license,
