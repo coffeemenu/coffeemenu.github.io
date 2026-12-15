@@ -249,10 +249,17 @@ main{padding:16px}
 .useg button[aria-checked=true],.ureg button[aria-checked=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 .uex{margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--card);border:1px dashed var(--line);font-size:14px;line-height:1.6}
 </style>
+<div class="inudge" id="inudge" role="dialog" aria-labelledby="inudge-t" hidden><img src="/icon-192.png" alt=""><b id="inudge-t">Install Home Coffee Bar?</b><p>Opens like an app from your home screen and works offline.</p><div class="ib"><button type="button" id="inno">Not now</button><button type="button" class="go" id="ingo">Install</button></div></div>
 <div class="sheet" id="sh-install" role="dialog" aria-modal="true" aria-labelledby="shi-t" hidden><div class="shw"><div class="shh"><h2 id="shi-t">📲 Install the app</h2><button type="button" class="shx">Close</button></div>
 <p class="shsub">Put Home Coffee Bar on your home screen. It opens full screen like an app, and recipes you've opened before work even without internet.</p>
 <div id="instbody"></div></div></div>
 <style>
+.inudge{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:57;max-width:460px;margin:0 auto;background:#FFF8EE;color:#2A1C14;border-radius:18px;padding:14px 16px;box-shadow:0 12px 36px rgb(0 0 0/.35);display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center}
+.inudge[hidden]{display:none}.inudge img{width:48px;height:48px;border-radius:12px;grid-row:span 2}
+.inudge b{font:800 17px Rubik,sans-serif}.inudge p{margin:0;font-size:14px;line-height:1.35;color:#5C4A3D}
+.inudge .ib{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.inudge .ib button{min-height:46px;border-radius:999px;font:800 15px Rubik,sans-serif;cursor:pointer;border:2px solid #B5651D;background:transparent;color:#7A4513}
+.inudge .ib .go{background:#B5651D;color:#fff}
 .ibig{display:block;width:100%;min-height:56px;margin:16px 0 6px;border-radius:999px;border:0;background:var(--acc);color:#fff;font:800 18px Rubik,sans-serif;cursor:pointer}
 .isteps{margin:14px 0 0;padding:0;list-style:none;counter-reset:s}
 .isteps li{counter-increment:s;display:block;position:relative;padding:14px 14px 14px 54px;margin-bottom:8px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:16px;line-height:1.4}
@@ -740,6 +747,7 @@ q.addEventListener("input", draw);
     { el: () => $("filtbtn"), t: "Filter", x: "Show only what you can make right now, or just hot, iced, frappés, or matcha & Dubai drinks." },
     { el: () => first() && first().querySelector("summary"), t: "Open a drink", x: "Tap any drink to see its machine settings, ingredients and steps." },
     { el: () => { const d = first(); if (d && !d.open) d.open = true; return d && d.querySelector(".start"); }, t: "Make it step by step", x: "Pick a size and shots, then tap ▶ Start. The 3D Ninja shows every step, with voice if you want it. ✨ Glass view shows how the drink should look." },
+    { t: "📲 Use it like an app", x: "Add Home Coffee Bar to your home screen from ☰ → Install the app. It opens full screen and works even without internet." },
     { t: "You're all set ☕", x: "You can replay this tour any time from ☰ → Help." }
   ];
   let i = 0;
@@ -755,7 +763,7 @@ q.addEventListener("input", draw);
     const h = card.offsetHeight, below = r.bottom + p + 14;
     card.style.top = (below + h < vh - 8 ? below : Math.max(8, r.top - p - 14 - h)) + "px";
   }
-  function end() { T.hidden = true; document.body.style.overflow = ""; try { localStorage.setItem("cf-tour", "1"); } catch (e) {} const d = first(); if (d && d.open && !OPEN.has(+d.dataset.n)) d.open = false; scrollTo(0, 0); }
+  function end() { setTimeout(() => window.installNudge && installNudge(), 600); T.hidden = true; document.body.style.overflow = ""; try { localStorage.setItem("cf-tour", "1"); } catch (e) {} const d = first(); if (d && d.open && !OPEN.has(+d.dataset.n)) d.open = false; scrollTo(0, 0); }
   window.startTour = () => { i = 0; T.hidden = false; document.body.style.overflow = "hidden"; place(); $("tnext").focus(); };
   $("tnext").addEventListener("click", () => { if (i === S.length - 1) return end(); i++; place(); });
   $("tback").addEventListener("click", () => { if (i) { i--; place(); } });
@@ -945,6 +953,20 @@ if (fromQR >= 0) { const can = D.filter(d => !missing(d).length).length, t = doc
   const hosted = /github\.io$/.test(location.hostname) || location.hostname === "127.0.0.1";
   if (!hosted && item) item.hidden = true;
   let deferred = null;
+  const nud = $("inudge");
+  const seenNudge = () => { try { return !!localStorage.getItem("cf-instpop"); } catch (e) { return true; } };
+  window.installNudge = () => {
+    if (!hosted || standalone() || seenNudge() || !nud.hidden) return;
+    if (!document.getElementById("tour").hidden || document.querySelector(".sheet:not([hidden])") || (document.getElementById("sim") && getComputedStyle(document.getElementById("sim")).display !== "none")) { setTimeout(installNudge, 8000); return; }
+    try { localStorage.setItem("cf-instpop", String(Date.now())); } catch (e) {}
+    nud.hidden = false; $("ingo").focus();
+  };
+  $("inno").onclick = () => { nud.hidden = true; };
+  $("ingo").onclick = async () => { nud.hidden = true; if (deferred) { deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; paint(); } else { const s = $("sh-install"); s.hidden = false; document.body.style.overflow = "hidden"; s.querySelector(".shx").focus(); } };
+  addEventListener("keydown", e => { if (e.key === "Escape" && !nud.hidden) nud.hidden = true; });
+  // people who already took the tour, or skip it, get the one-time offer after a short while
+  let toured = "1"; try { toured = localStorage.getItem("cf-tour"); } catch (e) {}
+  if (toured) setTimeout(() => installNudge(), 12000);
   addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; paint(); });
   addEventListener("appinstalled", () => { deferred = null; paint(); });
   const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
