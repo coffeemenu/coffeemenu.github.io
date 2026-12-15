@@ -35,6 +35,12 @@ header a{color:#E3B26B}
 .filtpop{position:fixed;top:70px;right:10px;z-index:39;width:min(92vw,360px);padding:14px;border-radius:18px;background:#24170F;border:1.5px solid rgb(227 178 107/.5);box-shadow:0 14px 34px rgb(0 0 0/.45);color:#F3DDB5}
 .filtpop[hidden]{display:none}.fph{display:flex;justify-content:space-between;align-items:center;font:800 17px Rubik,sans-serif}.fph span{font:600 13px "Nunito Sans",sans-serif;opacity:.75}
 .filtpop .chips{margin-top:10px}
+.ditem+.ditem{margin-top:10px}
+.sheet{position:fixed;inset:0;z-index:44;overflow:auto;background:var(--bg);color:var(--ink)}.sheet[hidden]{display:none}
+.shw{max-width:760px;margin:0 auto;padding:16px 16px 40px}.shh{display:flex;align-items:center;gap:12px}.shh h2{flex:1;margin:0;font:800 clamp(22px,4vw,30px) Rubik,sans-serif}
+.shx{min-height:46px;padding:0 20px;border-radius:999px;border:0;background:var(--acc);color:#fff;font:800 16px Rubik,sans-serif;cursor:pointer}
+.shsub{color:var(--soft);font-weight:700;margin:8px 0 12px}
+.sheet .msw{margin-top:16px}
 .scrim{position:fixed;inset:0;z-index:41;background:rgb(0 0 0/.45)}
 .drawer{position:fixed;top:0;left:0;bottom:0;z-index:42;width:min(84vw,330px);background:#1E130C;color:#F3DDB5;padding:14px;box-shadow:6px 0 24px rgb(0 0 0/.4);overflow:auto}
 .dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font:800 20px Rubik,sans-serif}
@@ -51,11 +57,13 @@ header a{color:#E3B26B}
 <div class="filtpop" id="filtpop" hidden><div class="fph"><b>Filter</b><span id="fcur"></span></div><div class="chips" id="chips"></div></div>
 <div class="scrim" id="scrim" hidden></div>
 <nav class="drawer" id="drawer" aria-label="Menu" hidden><div class="dh"><b>Menu</b><button type="button" id="menux" aria-label="Close menu">✕</button></div>
+<button type="button" class="ditem" data-sheet="sh-pantry"><span class="di">🧺</span><span><b>My ingredients</b><small id="dhave">Tick what you have at home</small></span></button>
+<button type="button" class="ditem" data-sheet="sh-milk"><span class="di">🥛</span><span><b>Make every drink with</b><small id="dmilk">Pick one milk for all recipes</small></span></button>
 <button type="button" class="ditem" id="cleanbtn"><span class="di">🧽</span><span><b>Cleaning &amp; care</b><small id="cleansub">Schedule, reminders and how-to guides</small></span><span class="dbadge" id="dbadge" hidden>Due</span></button>
 </nav>
 <header><div class="wrap">
 <div class="hero"><div class="ht"><p class="kick">Sumanth Home Coffee Bar</p><h1>What are we brewing today?</h1></div><div class="cups" aria-hidden="true"><span><svg viewBox="0 0 310 420" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="h0"><path d="M50 90 L250 90 L250 360 Q250 400 210 400 L90 400 Q50 400 50 360 Z"/></clipPath></defs><g clip-path="url(#h0)"><rect x="0" y="362.5" width="300" height="38.1" fill="#4A2A16"/><rect x="0" y="137.5" width="300" height="225.6" fill="#C9A27A"/><rect x="0" y="100.0" width="300" height="38.1" fill="#FBF7EF"/></g><path d="M50 90 L250 90 L250 360 Q250 400 210 400 L90 400 Q50 400 50 360 Z" fill="none" stroke="#2A1C14" stroke-width="6" stroke-linejoin="round"/><path d="M250 150 Q300 150 300 210 Q300 280 250 290" fill="none" stroke="#2A1C14" stroke-width="16" stroke-linecap="round"/><path d="M20 408 L280 408" stroke="#2A1C14" stroke-width="8" stroke-linecap="round"/></svg></span><span><svg viewBox="0 0 310 420" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="h1"><path d="M50 40 L250 40 L222 400 L78 400 Z"/></clipPath></defs><g clip-path="url(#h1)"><rect x="0" y="361.3" width="300" height="39.3" fill="#EEDCB0"/><rect x="0" y="129.3" width="300" height="232.6" fill="#EFE6D8"/><rect x="0" y="52.0" width="300" height="77.9" fill="#4A2A16"/><rect x="95" y="170" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="160" y="215" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="110" y="280" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="170" y="300" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/></g><polyline points="70,69.99999999999999 90,55.999999999999986 110,69.99999999999999 130,55.999999999999986 150,69.99999999999999 170,55.999999999999986 190,69.99999999999999 210,55.999999999999986 230,69.99999999999999" fill="none" stroke="#C98A3A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M175 330 L205 0" stroke="#2A1C14" stroke-width="10" stroke-linecap="round"/><path d="M50 40 L250 40 L222 400 L78 400 Z" fill="none" stroke="#2A1C14" stroke-width="6" stroke-linejoin="round"/></svg></span><span><svg viewBox="0 0 310 420" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="h2"><path d="M58 120 L242 120 L220 400 L80 400 Z"/></clipPath></defs><g clip-path="url(#h2)"><rect x="0" y="369.6" width="300" height="31.0" fill="#C98A3A"/><rect x="0" y="126.0" width="300" height="244.2" fill="#D7B48C"/></g><path d="M64 122 Q70 60 150 56 Q230 60 236 122 Z" fill="#FFFDF8" stroke="#2A1C14" stroke-width="4"/><rect x="44" y="112" width="212" height="16" rx="8" fill="#FFFFFF" fill-opacity=".6" stroke="#2A1C14" stroke-width="4"/><path d="M90 110 Q110 80 150 78 Q190 80 210 110" fill="none" stroke="#E8DCC8" stroke-width="5"/><polyline points="70,92 90,78 110,92 130,78 150,92 170,78 190,92 210,78 230,92" fill="none" stroke="#C98A3A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M168 70 L190 6" stroke="#2A1C14" stroke-width="10" stroke-linecap="round"/><path d="M58 120 L242 120 L220 400 L80 400 Z" fill="none" stroke="#2A1C14" stroke-width="6" stroke-linejoin="round"/></svg></span><span><svg viewBox="0 0 310 420" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="h3"><path d="M50 40 L250 40 L222 400 L78 400 Z"/></clipPath></defs><g clip-path="url(#h3)"><rect x="0" y="139.0" width="300" height="261.6" fill="#B5CF8A"/><rect x="0" y="52.0" width="300" height="87.6" fill="#6E9A3A"/><rect x="95" y="170" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="160" y="215" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="110" y="280" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="170" y="300" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/></g><path d="M175 330 L205 0" stroke="#2A1C14" stroke-width="10" stroke-linecap="round"/><path d="M50 40 L250 40 L222 400 L78 400 Z" fill="none" stroke="#2A1C14" stroke-width="6" stroke-linejoin="round"/></svg></span><span><svg viewBox="0 0 310 420" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="h4"><path d="M50 90 L250 90 L250 360 Q250 400 210 400 L90 400 Q50 400 50 360 Z"/></clipPath></defs><g clip-path="url(#h4)"><rect x="0" y="142.9" width="300" height="257.7" fill="#8A5A3B"/><rect x="0" y="100.0" width="300" height="43.5" fill="#FBF7EF"/></g><polyline points="70,117.99999999999997 90,103.99999999999997 110,117.99999999999997 130,103.99999999999997 150,117.99999999999997 170,103.99999999999997 190,117.99999999999997 210,103.99999999999997 230,117.99999999999997" fill="none" stroke="#3B2216" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><circle cx="80" cy="111.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="96" cy="116.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="112" cy="121.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="128" cy="111.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="144" cy="116.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="160" cy="121.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="176" cy="111.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="192" cy="116.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="208" cy="121.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="224" cy="111.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><path d="M50 90 L250 90 L250 360 Q250 400 210 400 L90 400 Q50 400 50 360 Z" fill="none" stroke="#2A1C14" stroke-width="6" stroke-linejoin="round"/><path d="M250 150 Q300 150 300 210 Q300 280 250 290" fill="none" stroke="#2A1C14" stroke-width="16" stroke-linecap="round"/><path d="M20 408 L280 408" stroke="#2A1C14" stroke-width="8" stroke-linecap="round"/></svg></span></div></div>
-<p>Tick what you have under <b>My ingredients</b> and pick <b>I can make</b>, or search a drink or ingredient. <a href="#guide">How to use the machine ›</a></p>
+<p>Open <b>☰ → My ingredients</b> to tick what you have, then use the filter to see what you can make. <a href="#guide">How to use the machine ›</a></p>
 <div class="cleanban" id="cleanban" hidden></div>
 </div></header>
 <style>
@@ -110,8 +118,8 @@ main{padding:16px}
 .note{font-size:13px;color:var(--soft);margin:8px 0 0}
 </style>
 <main><div class="wrap">
-<details class="pantry" id="pantry"><summary>My ingredients <small id="have"></small></summary><div class="pin" id="pin"></div></details>
-<div class="msw"><label for="mk">Make every drink with</label><select id="mk"></select><p id="mtip"></p></div>
+<div class="sheet" id="sh-pantry" role="dialog" aria-modal="true" aria-labelledby="shp-t" hidden><div class="shw"><div class="shh"><h2 id="shp-t">🧺 My ingredients</h2><button type="button" class="shx">Done</button></div><p class="shsub" id="have"></p><div class="pin" id="pin"></div></div></div>
+<div class="sheet" id="sh-milk" role="dialog" aria-modal="true" aria-labelledby="shm-t" hidden><div class="shw"><div class="shh"><h2 id="shm-t">🥛 Make every drink with</h2><button type="button" class="shx">Done</button></div><div class="msw"><label for="mk">Milk for all recipes</label><select id="mk"></select><p id="mtip"></p></div></div></div>
 <p id="count" aria-live="polite"></p><div id="list"></div></div></main>
 <style>
 #guide{padding:8px 16px 40px}
@@ -349,7 +357,7 @@ function drawMilk(){
   const opt = (k) => `<option value="${k}" ${k===mk?"selected":""}>${esc(MK[k][0][0].toUpperCase()+MK[k][0].slice(1))}${have.has(k)?" ✓":""}</option>`;
   const ticked = MILKIDS.filter(k => have.has(k)), rest = MILKIDS.filter(k => !have.has(k));
   $("mk").innerHTML = `<option value="" ${mk?"":"selected"}>Any milk (recipes as written)</option>` + (ticked.length?`<optgroup label="Milks you have">${ticked.map(opt).join("")}</optgroup>`:"") + `<optgroup label="Other milks">${rest.map(opt).join("")}</optgroup>`;
-  $("mtip").textContent = mk ? MK[mk][2] + (have.has(mk) ? "" : " Tick it under My ingredients when you have it.") : "Pick a milk to switch all 50 recipes to it, with machine settings and tips.";
+  $("mtip").textContent = mk ? MK[mk][2] + (have.has(mk) ? "" : " Tick it under ☰ → My ingredients when you have it.") : "Pick a milk to switch all 50 recipes to it, with machine settings and tips.";
 }
 function drawChips(){ chips.innerHTML = F.map(([k,l]) => `<button type="button" data-k="${k}" aria-pressed="${k===f}">${l}</button>`).join("") }
 // ---- size customising: only for drinks whose whole recipe scales cleanly
@@ -428,7 +436,7 @@ function draw(){
   <h3>Ingredients</h3><ul>${d.i.map(x=>`<li>${esc(sw(x))}</li>`).join("")}</ul>
   <h3>Steps</h3><ol>${d.s.map(x=>`<li>${esc(sw(x))}</li>`).join("")}</ol>
   <p class="sw"><b>Sweetener:</b> ${esc(d.sw)}</p></div></details>`}).join("")
-   : `<p class="none">${f === "can" ? "Nothing yet with what you've ticked. Open My ingredients and tick what you have." : "No drinks match. Try another word, like latte or caramel."}</p>`;
+   : `<p class="none">${f === "can" ? "Nothing yet with what you've ticked. Open ☰ → My ingredients and tick what you have." : "No drinks match. Try another word, like latte or caramel."}</p>`;
 }
 chips.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; f = b.dataset.k; save(); drawChips(); draw(); closeF(); });
 const fpop = $("filtpop"), fbtn = $("filtbtn");
@@ -446,6 +454,15 @@ pin.addEventListener("click", e => {
   save(); drawPantry(); drawMilk(); draw();
 });
 q.addEventListener("input", draw);
+(() => { let last = null;
+  const openS = id => { const s = $(id); last = document.activeElement; s.hidden = false; document.body.style.overflow = "hidden"; s.querySelector(".shx").focus(); };
+  const closeS = s => { s.hidden = true; document.body.style.overflow = ""; ($("menubtn")).focus(); };
+  document.querySelectorAll("[data-sheet]").forEach(b => b.addEventListener("click", () => openS(b.dataset.sheet)));
+  document.querySelectorAll(".sheet .shx").forEach(b => b.addEventListener("click", () => closeS(b.closest(".sheet"))));
+  document.addEventListener("keydown", e => { if (e.key !== "Escape") return; const s = [...document.querySelectorAll(".sheet")].find(x => !x.hidden); if (s) closeS(s); });
+  const sync = () => { const h = $("have"), dh = $("dhave"); if (h && dh) dh.textContent = h.textContent || "Tick what you have at home"; const sel = $("mk"); if (sel && $("dmilk")) $("dmilk").textContent = sel.value ? "Using: " + sel.options[sel.selectedIndex].text : "Recipes as written"; };
+  new MutationObserver(sync).observe($("have"), { childList: true, characterData: true, subtree: true }); $("mk").addEventListener("change", sync); setTimeout(sync, 0);
+})();
 (() => { const dr = $("drawer"), sc = $("scrim"), mb = $("menubtn");
   const openM = () => { dr.hidden = false; sc.hidden = false; mb.setAttribute("aria-expanded", "true"); $("menux").focus(); };
   const closeM = () => { dr.hidden = true; sc.hidden = true; mb.setAttribute("aria-expanded", "false"); };
