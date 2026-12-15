@@ -1,5 +1,21 @@
-# Coffee menu
+# ☕ Home Coffee Bar
 
-Sumanth Home Coffee Bar: 50 drink recipes for the Ninja Luxe Café Pro, with search, an ingredient checklist and a milk switcher.
+**Live site: [coffeemenu.github.io](https://coffeemenu.github.io)**
 
-Live at https://coffeemenu.github.io
+A free, step-by-step drink guide for the **Ninja Luxe Café Pro (ES701)** espresso machine.
+
+- 50 Starbucks and Dunkin' style drinks with the exact machine settings (button, style, size, froth)
+- Tick the ingredients you have and see what you can make right now
+- Switch every recipe to the milk you use
+- Barista mode: a 3D Luxe Café walks you through every step, with voice
+- Shared home kitchen: roommates scan one QR code and share the same ingredient list
+- Cleaning reminders, a printable QR code for your machine, and a drink-suggestion form
+
+No ads, no sign-up. Your choices are saved on your own phone.
+
+Made by [@sumanthg990](https://github.com/sumanthg990). If you like it, a ⭐ or a follow is appreciated!
+
+---
+
+© 2026 Sumanth. All rights reserved. See [LICENSE](LICENSE). Viewing is welcome; copying, modifying or re-hosting is not permitted.
+Independent fan project, not affiliated with SharkNinja, Starbucks or Dunkin'.

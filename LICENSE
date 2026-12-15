@@ -1,0 +1,27 @@
+Copyright (c) 2026 Sumanth (github.com/sumanthg990). All rights reserved.
+
+This repository and everything in it (the website code, design, drink recipes,
+3D model, illustrations, voice recordings and text) is the property of the
+copyright holder.
+
+You may:
+  - visit and use the website at https://coffeemenu.github.io for your own
+    personal, non-commercial coffee making;
+  - view this repository on GitHub, and link to it.
+
+You may not, without prior written permission from the copyright holder:
+  - copy, modify, adapt or translate any part of it;
+  - publish, host, redistribute or sell it or any modified version of it;
+  - use it, or any part of it, in another website, app or product;
+  - remove or change this notice.
+
+The voice recordings were generated with the open Kokoro-82M model (Apache 2.0).
+The QR code library qrcode-generator is (c) Kazuhiko Arase under the MIT license,
+and three.js is (c) three.js authors under the MIT license; those components
+remain under their own licenses.
+
+Ninja and Luxe Café are trademarks of SharkNinja. This is an independent fan
+project and is not affiliated with or endorsed by SharkNinja, Starbucks or
+Dunkin'.
+
+For permission requests, open an issue on this repository.
