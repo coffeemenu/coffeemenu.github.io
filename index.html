@@ -160,6 +160,7 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:24px 16px 40px
 @keyframes ring{from{r:10;opacity:1}to{r:26;opacity:0}}
 .pipw{position:absolute;left:10px;top:10px;z-index:3;width:min(34%,230px);border-radius:16px;overflow:hidden;box-shadow:0 6px 22px rgb(0 0 0/.35);background:#e9e4dc;pointer-events:none}.pipw span{position:absolute;left:8px;top:7px;font:800 11px Rubik,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#5a4a3c;background:rgb(255 255 255/.75);padding:3px 8px;border-radius:99px}.pipw canvas{display:block;width:100%;height:auto;aspect-ratio:1}
 #ssel{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:4;max-width:calc(100% - 24px);padding:9px 16px;border-radius:999px;background:rgb(8 10 16/.82);color:#eaf0ff;font:800 15px Rubik,sans-serif;letter-spacing:.04em;text-align:center;box-shadow:0 0 0 2px #7f9bec,0 0 18px rgb(127 155 236/.55);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ssound[aria-pressed=true]{background:var(--acc,#d9a766);color:#1b120c;border-color:var(--acc,#d9a766)}
 </style>
 <div id="sim" role="dialog" aria-modal="true" aria-labelledby="simt"><div class="sbox">
 <div class="stage" id="stage">
@@ -224,7 +225,7 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:24px 16px 40px
 <h2 id="simt"></h2><p class="sub" id="simsub"></p>
 <div class="cap"><small id="sn"></small><p id="scap"></p></div>
 <div class="bar"><i id="sbar"></i></div>
-<div class="ctl"><button type="button" id="sback">‹ Back</button><button type="button" class="pri" id="snext">Next ›</button><button type="button" id="sauto">▶ Play all</button><button type="button" id="sglass">🥤 Glass view</button><button type="button" id="sstore" hidden>🧰 Side storage</button><button type="button" id="sclose">Close</button></div>
+<div class="ctl"><button type="button" id="sback">‹ Back</button><button type="button" class="pri" id="snext">Next ›</button><button type="button" id="sauto">▶ Play all</button><button type="button" id="ssound" aria-pressed="false">🔇 Sound off</button><button type="button" id="sglass">🥤 Glass view</button><button type="button" id="sstore" hidden>🧰 Side storage</button><button type="button" id="sclose">Close</button></div>
 <ol class="sl" id="slist"></ol>
 </div></div></div>
 
@@ -520,7 +521,7 @@ const SIM = (() => {
     return L;
   }
   function render() {
-    const s = S[i].s; const sel = $s("ssel"); if (sel) { sel.textContent = s.sel || ""; sel.hidden = !s.sel; }
+    const s = S[i].s; say(`Step ${i + 1}. ${S[i].t}`); soundFor(s); const sel = $s("ssel"); if (sel) { sel.textContent = s.sel || ""; sel.hidden = !s.sel; }
     svg.classList.toggle("grinding", !!s.grind); svg.classList.toggle("tamping", !!s.tamp);
     svg.classList.toggle("brewing", !!s.brew); svg.classList.toggle("frothing", !!s.froth); svg.classList.toggle("hot", !!s.hot);
     $s("st1").setAttribute("stroke", s.col); $s("st2").setAttribute("stroke", s.col);
@@ -546,7 +547,43 @@ const SIM = (() => {
   }
   let counted = false, custom = false;
   function go(n) { i = Math.max(0, Math.min(S.length - 1, n)); render(); if (i === S.length - 1 && !counted && !custom) { counted = true; if (window.CLEAN) window.CLEAN.logDrink(d); } }
-  function stop() { clearInterval(timer); timer = null; $s("sauto").textContent = "▶ Play all"; }
+  function stop() { clearTimeout(timer); timer = null; $s("sauto").textContent = "▶ Play all"; }
+  // ---------- sound: spoken steps + synthesized machine sounds (Web Speech + Web Audio, no downloads)
+  let soundOn = (() => { try { return localStorage.getItem("cf-sound") === "1"; } catch (e) { return false; } })(), AC = null, speaking = false;
+  const canSpeak = "speechSynthesis" in window;
+  function setSoundBtn() { const b = $s("ssound"); b.textContent = soundOn ? "🔊 Sound on" : "🔇 Sound off"; b.setAttribute("aria-pressed", soundOn); }
+  function voice() { const vs = canSpeak ? speechSynthesis.getVoices() : []; return vs.find(v => /en-US/.test(v.lang) && /Samantha|Google US|Aria|Jenny|Natural/i.test(v.name)) || vs.find(v => /^en/.test(v.lang)) || null; }
+  function say(text, done) {
+    if (!soundOn || !canSpeak) { done && done(); return; }
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text.replace(/→/g, " to ").replace(/·/g, ",").replace(/\boz\b/g, "ounce").replace(/\btbsp\b/g, "tablespoon").replace(/\btsp\b/g, "teaspoon").replace(/[½]/g, " and a half").replace(/[¼]/g, " and a quarter"));
+    const v = voice(); if (v) u.voice = v; u.rate = 1; u.pitch = 1;
+    speaking = true; let fin = false; const end = () => { if (fin) return; fin = true; speaking = false; done && done(); };
+    u.onend = end; u.onerror = end; setTimeout(end, 4000 + text.length * 90);
+    speechSynthesis.speak(u);
+  }
+  function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } } if (AC.state === "suspended") AC.resume(); return AC; }
+  function noise(c, secs) { const b = c.createBuffer(1, c.sampleRate * secs, c.sampleRate), d = b.getChannelData(0); for (let k = 0; k < d.length; k++) d[k] = Math.random() * 2 - 1; const s = c.createBufferSource(); s.buffer = b; return s; }
+  function env(c, g, t0, a, hold, r, peak) { g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(peak, t0 + a); g.gain.setValueAtTime(peak, t0 + a + hold); g.gain.linearRampToValueAtTime(0, t0 + a + hold + r); }
+  function sfx(kind) {
+    if (!soundOn) return; const c = ac(); if (!c) return; const t = c.currentTime, out = c.createGain(); out.gain.value = .5; out.connect(c.destination);
+    if (kind === "click") { const o = c.createOscillator(), g = c.createGain(); o.type = "square"; o.frequency.value = 1800; env(c, g, t, .002, .01, .03, .25); o.connect(g).connect(out); o.start(t); o.stop(t + .06); return; }
+    if (kind === "beep") { [0, .28].forEach(dt => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 1320; env(c, g, t + dt, .01, .12, .05, .25); o.connect(g).connect(out); o.start(t + dt); o.stop(t + dt + .2); }); return; }
+    if (kind === "grind") { const n = noise(c, 3), f = c.createBiquadFilter(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain(); f.type = "bandpass"; f.frequency.value = 1400; f.Q.value = .8; lfo.frequency.value = 38; lg.gain.value = .12; lfo.connect(lg).connect(g.gain); env(c, g, t, .15, 2.4, .3, .35); n.connect(f).connect(g).connect(out); n.start(t); lfo.start(t); n.stop(t + 3); lfo.stop(t + 3); return; }
+    if (kind === "brew") { const o = c.createOscillator(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain(); o.type = "sawtooth"; o.frequency.value = 55; const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 300; lfo.frequency.value = 7; lg.gain.value = .06; lfo.connect(lg).connect(g.gain); env(c, g, t, .4, 2.8, .6, .22); o.connect(f).connect(g).connect(out); o.start(t); lfo.start(t); o.stop(t + 4); lfo.stop(t + 4);
+      const n = noise(c, 4), nf = c.createBiquadFilter(), ng = c.createGain(); nf.type = "bandpass"; nf.frequency.value = 3200; nf.Q.value = 2; env(c, ng, t + .8, .5, 2.2, .5, .05); n.connect(nf).connect(ng).connect(out); n.start(t); n.stop(t + 4); return; }
+    if (kind === "froth") { const n = noise(c, 3.5), f = c.createBiquadFilter(), g = c.createGain(); f.type = "highpass"; f.frequency.value = 2500; env(c, g, t, .3, 2.6, .5, .12); n.connect(f).connect(g).connect(out); n.start(t); n.stop(t + 3.5);
+      const o = c.createOscillator(), og = c.createGain(); o.type = "triangle"; o.frequency.value = 240; env(c, og, t, .3, 2.6, .5, .08); o.connect(og).connect(out); o.start(t); o.stop(t + 3.5); return; }
+    if (kind === "pour") { const n = noise(c, 2.5), f = c.createBiquadFilter(), g = c.createGain(); f.type = "bandpass"; f.frequency.value = 900; f.Q.value = 1.2; env(c, g, t, .2, 1.6, .5, .18); n.connect(f).connect(g).connect(out); n.start(t); n.stop(t + 2.5); return; }
+    if (kind === "ice") { for (let k = 0; k < 6; k++) { const o = c.createOscillator(), g = c.createGain(), tt = t + .5 + k * .18; o.type = "sine"; o.frequency.value = 2200 + Math.random() * 1600; env(c, g, tt, .002, .02, .12, .18); o.connect(g).connect(out); o.start(tt); o.stop(tt + .2); } }
+  }
+  let prevS = null;
+  function soundFor(s) {
+    const p = prevS || {}; prevS = s; if (!soundOn) return;
+    if (s.grind) sfx("grind"); else if (s.brew) sfx("brew"); else if (s.froth) sfx("froth"); else if (s.mpour || s.syr) sfx("pour");
+    else if (s.ice && !p.ice) sfx("ice"); else if (s.tap || s.wheel) sfx("click");
+    if (s.done) sfx("beep");
+  }
   function openSteps(title, sub, list, svgHtml) {
     const base = {gcur:10, grec:10, wheel:0, pf:"rest", cup:0, big:1, cpos:"brew", ice:0, sauce:0, syr:0, lvl:0, ml:0, col:"#cfe3ee", foam:0, jug:1, jf:0, jfoam:0, jpos:"wand", mpour:0, stir:0, grind:0, tamp:0, brew:0, froth:0, hot:1, tap:"", sel:"", lcd:"", puck:0, handle:0, top:0, door:0, mk:0};
     let st = {...base};
@@ -565,17 +602,22 @@ const SIM = (() => {
     if (N3 && N3.ok) { $s("sstore").hidden = false; svg.style.display = "none"; $s("hint").textContent = "Drag to look around · pinch or scroll to zoom"; }
     render(); $s("snext").focus();
   }
-  function close() { stop(); $s("sim").classList.remove("on"); document.body.style.overflow = ""; }
+  function close() { stop(); if (canSpeak) speechSynthesis.cancel(); $s("sim").classList.remove("on"); document.body.style.overflow = ""; }
   $s("snext").addEventListener("click", () => { stop(); go(i === S.length - 1 ? 0 : i + 1); });
   $s("sback").addEventListener("click", () => { stop(); go(i - 1); });
   $s("sclose").addEventListener("click", close);
+  setSoundBtn();
+  $s("ssound").addEventListener("click", () => { soundOn = !soundOn; try { localStorage.setItem("cf-sound", soundOn ? "1" : "0"); } catch (e) {} setSoundBtn(); if (soundOn) { ac(); prevS = null; render(); } else if (canSpeak) speechSynthesis.cancel(); });
+  if (canSpeak) speechSynthesis.onvoiceschanged = () => {};
   $s("sglass").addEventListener("click", () => { stop(); if (window.GLASS) window.GLASS.open(d); });
   $s("sstore").addEventListener("click", () => { const N3 = window.NINJA3D; if (!N3 || !N3.ok) return; stop(); const o = N3.storage(); $s("sstore").textContent = o ? "✕ Close storage" : "🧰 Side storage"; });
   $s("sauto").addEventListener("click", () => {
     if (timer) return stop();
     if (i === S.length - 1) go(0);
     $s("sauto").textContent = "❚❚ Pause";
-    timer = setInterval(() => { if (i >= S.length - 1) return stop(); go(i + 1); }, 3600);
+    const tick = () => { if (!timer) return; if (i >= S.length - 1) return stop(); go(i + 1); schedule(); };
+    const schedule = () => { timer = setTimeout(() => { if (soundOn && speaking) { const w = setInterval(() => { if (!speaking || !timer) { clearInterval(w); if (timer) timer = setTimeout(tick, 900); } }, 200); } else tick(); }, 3600); };
+    timer = 1; schedule();
   });
   document.addEventListener("keydown", e => { if (!$s("sim").classList.contains("on")) return; if (e.key === "Escape") close(); if (e.key === "ArrowRight") { stop(); go(i + 1); } if (e.key === "ArrowLeft") { stop(); go(i - 1); } });
   const stage = $s("stage"); let drag = null;
