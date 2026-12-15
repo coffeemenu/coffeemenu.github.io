@@ -1414,6 +1414,7 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
 const N = { ok: false };
 window.NINJA3D = N;
+let doneOn = false, doneAt = 0;
 let composer = null, renderer, scene, camera, controls, clock, box, panelTex, panelCtx, S = null, userAt = -10;
 const T = {}, C = {};          // targets / current animated values
 const P = {};                  // parts
@@ -1957,6 +1958,7 @@ N.apply = (s) => {
   P.cup.visible = !!s.cup; P.jug.visible = true; if (s.ice && !P.ice.visible) iceAt = clock.getElapsedTime(); P.ice.visible = !!s.ice; P.sauce.visible = !!s.sauce; P.drizzle.visible = !!s.top;
   P.cupHandle.visible = !!s.handle;
   P.grounds.visible = !!s.grind; P.stream.visible = !!s.brew; P.steam.visible = !!(s.froth && s.hot); P.bub.visible = !!s.froth;
+  if (s.done && !doneOn) doneAt = clock ? clock.getElapsedTime() : 0; doneOn = !!s.done;
   const v = viewFor(s); if (storeOpen) { storeOpen = false; T.door = 0; lastView = ""; } if (v !== lastView) { lastView = v; camT = VIEW[v]; userAt = -10; }
 };
 
@@ -2010,10 +2012,19 @@ function loop() {
   if (P.grounds.visible) animPts(P.grounds, t, (s) => [-13.4 + (s - .5) * 1.3, 21.4 - ((t * 9 + s * 30) % 7.6), 6.4 + ((s * 7) % 1 - .5) * 1.3]);
   if (P.steam.visible) animPts(P.steam, t, (s) => { const a = (t * .6 + s) % 1; return [JUGX + (s - .5) * 4 + a * 2, 22 + a * 18, JUGZ + ((s * 13) % 1 - .5) * 4]; });
   if (P.bub.visible) animPts(P.bub, t, (s) => { const a = (t * 1.4 + s) % 1; return [JUGX + Math.cos(s * 40) * 4.4 * (1 - a), JUGY + .5 + a * (12 * C.jf + 1), JUGZ + Math.sin(s * 40) * 4.4 * (1 - a)]; });
-  if (camT && t - userAt > 4) { camera.position.lerp(new THREE.Vector3(...camT[0]), ease(1.6, dt)); controls.target.lerp(new THREE.Vector3(...camT[1]), ease(1.6, dt)); }
-  if (S && S.done && t - userAt > 4) { const r = 50, a = t * .25; camera.position.lerp(new THREE.Vector3(Math.sin(a) * r, 24, 8 + Math.cos(a) * r), ease(1, dt)); }
+  if (S && S.done) { if (t - userAt > 4) finale(t - doneAt, dt); }
+  else if (camT && t - userAt > 4) { camera.position.lerp(new THREE.Vector3(...camT[0]), ease(1.6, dt)); controls.target.lerp(new THREE.Vector3(...camT[1]), ease(1.6, dt)); }
   if (S && S.tap) drawPanel(S.lcd, S.tap, t);
   controls.update(); if (composer) composer.render(); else renderer.render(scene, camera);
+}
+// Finished drink: fly in to the cup, sweep around its front, then pull back to show the whole machine.
+function finale(td, dt) {
+  const cup = new THREE.Vector3(C.cx, C.cy + 5 * C.csy, C.cz);
+  const r = 27 + 7 * C.csy, h = 7 + 3 * C.csy, A0 = -1.25, A1 = 1.25, FLY = 2.2, SWEEP = 7.5;
+  const at = a => new THREE.Vector3(cup.x + Math.sin(a) * r, cup.y + h, cup.z + Math.cos(a) * r);
+  if (td < FLY) { camera.position.lerp(at(A0), ease(2.4, dt)); controls.target.lerp(cup, ease(3, dt)); return; }
+  if (td < FLY + SWEEP) { const u = (td - FLY) / SWEEP, k = u * u * (3 - 2 * u); camera.position.lerp(at(A0 + (A1 - A0) * k), ease(6, dt)); controls.target.lerp(cup, ease(4, dt)); return; }
+  camera.position.lerp(new THREE.Vector3(...VIEW.wide[0]), ease(1.2, dt)); controls.target.lerp(new THREE.Vector3(...VIEW.wide[1]), ease(1.2, dt));
 }
 function animPts(p, t, f) { const a = p.geometry.attributes.position.array, sd = p.geometry.userData.seed; for (let i = 0; i < sd.length; i++) { const v = f(sd[i], i); a[i * 3] = v[0]; a[i * 3 + 1] = v[1]; a[i * 3 + 2] = v[2]; } p.geometry.attributes.position.needsUpdate = true; }
 
