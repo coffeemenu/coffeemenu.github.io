@@ -597,9 +597,12 @@ function sizeUI(d, idx) {
 function draw(){
   const can = D.filter(d => !missing(d).length).length;
   $("have").textContent = have.size + " ticked · you can make " + can;
-  const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
-  const hits = D.filter(d => pass(d) && words.every(w => [d.n,d.c,d.ch,d.f,d.m.join(" "),d.i.join(" "),d.hot?"hot":"iced cold"].join(" ").toLowerCase().includes(w)));
-  count.textContent = (f === "can" ? `You can make ${hits.length} of ${D.length} drinks` : `${hits.length} ${hits.length === 1 ? "drink" : "drinks"} · you can make ${can} of ${D.length}`);
+  const fold = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const words = fold(q.value).split(/\s+/).filter(Boolean);
+  const hay = d => fold([d.n,d.c,d.ch,d.f,d.m.join(" "),d.i.join(" "),d.hot?"hot":"iced cold"].join(" "));
+  let hits = D.filter(d => pass(d) && words.every(w => hay(d).includes(w))), widened = false;
+  if (words.length && !hits.length && f !== "all") { const all = D.filter(d => words.every(w => hay(d).includes(w))); if (all.length) { hits = all; widened = true; } }
+  count.textContent = widened ? `${hits.length} ${hits.length === 1 ? "drink" : "drinks"} found in all drinks (your filter hid them)` : (f === "can" ? `You can make ${hits.length} of ${D.length} drinks` : `${hits.length} ${hits.length === 1 ? "drink" : "drinks"} · you can make ${can} of ${D.length}`);
   list.innerHTML = hits.length ? hits.map(d0 => { const idx = D.indexOf(d0), d = sized(d0); const m = missing(d0); return `<details class="d" data-n="${idx}"${OPEN.has(idx) ? " open" : ""}><summary><span class="pic" style="background:${tint(d)}"><span>${d.svg}</span></span><span class="nm"><b>${esc(d.n)}</b><span>${esc(d.c)} · ${esc(d.ch)}</span></span><span class="tag${m.length?" n":""}">${m.length?"Need "+m.length:"Can make"}</span></summary><div class="body"><div class="big" style="background:${tint(d)}"><span>${d.svg}</span></div>
   ${m.length?`<p class="miss">You still need: ${esc(m.map(x=>x==="milk"&&mk?MK[mk][0]:NAME[x]).join(", "))}</p>`:""}${mnote(d)}
   <div class="set"><div><small>Button</small><span class="vi">${ico(d.m[0])}<b>${esc(d.m[0])}</b></span></div><div><small>Style</small><b>${esc(d.m[1])}</b></div><div><small>Size</small><b>${esc(d.m[2])}</b></div><div><small>Froth</small><span class="vi">${ico(fk(d.f))}<b>${esc(d.f)}</b></span>${d.r.includes("milk")?`<small style="text-transform:none;margin-top:2px">milk type: ${mk?MK[mk][1]:"dairy"}</small>`:""}</div></div>
@@ -704,7 +707,7 @@ q.addEventListener("input", draw);
   ];
   const quick = ["Suggest a new drink", "What can I make?", "Change my milk", "Grind size?", "Shot sizes", "Cleaning schedule", "Replay the tour"];
   function say(html, a, who = "bot") { const m = document.createElement("div"); m.className = "hm " + who; m.innerHTML = html; if (a) { const b = document.createElement("button"); b.type = "button"; b.className = "hact"; b.textContent = a.label; b.addEventListener("click", a.fn); m.appendChild(document.createElement("br")); m.appendChild(b); } log.appendChild(m); m.scrollIntoView({ block: "end" }); }
-  const norm = s => s.toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+  const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
   function answer(text) {
     const t = text.toLowerCase(), tn = " " + norm(text) + " ";
     let best = -1, bs = 0;
