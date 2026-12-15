@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><script>window.__VOICEKEYS=["0059e7bb", "03437c00", "04783c8f", "0523c810", "0716ff43", "072609cd", "0766405f", "076ee8b6", "0a045760", "0b5a7c4f", "0bf276b4", "0c05dcc1", "10661352", "10f24362", "116964e5", "116de213", "1288b541", "14670e76", "15943d0c", "171bdab4", "1973a769", "19a33d1c", "19d2bba2", "1aad6301", "1b1350cb", "1d5702e2", "1e677052", "272560f9", "278a1b7c", "2939eb22", "29817ded", "2a130618", "2b938a56", "2c6321af", "2d9103dd", "2e28cc23", "2f6bd2b6", "2f7f5a6e", "33f9938f", "355b6c0d", "38fbc33c", "3988449e", "3c72b974", "3f21acc5", "3f5ac57f", "3f876a9a", "428c0f12", "4293a5e7", "44934f72", "449e2d40", "4a7fdb79", "4e7fdaf1", "4f53c445", "503fa65b", "51eccf21", "547c7176", "552f3f3e", "557de75d", "5644324b", "58682a74", "5874168d", "5af05a94", "5c65aeab", "5d4a34ff", "5fe2816e", "5ff9d4d3", "605b761e", "621f0efb", "634c9921", "634d2d5f", "636bf6bb", "639a0c2a", "63b3691a", "6528dc5e", "652d598c", "668197af", "66b29889", "688acf06", "6a55b4a3", "6a6666e0", "6c3f00ac", "6cb91150", "6d42e312", "704960b7", "7172ede8", "7731b35b", "7c35738e", "7da65cae", "7ea2e402", "7eec627c", "82f5451c", "851e8162", "863c059c", "872fcda9", "87b07016", "8a275a20", "8c82d7d9", "8ca7b6e0", "8d2a8634", "8dedc4ab", "8f70e704", "8f9ce361", "9013abbf", "91641e37", "9182334b", "93eb24ec", "93ee9b43", "94edf8f2", "9a881e65", "9abb4933", "a09b9e62", "a28e398b", "a862e759", "aa681a7f", "ac5b51fd", "acd5d044", "ad0a3e32", "ae91b354", "af620eda", "af65f49c", "af668c08", "b13c0b04", "b1735b21", "b31de6be", "b4e8db1a", "b6f98279", "bbb6bc80", "bbe86aa2", "bbfdcd38", "bc605449", "bcd6a736", "be5e13b9", "bf6418f8", "c4c83779", "c66ac9a3", "cad03b1c", "ce88f621", "d41ba45d", "d4d1fb33", "d53485ec", "d632ee83", "d727bd1f", "d96f2dc0", "dbdefef5", "de867d92", "df418422", "e03d6019", "e04c61d5", "e20bf42b", "e5148b26", "e7215a3f", "e899e09d", "e8b5c491", "e9d09bda", "ea7e5f14", "ef322a85", "ef4ed8bb", "f4ff3165", "f525adc2", "f736fa09", "f853c1d8", "f8cac15d", "f9309e97", "fd001663", "fdf9f038"]</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sumanth Home Coffee Bar</title>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <meta name="claude:search" content="A search page for a home coffee recipe book: tick the ingredients you have to see which Starbucks- and Dunkin'-style drinks you can make, or search by drink name or ingredient. Each result opens to show machine settings, ingredients, steps and sweetener, with a link to its page in the recipe book. Like a recipe app with a pantry filter.">
@@ -111,7 +111,8 @@ main{padding:16px}
 .set small{display:block;font-size:12px;font-weight:700;color:var(--soft);text-transform:uppercase}
 .set b{font-family:Rubik,sans-serif}
 .vi{display:flex;align-items:center;gap:6px}.ico{flex:none;display:inline-flex}.ico svg{display:block}
-@media(max-width:520px){.set{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.set{grid-template-columns:repeat(2,minmax(0,1fr));clear:both}.big{display:none}}
+.set div{min-width:0}.set b{overflow-wrap:anywhere;line-height:1.2}.set .vi{flex-wrap:wrap}
 .body h3{font-size:16px;color:var(--acc);margin:10px 0 4px}
 .body ul,.body ol{margin:0;padding-left:22px}
 .sw{background:light-dark(#FBEBD8,#3A2617);border-radius:12px;padding:8px 12px;margin-top:10px;font-size:15px}
@@ -780,7 +781,7 @@ const SIM = (() => {
     return L;
   }
   function render() {
-    const s = S[i].s; say(`Step ${i + 1}. ${S[i].t}`); soundFor(s); const sel = $s("ssel"); if (sel) { sel.textContent = s.sel || ""; sel.hidden = !s.sel; }
+    const s = S[i].s; say(`Step ${i + 1}. ${S[i].t}`, null, [`Step ${i + 1}.`, S[i].t]); soundFor(s); const sel = $s("ssel"); if (sel) { sel.textContent = s.sel || ""; sel.hidden = !s.sel; }
     svg.classList.toggle("grinding", !!s.grind); svg.classList.toggle("tamping", !!s.tamp);
     svg.classList.toggle("brewing", !!s.brew); svg.classList.toggle("frothing", !!s.froth); svg.classList.toggle("hot", !!s.hot);
     $s("st1").setAttribute("stroke", s.col); $s("st2").setAttribute("stroke", s.col);
@@ -816,9 +817,24 @@ const SIM = (() => {
   const enVoices = () => (canSpeak ? speechSynthesis.getVoices() : []).filter(v => /^en/i.test(v.lang));
   function voice() { const vs = enVoices(); return (VP.name && vs.find(v => v.name === VP.name)) || vs.find(v => /en-US/.test(v.lang) && /Samantha|Google US|Aria|Jenny|Natural/i.test(v.name)) || vs[0] || null; }
   const vRate = () => VP.rate || VSTY[VP.style][2], vPitch = () => VSTY[VP.style][3];
-  function say(text, done) {
-    if (!soundOn || !canSpeak) { done && done(); return; }
-    speechSynthesis.cancel();
+  // Atlas voice: pre-recorded clips (voice/<fnv>.mp3); any line without a clip falls back to the phone's voice
+  const VKEYS = new Set(window.__VOICEKEYS || []), VBASE = "voice/";
+  const fnv = t => { let h = 0x811c9dc5; for (let k = 0; k < t.length; k++) { h ^= t.charCodeAt(k); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, "0"); };
+  let AU = null, auTok = 0;
+  function au() { if (!AU) { AU = new Audio(); AU.preload = "auto"; } return AU; }
+  function auStop() { auTok++; if (AU) { AU.onended = AU.onerror = null; AU.pause(); } }
+  function unlockAudio() { const k = fnv("Step 1."); if (!VKEYS.has(k)) return; const a = au(); if (a.src) return; a.muted = true; a.src = VBASE + k + ".mp3"; const pr = a.play(); const back = () => { a.pause(); a.muted = false; }; if (pr) pr.then(back).catch(back); else back(); }
+  function playClips(keys, done) {
+    const tok = ++auTok, a = au(); let k = 0;
+    const next = () => { if (tok !== auTok) return; if (k >= keys.length) { done(); return; } a.onended = next; a.onerror = () => { if (tok === auTok) done(); }; a.src = VBASE + keys[k++] + ".mp3"; const pr = a.play(); if (pr) pr.catch(() => { if (tok === auTok) done(); }); };
+    next();
+  }
+  function say(text, done, parts) {
+    if (!soundOn) { done && done(); return; }
+    auStop(); if (canSpeak) speechSynthesis.cancel();
+    const keys = (parts || [text]).map(fnv);
+    if (keys.every(k => VKEYS.has(k))) { speaking = true; let fin = false; const end = () => { if (fin) return; fin = true; speaking = false; done && done(); }; playClips(keys, end); setTimeout(end, 6000 + text.length * 110); return; }
+    if (!canSpeak) { done && done(); return; }
     const u = new SpeechSynthesisUtterance(text.replace(/→/g, " to ").replace(/·/g, ",").replace(/\boz\b/g, "ounce").replace(/\btbsp\b/g, "tablespoon").replace(/\btsp\b/g, "teaspoon").replace(/[½]/g, " and a half").replace(/[¼]/g, " and a quarter"));
     const v = voice(); if (v) u.voice = v; u.rate = vRate(); u.pitch = vPitch();
     speaking = true; let fin = false; const end = () => { if (fin) return; fin = true; speaking = false; done && done(); };
@@ -865,12 +881,12 @@ const SIM = (() => {
     if (N3 && N3.ok) { $s("sstore").hidden = false; svg.style.display = "none"; $s("hint").textContent = "Drag to look around · pinch or scroll to zoom"; }
     render(); $s("snext").focus();
   }
-  function close() { stop(); if (canSpeak) speechSynthesis.cancel(); $s("sim").classList.remove("on"); document.body.style.overflow = ""; }
+  function close() { stop(); auStop(); if (canSpeak) speechSynthesis.cancel(); $s("sim").classList.remove("on"); document.body.style.overflow = ""; }
   $s("snext").addEventListener("click", () => { stop(); go(i === S.length - 1 ? 0 : i + 1); });
   $s("sback").addEventListener("click", () => { stop(); go(i - 1); });
   $s("sclose").addEventListener("click", close);
   setSoundBtn();
-  $s("ssound").addEventListener("click", () => { soundOn = !soundOn; try { localStorage.setItem("cf-sound", soundOn ? "1" : "0"); } catch (e) {} setSoundBtn(); if (soundOn) { ac(); prevS = null; render(); } else if (canSpeak) speechSynthesis.cancel(); });
+  $s("ssound").addEventListener("click", () => { soundOn = !soundOn; if (soundOn) unlockAudio(); else auStop(); try { localStorage.setItem("cf-sound", soundOn ? "1" : "0"); } catch (e) {} setSoundBtn(); if (soundOn) { ac(); prevS = null; render(); } else if (canSpeak) speechSynthesis.cancel(); });
   if (canSpeak) speechSynthesis.onvoiceschanged = () => {};
   $s("sglass").addEventListener("click", () => { stop(); if (window.GLASS) window.GLASS.open(d); });
   $s("sstore").addEventListener("click", () => { const N3 = window.NINJA3D; if (!N3 || !N3.ok) return; stop(); const o = N3.storage(); $s("sstore").textContent = o ? "✕ Close storage" : "🧰 Side storage"; });
