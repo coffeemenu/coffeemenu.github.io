@@ -11,7 +11,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Rubik,system-ui,sans-serif;margin:0;line-height:1.05}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.szw{margin:14px 0 2px}.szw small{display:block;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:12px;color:var(--soft);margin-bottom:6px}.sz{display:flex;flex-wrap:wrap;gap:8px}.szb{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 15px Rubik,sans-serif;cursor:pointer}.szb[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.reco{margin:14px 0 0;padding:10px 14px;border-radius:14px;background:rgb(217 167 102/.14);border:1px solid rgb(217 167 102/.4);font-size:15px;line-height:1.45}.szw{margin:14px 0 2px}.szw small{display:block;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:12px;color:var(--soft);margin-bottom:6px}.sz{display:flex;flex-wrap:wrap;gap:8px}.szb{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 15px Rubik,sans-serif;cursor:pointer}.szb[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 </style></head><body>
 <style>
 header{background:linear-gradient(160deg,#3A2416,#1E130C);color:#F3DDB5;padding:28px 16px 24px}
@@ -312,7 +312,32 @@ function sizeInfo(d) {
   const opts = !d.hot ? [12, 16] : btn === "espresso" ? [6, 8, 12] : [6, 8, 10, 12];
   return { base, opts: [...new Set([...opts, base])].sort((a, b) => a - b), mo, shot };
 }
+const SHOT = (() => { try { return JSON.parse(localStorage.getItem("cf-shot") || "{}"); } catch (e) { return {}; } })();
+const SHW = { 1: "single", 2: "double", 4: "luxe" };
+function shotBase(d) { return d.m[2] === "single" ? 1 : /quad|luxe/.test(d.m[2]) ? 4 : 2; }
 function sized(d) {
+  const n = D.indexOf(d), v = sizeOnly(d), sh = SHOT[n];
+  if (d.m[0] !== "espresso" || !sh || SHW[sh] === v.m[2]) return v;
+  const w = SHW[sh], cap = x => x[0].toUpperCase() + x.slice(1);
+  const rw = x => x.replace(/\b(single|double|quad|luxe)\b/gi, m0 => m0[0] === m0[0].toUpperCase() ? cap(w) : w).replace(/\b([124])\s+shots?\b/g, `${sh} shot${sh > 1 ? "s" : ""}`);
+  return { ...v, n: `${v.n} · ${sh} shot${sh > 1 ? "s" : ""}`, m: [v.m[0], v.m[1], w, ...v.m.slice(3)], i: v.i.map(rw), s: v.s.map(rw) };
+}
+function recoUI(d) {
+  const inf = sizeInfo(d), esp = d.m[0] === "espresso", sh = esp ? shotBase(d) : 0, mo = milkOz(d);
+  if (!inf && !esp) return "";
+  const shotTxt = sh === 1 ? "1 shot" : sh === 4 ? "4 shots (luxe)" : "2 shots";
+  let why;
+  if (esp && !mo) why = `${shotTxt} is the classic pour for this drink. Pick 1 for a lighter sip, 4 (luxe) for a big, strong one.`;
+  else if (esp) why = `${shotTxt} ${d.hot ? `in a ${inf ? inf.base : sh + mo} oz cup` : "in a 16 oz glass over ice"} balances the ${mo} oz of milk. Pick 1 shot if you like it milder, 4 (luxe) for extra strong.`;
+  else why = `A ${inf.base} oz cup keeps the coffee and milk in the right ratio. Go smaller for a stronger taste.`;
+  return `<p class="reco"><b>★ Recommended:</b> ${why}</p>`;
+}
+function shotUI(d, idx) {
+  if (d.m[0] !== "espresso") return "";
+  const cur = SHOT[idx] || shotBase(sizeOnly(d)), base = shotBase(sizeOnly(d));
+  return `<div class="szw"><small>Espresso shots</small><div class="sz" role="group" aria-label="Number of shots">${[1, 2, 4].map(o => `<button type="button" class="shb szb" data-n="${idx}" data-sh="${o}" aria-pressed="${o === cur}">${o} shot${o > 1 ? "s" : ""}${o === 4 ? " (luxe)" : ""}${o === base ? " ★" : ""}</button>`).join("")}</div></div>`;
+}
+function sizeOnly(d) {
   const n = D.indexOf(d), oz = SIZE[n], inf = sizeInfo(d); if (!oz || !inf || oz === inf.base) return d;
   const r = oz / inf.base, btn = d.m[0];
   const shots = btn === "espresso" ? (d.hot ? (oz <= 8 ? 1 : 2) : (oz <= 12 ? 1 : 2)) : 0;
@@ -331,7 +356,7 @@ function sized(d) {
 function sizeUI(d, idx) {
   const inf = sizeInfo(d); if (!inf) return "";
   const cur = SIZE[idx] || inf.base;
-  return `<div class="szw"><small>Size</small><div class="sz" role="group" aria-label="Cup size">${inf.opts.map(o => `<button type="button" class="szb" data-n="${idx}" data-oz="${o}" aria-pressed="${o === cur}">${o} oz${o === inf.base ? " · original" : ""}</button>`).join("")}</div></div>`;
+  return `<div class="szw"><small>Size</small><div class="sz" role="group" aria-label="Cup size">${inf.opts.map(o => `<button type="button" class="szb" data-n="${idx}" data-oz="${o}" aria-pressed="${o === cur}">${o} oz${o === inf.base ? " ★" : ""}</button>`).join("")}</div></div>`;
 }
 function draw(){
   const can = D.filter(d => !missing(d).length).length;
@@ -342,7 +367,7 @@ function draw(){
   list.innerHTML = hits.length ? hits.map(d0 => { const idx = D.indexOf(d0), d = sized(d0); const m = missing(d0); return `<details class="d" data-n="${idx}"${OPEN.has(idx) ? " open" : ""}><summary><span class="pic" style="background:${tint(d)}"><span>${d.svg}</span></span><span class="nm"><b>${esc(d.n)}</b><span>${esc(d.c)} · ${esc(d.ch)}</span></span><span class="tag${m.length?" n":""}">${m.length?"Need "+m.length:"Can make"}</span></summary><div class="body"><div class="big" style="background:${tint(d)}"><span>${d.svg}</span></div>
   ${m.length?`<p class="miss">You still need: ${esc(m.map(x=>x==="milk"&&mk?MK[mk][0]:NAME[x]).join(", "))}</p>`:""}${mnote(d)}
   <div class="set"><div><small>Button</small><span class="vi">${ico(d.m[0])}<b>${esc(d.m[0])}</b></span></div><div><small>Style</small><b>${esc(d.m[1])}</b></div><div><small>Size</small><b>${esc(d.m[2])}</b></div><div><small>Froth</small><span class="vi">${ico(fk(d.f))}<b>${esc(d.f)}</b></span>${d.r.includes("milk")?`<small style="text-transform:none;margin-top:2px">milk type: ${mk?MK[mk][1]:"dairy"}</small>`:""}</div></div>
-  ${sizeUI(d0, idx)}<button type="button" class="start" data-n="${idx}">▶ Start: show me how</button><button type="button" class="gbtn" data-n="${idx}">✨ Glass view</button>
+  ${recoUI(d0)}${sizeUI(d0, idx)}${shotUI(d0, idx)}<button type="button" class="start" data-n="${idx}">▶ Start: show me how</button><button type="button" class="gbtn" data-n="${idx}">✨ Glass view</button>
   <h3>Ingredients</h3><ul>${d.i.map(x=>`<li>${esc(sw(x))}</li>`).join("")}</ul>
   <h3>Steps</h3><ol>${d.s.map(x=>`<li>${esc(sw(x))}</li>`).join("")}</ol>
   <p class="sw"><b>Sweetener:</b> ${esc(d.sw)}</p></div></details>`}).join("")
@@ -357,7 +382,8 @@ pin.addEventListener("click", e => {
 });
 q.addEventListener("input", draw);
 list.addEventListener("toggle", e => { const el = e.target; if (!el.matches || !el.matches("details.d")) return; const n = +el.dataset.n; el.open ? OPEN.add(n) : OPEN.delete(n); }, true);
-list.addEventListener("click", e => { const b = e.target.closest(".szb"); if (!b) return; const n = +b.dataset.n, oz = +b.dataset.oz, inf = sizeInfo(D[n]); if (inf && oz === inf.base) delete SIZE[n]; else SIZE[n] = oz; try { localStorage.setItem("cf-size", JSON.stringify(SIZE)); } catch (e2) {} OPEN.add(n); draw(); const el = list.querySelector(`.szb[data-n="${n}"][data-oz="${oz}"]`); if (el) el.focus(); });
+list.addEventListener("click", e => { const h = e.target.closest(".shb"); if (!h) return; e.stopImmediatePropagation(); const n = +h.dataset.n, sh = +h.dataset.sh; if (sh === shotBase(sizeOnly(D[n]))) delete SHOT[n]; else SHOT[n] = sh; try { localStorage.setItem("cf-shot", JSON.stringify(SHOT)); } catch (e2) {} OPEN.add(n); draw(); const el = list.querySelector(`.shb[data-n="${n}"][data-sh="${sh}"]`); if (el) el.focus(); });
+list.addEventListener("click", e => { const b = e.target.closest(".szb"); if (!b || b.classList.contains("shb")) return; const n = +b.dataset.n, oz = +b.dataset.oz, inf = sizeInfo(D[n]); if (inf && oz === inf.base) delete SIZE[n]; else SIZE[n] = oz; try { localStorage.setItem("cf-size", JSON.stringify(SIZE)); } catch (e2) {} OPEN.add(n); draw(); const el = list.querySelector(`.szb[data-n="${n}"][data-oz="${oz}"]`); if (el) el.focus(); });
 const SIM = (() => {
   const $s = id => document.getElementById(id), svg = $s("m");
   const TAP = {grind:[135,155], espresso:[190,155], coffee:[330,155], froth:[385,155], brew:[260,158], hotwater:[160,140], milktype:[360,140]};
@@ -384,7 +410,7 @@ const SIM = (() => {
     const mixCol = isMatcha ? COL.matcha : isMocha ? COL.mocha : (btn === "coffee" ? COL.water : COL.latte);
     const GR = GRIND[sty] || 10, G0 = GR >= 20 ? 16 : GR === 10 ? 14 : 10;
     const st = {gcur:G0, grec:10, wheel:0, pf:"rest", cup:0, big:kind, cpos:"brew", ice:0, sauce:0, syr:0, lvl:0, ml:0, col:base, foam:0, jug:1, jf:0, jfoam:0, jpos:"wand", mpour:0, stir:0, grind:0, tamp:0, brew:0, froth:0, hot:1, tap:"", lcd:"LUXE CAFÉ PRO", puck:0, handle:kind === 1, top:0};
-    const add = (t, ch) => { Object.assign(st, {tap:"", sel:"", grind:0, tamp:0, brew:0, froth:0, mpour:0, stir:0, syr:0, wheel:0}, ch); L.push({t, s:{...st}}); };
+    const add = (t, ch) => { Object.assign(st, {door:0, tap:"", sel:"", grind:0, tamp:0, brew:0, froth:0, mpour:0, stir:0, syr:0, wheel:0}, ch); L.push({t, s:{...st}}); };
     add("Fill the water tank, add beans to the hopper and press power.", {lcd:"READY"});
     if (iced) add(frap ? "Fold up the cup rest. Put a tall 16 oz glass on the drip tray with 1 cup of ice (you'll blend it later)." : "Fold up the cup rest. Fill a tall 16 oz glass with ice and set it on the drip tray.", {cup:1, ice:1});
     else if (kind === 0) add("Put a small espresso glass on the raised cup rest.", {cup:1});
@@ -393,6 +419,8 @@ const SIM = (() => {
     let lv = 0;
     if (btn === "espresso") {
       add(`Press ESPRESSO. Turn the big dial until ${sty.toUpperCase()} lights up, and check the ${size.toUpperCase()} cup is lit. RECOMMENDED grind size shows ${GR}.`, {sel:`ESPRESSO → ${sty.toUpperCase()} · ${size.toUpperCase()} cup`, grec:GR, tap:"espresso", lcd:`ESPRESSO · ${sty.toUpperCase()} · ${size.toUpperCase()}`});
+      const bk = /luxe|quad/.test(size) ? "luxe" : /single/.test(size) ? "single" : "double";
+      if (bk !== "double") add(`Open the side storage. Take out the ${bk.toUpperCase()} basket, put it in the portafilter, and store the double basket in its place.`, {door:1, sel:`SIDE STORAGE → ${bk.toUpperCase()} basket`, lcd:""});
       if (G0 !== GR) add(`Turn the grind-size wheel on the left side until CURRENT shows ${GR}, the same as RECOMMENDED.`, {sel:`GRIND SIZE → ${GR}`, wheel:1, gcur:GR, lcd:""});
       add("Slide the portafilter into the grinder cradle and press START GRIND. The scale stops it at the right dose.", {pf:"cradle", sel:"PRESS START GRIND", grind:1, tap:"grind", lcd:"GRINDING…"});
       add("Pull the tamping lever down hard until it stops. Do it twice.", {pf:"cradle", tamp:1, puck:1, lcd:"TAMP ×2"});
@@ -402,7 +430,8 @@ const SIM = (() => {
       add(`Press COFFEE. Turn the big dial until ${sty.toUpperCase()} lights up. RECOMMENDED grind size shows ${GR}.`, {sel:`COFFEE → ${sty.toUpperCase()}`, grec:GR, tap:"coffee", lcd:""});
       add(`Turn the SIZE knob until ${parseInt(size) || 10} lights up on the oz scale.`, {sel:`SIZE → ${parseInt(size) || 10} oz`, tap:"size", lcd:""});
       if (G0 !== GR) add(`Turn the grind-size wheel on the left side until CURRENT shows ${GR}, the same as RECOMMENDED.`, {sel:`GRIND SIZE → ${GR}`, wheel:1, gcur:GR, lcd:""});
-      add("Put the LUXE basket in the portafilter, slide it into the grinder cradle and press START GRIND.", {pf:"cradle", sel:"PRESS START GRIND", grind:1, tap:"grind", lcd:""});
+      add("Open the side storage. Take out the LUXE basket, put it in the portafilter, and store the double basket in its place.", {door:1, sel:"SIDE STORAGE → LUXE basket", lcd:""});
+      add("Slide the portafilter into the grinder cradle and press START GRIND.", {pf:"cradle", sel:"PRESS START GRIND", grind:1, tap:"grind", lcd:""});
       add("Lock the portafilter into the brew head: insert, then turn to lock.", {pf:"head", puck:1, lcd:""});
       lv = (mainOz ? brewLvl * .7 : brewLvl); add(`Press START BREW. ${sty === "cold brew" ? "Cold brew" : "Coffee"} pours ${iced ? "over the ice" : "into the mug"}.`, {sel:"PRESS START BREW", brew:1, tap:"brew", lvl:lv, col:COL.cof, lcd:"BREWING…"});
     } else if (btn === "hot water") {
@@ -487,7 +516,7 @@ const SIM = (() => {
     $s("dk").innerHTML = d.svg; $s("dname").textContent = d.n;
     $s("sim").classList.add("on"); document.body.style.overflow = "hidden";
     const N3 = window.NINJA3D;
-    if (N3 && N3.setDrink) N3.setDrink({ btn: d.m[0], sty: d.m[1], size: d.m[2], fr: fk(d.f) || "", mtype: mk ? MK[mk][1] : "dairy" });
+    if (N3 && N3.setDrink) N3.setDrink({ basket: d.m[0] === "coffee" ? "luxe" : undefined, btn: d.m[0], sty: d.m[1], size: d.m[2], fr: fk(d.f) || "", mtype: mk ? MK[mk][1] : "dairy" });
     if (N3 && !N3.ok && !N3.tried) { N3.tried = true; try { N3.init($s("three")); } catch (e) { N3.ok = false; } }
     if (N3 && N3.ok) { $s("sstore").hidden = false; svg.style.display = "none"; $s("hint").textContent = "Drag to look around · pinch or scroll to zoom"; }
     render(); $s("snext").focus();
@@ -828,7 +857,12 @@ function brushed() {
 
 let GREC = 10, lastGc = -1;
 let DR = { btn: "", sty: "", size: "", fr: "", mtype: "dairy" };
-N.setDrink = (o) => { DR = o; };
+N.setDrink = (o) => { DR = o; setBasket(o.basket || (/luxe|quad/.test(o.size || "") ? "luxe" : /single/.test(o.size || "") ? "single" : "double")); };
+function setBasket(b) {
+  if (!P.bfloor) return;
+  P.bfloor.position.y = b === "single" ? 1.75 : b === "luxe" ? .35 : 1.05; P.luxeTop.visible = b === "luxe";
+  P.stSingle.visible = b !== "single"; P.stDouble.visible = b === "single"; P.stDouble2.visible = b === "luxe"; P.stLuxe.forEach(m => m.visible = b !== "luxe");
+}
 const PW = 1400, PH = 525, PANW = 31.2, PANH = 11.7, PANX = .3, PANY = 37.85, PANZ = 14.06;
 const KX = { grind: 89, strength: 264, hotwater: 444, brew: 677, size: 911, milktype: 1090, froth: 1272 };
 const KY = 422;
@@ -1171,6 +1205,9 @@ function build() {
   // portafilter: chrome basket, black handle, chrome NINJA cap
   P.pf = new THREE.Group(); scene.add(P.pf);
   P.pf.add(lathe([[0, 0], [3.3, .1], [3.8, 2.4], [4.2, 2.6], [0, 2.6]], chrome));
+  P.bfloor = new THREE.Mesh(new THREE.CylinderGeometry(3.3, 3.3, .12, 40), new THREE.MeshStandardMaterial({ color: "#8d9298", metalness: .9, roughness: .45 })); P.bfloor.position.y = 1.4; P.pf.add(P.bfloor);
+  P.luxeTop = new THREE.Group(); P.pf.add(P.luxeTop);
+  { const lt = new THREE.Mesh(new THREE.CylinderGeometry(3.7, 3.7, 1.6, 48, 1, true), steel); lt.position.y = 3.4; P.luxeTop.add(lt); const lr = new THREE.Mesh(new THREE.TorusGeometry(3.75, .2, 10, 48), black); lr.rotation.x = Math.PI / 2; lr.position.y = 4.2; P.luxeTop.add(lr); }
   [-1, 1].forEach(x => { const sp = new THREE.Mesh(new THREE.CylinderGeometry(.35, .25, 1.1, 12), chrome); sp.position.set(x * .9, -.5, 0); P.pf.add(sp); });
   const neck = new THREE.Mesh(new THREE.CylinderGeometry(.8, .8, 3, 16), chrome); neck.rotation.x = Math.PI / 2; neck.position.set(0, 1.3, 5); P.pf.add(neck);
   const hdl = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.05, 9, 32), gloss); hdl.rotation.x = Math.PI / 2 - .12; hdl.position.set(0, .8, 10.6); P.pf.add(hdl);
@@ -1226,12 +1263,14 @@ function build() {
     const shelfM = new THREE.MeshPhysicalMaterial({ color: "#111113", roughness: .3, clearcoat: .8 });
     [6.9, 12.4, 18].forEach(y => { const sh = new THREE.Mesh(new THREE.CylinderGeometry(5.6, 5.6, .35, 40, 1, false, Math.PI, Math.PI), shelfM); sh.position.set(-.2, y, -6.4); P.storeIn.add(sh); });
     const spine = new THREE.Mesh(new THREE.BoxGeometry(.4, 11.8, .4), shelfM); spine.position.set(-5.4, 12.6, -6.4); P.storeIn.add(spine);
-    const sb = lathe([[0, 0], [2.4, .1], [3, 1.3], [3.3, 1.4], [0, 1.4]], chrome); sb.position.set(-3, 18.2, -6.4); P.storeIn.add(sb);
+    const sb = lathe([[0, 0], [2.4, .1], [3, 1.3], [3.3, 1.4], [0, 1.4]], chrome); sb.position.set(-3, 18.2, -6.4); P.storeIn.add(sb); P.stSingle = sb;
+    const db = lathe([[0, 0], [2.6, .1], [3.1, 2.2], [3.3, 2.3], [0, 2.3]], chrome); db.position.set(-3, 18.2, -6.4); db.visible = false; P.storeIn.add(db); P.stDouble = db;
+    const db2 = db.clone(); db2.position.set(-3, 10.6, -6.4); db2.visible = false; P.storeIn.add(db2); P.stDouble2 = db2;
     const sbr = new THREE.Mesh(new THREE.TorusGeometry(3.25, .22, 10, 48), black); sbr.rotation.x = Math.PI / 2; sbr.position.set(-3, 19.6, -6.4); P.storeIn.add(sbr);
-    const lux = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.5, 5.2, 48, 1, true), steel); lux.position.set(-3, 10.2, -6.4); P.storeIn.add(lux);
-    const lxb = new THREE.Mesh(new THREE.CircleGeometry(2.5, 40), steel); lxb.rotation.x = Math.PI / 2; lxb.position.set(-3, 7.6, -6.4); P.storeIn.add(lxb);
-    const lxr = new THREE.Mesh(new THREE.CylinderGeometry(3.05, 3.05, .7, 48, 1, true), black); lxr.position.set(-3, 12.95, -6.4); P.storeIn.add(lxr);
-    const ll = decal(label("luxe", 128, 48, 30, "#8a8f96"), 1.4, .5, [0, 0, 0]); scene.remove(ll); ll.position.set(.06, 12.95, -3.33); P.storeIn.add(ll);
+    const lux = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.5, 5.2, 48, 1, true), steel); lux.position.set(-3, 10.2, -6.4); P.storeIn.add(lux); P.stLuxe = [lux];
+    const lxb = new THREE.Mesh(new THREE.CircleGeometry(2.5, 40), steel); lxb.rotation.x = Math.PI / 2; lxb.position.set(-3, 7.6, -6.4); P.storeIn.add(lxb); P.stLuxe.push(lxb);
+    const lxr = new THREE.Mesh(new THREE.CylinderGeometry(3.05, 3.05, .7, 48, 1, true), black); lxr.position.set(-3, 12.95, -6.4); P.storeIn.add(lxr); P.stLuxe.push(lxr);
+    const ll = decal(label("luxe", 128, 48, 30, "#8a8f96"), 1.4, .5, [0, 0, 0]); scene.remove(ll); ll.position.set(.06, 12.95, -3.33); P.storeIn.add(ll); P.stLuxe.push(ll);
     const disc = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 1.8, .3, 40), new THREE.MeshStandardMaterial({ color: "#2a2b2e", roughness: .6 })); disc.position.set(-2.2, 7.25, -10.4); P.storeIn.add(disc);
     const br = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, 6.5, 16), black); br.position.set(-1.2, 10.4, -11.6); P.storeIn.add(br);
     const brh = new THREE.Mesh(new RoundedBoxGeometry(.9, 1.8, .5, 2, .2), new THREE.MeshStandardMaterial({ color: "#5c5f64", roughness: .7 })); brh.position.set(-1.2, 14.4, -11.6); P.storeIn.add(brh);
@@ -1288,14 +1327,14 @@ const VIEW = {
   panelL: [[-8, 39, 46], [-6, 37, 14]], panelM: [[5, 39, 46], [4, 37, 14]], panelR: [[18, 39, 46], [11, 37, 14]],
   wheel: [[-50, 42, 52], [-11, 31, 8]],
   side: [[20, 26, 80], [4, 11, 25]],
-  store: [[66, 20, 4], [16, 13, -8]],
+  store: [[58, 26, 20], [25, 12, -12]],
   wide: [[46, 40, 98], [0, 22, 4]], panel: [[0, 40, 54], [0, 36, 14]], grind: [[-36, 32, 64], [-13, 25, 6]],
   brew: [[16, 24, 50], [0, 18, 9]], froth: [[44, 26, 52], [12, 16, 9]], pour: [[26, 28, 54], [5, 19, 9]], done: [[24, 22, 48], [0, 16, 9]]
 };
 const CUPAT = { brew: [[0, 13.7, 10.5], [0, 7.05, 10.5], [0, 7.05, 10.5]], side: [-4, .02, 28] };
 const CUPSC = [[1, .68, 1], [1.12, 1, 1.12], [1.12, 1.32, 1.12]];
 function viewFor(s) {
-  if (s.done) return "done"; if (s.wheel) return "wheel"; if (s.grind || s.tamp || s.pf === "cradle") return "grind";
+  if (s.done) return "done"; if (s.door) return "store"; if (s.wheel) return "wheel"; if (s.grind || s.tamp || s.pf === "cradle") return "grind";
   if (s.tap && !s.froth && !s.brew && !s.grind) return ["milktype", "froth"].includes(s.tap) ? "panelR" : ["coffee", "size"].includes(s.tap) ? "panelM" : "panelL";
   if (s.froth || (s.jpos === "wand" && s.jf > 0 && !s.stir)) return "froth";
   if (s.cpos === "side") return "side";
@@ -1308,7 +1347,7 @@ N.init = (host) => {
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1.0; renderer.shadowMap.type = THREE.VSMShadowMap;
   host.appendChild(renderer.domElement);
   camera = new THREE.PerspectiveCamera(34, 1, .5, 600); camera.position.set(...VIEW.wide[0]);
-  build();
+  build(); N.setDrink(DR);
   if (!matchMedia("(pointer: coarse)").matches) {
     try {
       composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: 4 }));
@@ -1334,7 +1373,7 @@ N.storage = (on) => { storeOpen = on === undefined ? !storeOpen : !!on; T.door =
 N.apply = (s) => {
   S = s; drawPanel(s.lcd, s.tap, 0);
   const p = PF[s.pf] || PF.rest; T.pfx = p[0]; T.pfy = p[1]; T.pfz = p[2];
-  T.xr = (s.grind || s.tamp) ? 1 : 0; T.gc = s.gcur ?? 10; GREC = s.grec ?? 10; T.lvl = s.lvl; T.foam = s.foam; T.jf = s.jf; T.jfoam = s.jfoam;
+  T.xr = (s.grind || s.tamp) ? 1 : 0; if (!storeOpen) T.door = s.door ? 1 : 0; T.gc = s.gcur ?? 10; GREC = s.grec ?? 10; T.lvl = s.lvl; T.foam = s.foam; T.jf = s.jf; T.jfoam = s.jfoam;
   const k = s.big || 0, cp = s.cpos === "side" ? CUPAT.side : CUPAT.brew[k], sc = CUPSC[k];
   T.cx = cp[0]; T.cy = cp[1]; T.cz = cp[2]; T.csx = sc[0]; T.csy = sc[1]; T.csz = sc[2]; T.fold = k > 0 ? 1 : 0; T.ml = s.ml || 0; T.bt = s.syr ? 1 : 0;
   if (s.jpos === "pour") { const top = cp[1] + 9.7 * sc[1]; T.jx = cp[0] + 17.6; T.jy = top - .6; T.jz = cp[2]; T.jr = 1.05; } else { T.jx = JUGX; T.jy = JUGY; T.jz = JUGZ; T.jr = 0; }
