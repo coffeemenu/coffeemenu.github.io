@@ -11,7 +11,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Rubik,system-ui,sans-serif;margin:0;line-height:1.05}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.reco{margin:14px 0 0;padding:10px 14px;border-radius:14px;background:rgb(217 167 102/.14);border:1px solid rgb(217 167 102/.4);font-size:15px;line-height:1.45}.szw{margin:14px 0 2px}.szw small{display:block;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:12px;color:var(--soft);margin-bottom:6px}.sz{display:flex;flex-wrap:wrap;gap:8px}.szb{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 15px Rubik,sans-serif;cursor:pointer}.szb[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.reco{margin:14px 0 0;padding:10px 14px;border-radius:14px;background:rgb(217 167 102/.14);border:1px solid rgb(217 167 102/.4);font-size:15px;line-height:1.45}.rec{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#2f7d4f;color:#fff;font:800 11px Rubik,sans-serif;letter-spacing:.05em;text-transform:uppercase;vertical-align:2px}.reco .rec{margin:0 6px 0 0}.szb{display:inline-flex;align-items:center}.szb[aria-pressed=true] .rec{background:#fff;color:#2f7d4f}.szw{margin:14px 0 2px}.szw small{display:block;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:12px;color:var(--soft);margin-bottom:6px}.sz{display:flex;flex-wrap:wrap;gap:8px}.szb{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 15px Rubik,sans-serif;cursor:pointer}.szb[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 </style></head><body>
 <style>
 header{background:linear-gradient(160deg,#3A2416,#1E130C);color:#F3DDB5;padding:28px 16px 24px}
@@ -330,12 +330,12 @@ function recoUI(d) {
   if (esp && !mo) why = `${shotTxt} is the classic pour for this drink. Pick 1 for a lighter sip, 4 (luxe) for a big, strong one.`;
   else if (esp) why = `${shotTxt} ${d.hot ? `in a ${inf ? inf.base : sh + mo} oz cup` : "in a 16 oz glass over ice"} balances the ${mo} oz of milk. Pick 1 shot if you like it milder, 4 (luxe) for extra strong.`;
   else why = `A ${inf.base} oz cup keeps the coffee and milk in the right ratio. Go smaller for a stronger taste.`;
-  return `<p class="reco"><b>★ Recommended:</b> ${why}</p>`;
+  return `<p class="reco"><span class="rec">Recommended</span> ${why}</p>`;
 }
 function shotUI(d, idx) {
   if (d.m[0] !== "espresso") return "";
   const cur = SHOT[idx] || shotBase(sizeOnly(d)), base = shotBase(sizeOnly(d));
-  return `<div class="szw"><small>Espresso shots</small><div class="sz" role="group" aria-label="Number of shots">${[1, 2, 4].map(o => `<button type="button" class="shb szb" data-n="${idx}" data-sh="${o}" aria-pressed="${o === cur}">${o} shot${o > 1 ? "s" : ""}${o === 4 ? " (luxe)" : ""}${o === base ? " ★" : ""}</button>`).join("")}</div></div>`;
+  return `<div class="szw"><small>Espresso shots</small><div class="sz" role="group" aria-label="Number of shots">${[1, 2, 4].map(o => `<button type="button" class="shb szb" data-n="${idx}" data-sh="${o}" aria-pressed="${o === cur}">${o} shot${o > 1 ? "s" : ""}${o === 4 ? " (luxe)" : ""}${o === base ? `<span class="rec">Recommended</span>` : ""}</button>`).join("")}</div></div>`;
 }
 function sizeOnly(d) {
   const n = D.indexOf(d), oz = SIZE[n], inf = sizeInfo(d); if (!oz || !inf || oz === inf.base) return d;
@@ -356,7 +356,7 @@ function sizeOnly(d) {
 function sizeUI(d, idx) {
   const inf = sizeInfo(d); if (!inf) return "";
   const cur = SIZE[idx] || inf.base;
-  return `<div class="szw"><small>Size</small><div class="sz" role="group" aria-label="Cup size">${inf.opts.map(o => `<button type="button" class="szb" data-n="${idx}" data-oz="${o}" aria-pressed="${o === cur}">${o} oz${o === inf.base ? " ★" : ""}</button>`).join("")}</div></div>`;
+  return `<div class="szw"><small>Size</small><div class="sz" role="group" aria-label="Cup size">${inf.opts.map(o => `<button type="button" class="szb" data-n="${idx}" data-oz="${o}" aria-pressed="${o === cur}">${o} oz${o === inf.base ? `<span class="rec">Recommended</span>` : ""}</button>`).join("")}</div></div>`;
 }
 function draw(){
   const can = D.filter(d => !missing(d).length).length;
