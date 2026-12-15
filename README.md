@@ -4,12 +4,14 @@
 
 A free, step-by-step drink guide for the **Ninja Luxe Café Pro (ES701)** espresso machine.
 
-- 50 Starbucks and Dunkin' style drinks with the exact machine settings (button, style, size, froth)
+- 51 Starbucks and Dunkin' style drinks with the exact machine settings (button, style, size, froth), including the Cortado
 - Tick the ingredients you have and see what you can make right now
 - Switch every recipe to the milk you use
 - Barista mode: a 3D Luxe Café walks you through every step, with voice
 - Shared home kitchen: roommates scan one QR code and share the same ingredient list
 - Cleaning reminders, a printable QR code for your machine, and a drink-suggestion form
+- US oz or metric (ml / cl), with UK, European, Canadian and Australian milk names
+- Install it like an app on iPhone, Android or computer; works offline
 
 No ads, no sign-up. Your choices are saved on your own phone.
 
