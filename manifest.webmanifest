@@ -1,7 +1,7 @@
 {
   "name": "Home Coffee Bar",
   "short_name": "Coffee Bar",
-  "description": "Step-by-step Starbucks and Dunkin' style drinks for the Ninja Luxe Café, with a 3D barista mode.",
+  "description": "Step-by-step café-style drinks for your home espresso machine, with a 3D barista mode.",
   "id": "/",
   "start_url": "/?source=app",
   "scope": "/",
