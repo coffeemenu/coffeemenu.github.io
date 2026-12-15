@@ -60,6 +60,7 @@ header a{color:#E3B26B}
 <button type="button" class="ditem" data-sheet="sh-pantry"><span class="di">🧺</span><span><b>My ingredients</b><small id="dhave">Tick what you have at home</small></span></button>
 <button type="button" class="ditem" data-sheet="sh-milk"><span class="di">🥛</span><span><b>Make every drink with</b><small id="dmilk">Pick one milk for all recipes</small></span></button>
 <button type="button" class="ditem" id="cleanbtn"><span class="di">🧽</span><span><b>Cleaning &amp; care</b><small id="cleansub">Schedule, reminders and how-to guides</small></span><span class="dbadge" id="dbadge" hidden>Due</span></button>
+<button type="button" class="ditem" data-sheet="sh-sug"><span class="di">➕</span><span><b>Suggest a drink</b><small>Missing a drink? Tell us and we'll add it</small></span></button>
 <button type="button" class="ditem" data-sheet="sh-help"><span class="di">💬</span><span><b>Help</b><small>Ask a question or replay the tour</small></span></button>
 </nav>
 <header><div class="wrap">
@@ -120,6 +121,28 @@ main{padding:16px}
 <main><div class="wrap">
 <div class="sheet" id="sh-pantry" role="dialog" aria-modal="true" aria-labelledby="shp-t" hidden><div class="shw"><div class="shh"><h2 id="shp-t">🧺 My ingredients</h2><button type="button" class="shx">Done</button></div><p class="shsub" id="have"></p><div class="pin" id="pin"></div></div></div>
 <div class="sheet" id="sh-milk" role="dialog" aria-modal="true" aria-labelledby="shm-t" hidden><div class="shw"><div class="shh"><h2 id="shm-t">🥛 Make every drink with</h2><button type="button" class="shx">Done</button></div><div class="msw"><label for="mk">Milk for all recipes</label><select id="mk"></select><p id="mtip"></p></div></div></div>
+<div class="sheet" id="sh-sug" role="dialog" aria-modal="true" aria-labelledby="shs-t" hidden><div class="shw"><div class="shh"><h2 id="shs-t">➕ Suggest a drink</h2><button type="button" class="shx">Close</button></div>
+<p class="shsub">Know a drink that's missing? Send it in and we'll add the recipe to the site.</p>
+<form id="sugf" class="sugf">
+<label>Drink name *<input name="drink" required maxlength="80" placeholder="e.g. Pistachio Latte"></label>
+<label>Where is it from?<select name="from"><option>Starbucks</option><option>Dunkin'</option><option>Other café</option><option>My own idea</option></select></label>
+<label>Hot or iced?<select name="temp"><option>Hot</option><option>Iced</option><option>Frappé / blended</option><option>Not sure</option></select></label>
+<label>What's in it?<textarea name="ingredients" rows="3" maxlength="600" placeholder="Milk, syrups, toppings… whatever you know"></textarea></label>
+<label>Anything else?<textarea name="notes" rows="3" maxlength="800" placeholder="Size, how sweet, a link to the drink…"></textarea></label>
+<label>Your name (optional)<input name="name" maxlength="60"></label>
+<button type="submit" class="sugsend">Send suggestion</button>
+<p class="sugmsg" id="sugmsg" role="status"></p>
+</form></div></div>
+<style>
+.sugf{display:grid;gap:14px;margin-top:14px}
+.sugf label{display:grid;gap:6px;font:700 15px Rubik,sans-serif}
+.sugf input,.sugf select,.sugf textarea{font:16px "Nunito Sans",sans-serif;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:48px;box-sizing:border-box;width:100%}
+.sugf input:focus,.sugf select:focus,.sugf textarea:focus{outline:3px solid var(--acc);outline-offset:1px}
+.sugsend{min-height:54px;border-radius:999px;border:0;background:var(--acc);color:#fff;font:800 17px Rubik,sans-serif;cursor:pointer}
+.sugsend:disabled{opacity:.6}
+.sugmsg{margin:0;font-weight:700}.sugmsg.ok{color:#2E7D4F}.sugmsg.err{color:#B3261E}
+.sugcta{display:block;margin:16px auto 8px;min-height:48px;padding:0 20px;border-radius:999px;border:2px dashed var(--acc);background:transparent;color:var(--acc);font:700 16px Rubik,sans-serif;cursor:pointer}
+</style>
 <div class="sheet" id="sh-help" role="dialog" aria-modal="true" aria-labelledby="shh-t" hidden><div class="shw hw"><div class="shh"><h2 id="shh-t">💬 Help</h2><button type="button" class="shx">Done</button></div>
 <div class="hlog" id="hlog" aria-live="polite"></div>
 <div class="hq" id="hq"></div>
@@ -468,7 +491,8 @@ function draw(){
   <h3>Ingredients</h3><ul>${d.i.map(x=>`<li>${esc(sw(x))}</li>`).join("")}</ul>
   <h3>Steps</h3><ol>${d.s.map(x=>`<li>${esc(sw(x))}</li>`).join("")}</ol>
   <p class="sw"><b>Sweetener:</b> ${esc(d.sw)}</p></div></details>`}).join("")
-   : `<p class="none">${f === "can" ? "Nothing yet with what you've ticked. Open ☰ → My ingredients and tick what you have." : "No drinks match. Try another word, like latte or caramel."}</p>`;
+   : `<p class="none">${f === "can" ? "Nothing yet with what you've ticked. Open ☰ → My ingredients and tick what you have." : "No drinks match. Try another word, like latte or caramel."}</p>`
+  list.insertAdjacentHTML("beforeend", `<button type="button" class="sugcta">➕ Don't see your drink? Suggest it</button>`);
 }
 chips.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; f = b.dataset.k; save(); drawChips(); draw(); closeF(); });
 const fpop = $("filtpop"), fbtn = $("filtbtn");
@@ -558,9 +582,10 @@ q.addEventListener("input", draw);
     [/clean|descale|rinse|wash|maintenance|care/, "Open <b>☰ → Cleaning & care</b>. It tracks daily rinses, the weekly grinder and jug clean, the monthly clean, and descaling every 60 days, and shows a <b>Due</b> badge when something is due.", act("Open Cleaning & care", () => { closeHelp(); $("cleanbtn").click(); })],
     [/froth|foam|jug|steam/, "Fill the jug to the line you need: <b>2, 5, 8 or 12 oz</b> (the 4 grooves, bottom to top). Pick the milk type and froth style on the panel, then press Start Froth."],
     [/sweet|splenda|sugar|syrup|vanilla|caramel|white chocolate|torani/, "No sugar in the coffees. Use Splenda: <b>1 packet = 2 tsp sugar</b>. Drinks with Torani syrup or sauce are already sweet, so taste before adding any."],
+    [/suggest|new drink|add a drink|missing drink|request|recommend a drink/, "Know a drink that isn't here? Send it in and we'll add the recipe.", act("➕ Suggest a drink", () => { closeHelp(); openSuggest(); })],
     [/ice|iced|cold/, "For iced drinks, fill a big glass with ice first, then brew straight over it (grind 22 for Over ice). Open the filter and choose <b>Iced & cold</b> to see them all."]
   ];
-  const quick = ["What can I make?", "Change my milk", "Grind size?", "Shot sizes", "Cleaning schedule", "Replay the tour"];
+  const quick = ["Suggest a new drink", "What can I make?", "Change my milk", "Grind size?", "Shot sizes", "Cleaning schedule", "Replay the tour"];
   function say(html, a, who = "bot") { const m = document.createElement("div"); m.className = "hm " + who; m.innerHTML = html; if (a) { const b = document.createElement("button"); b.type = "button"; b.className = "hact"; b.textContent = a.label; b.addEventListener("click", a.fn); m.appendChild(document.createElement("br")); m.appendChild(b); } log.appendChild(m); m.scrollIntoView({ block: "end" }); }
   const norm = s => s.toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
   function answer(text) {
@@ -582,6 +607,26 @@ q.addEventListener("input", draw);
   $("hq").addEventListener("click", e => { const b = e.target.closest("button"); if (b) ask(b.textContent); });
   $("hform").addEventListener("submit", e => { e.preventDefault(); ask(inp.value); inp.value = ""; });
   say("Hi! 👋 Ask me anything about this site or your Ninja Luxe Café, like <i>how do I make a caramel latte?</i>, <i>what grind for cold brew?</i> or <i>when do I descale?</i>");
+})();
+
+(() => {
+  const TO = "SUGGESTTO", fm = $("sugf"), msg = $("sugmsg");
+  window.openSuggest = () => { const s = $("sh-sug"); s.hidden = false; document.body.style.overflow = "hidden"; fm.drink.focus(); };
+  document.addEventListener("click", e => { if (e.target.closest(".sugcta")) openSuggest(); });
+  fm.addEventListener("submit", async e => {
+    e.preventDefault(); const v = Object.fromEntries(new FormData(fm)); if (!v.drink.trim()) return;
+    if (!TO.includes("@")) { msg.className = "sugmsg err"; msg.textContent = "Suggestions aren't switched on yet. Please check back soon!"; return; }
+    const btn = fm.querySelector(".sugsend"); btn.disabled = true; msg.className = "sugmsg"; msg.textContent = "Sending…";
+    const body = `Drink: ${v.drink}\nFrom: ${v.from}\nHot or iced: ${v.temp}\nIngredients: ${v.ingredients || "-"}\nNotes: ${v.notes || "-"}\nFrom: ${v.name || "anonymous"}`;
+    try {
+      const r = await fetch("https://formsubmit.co/ajax/" + TO, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ _subject: "Coffee site suggestion: " + v.drink, _template: "box", _captcha: "false", ...v }) });
+      if (!r.ok) throw 0; const j = await r.json(); if (String(j.success) !== "true") throw 0;
+      msg.className = "sugmsg ok"; msg.textContent = "Thanks! Your suggestion was sent. We'll add it once the recipe is ready."; fm.reset();
+    } catch (x) {
+      msg.className = "sugmsg err"; msg.textContent = "Couldn't send right now. Opening your email app instead…";
+      location.href = `mailto:${TO}?subject=${encodeURIComponent("Coffee site suggestion: " + v.drink)}&body=${encodeURIComponent(body)}`;
+    } finally { btn.disabled = false; }
+  });
 })();
 
 list.addEventListener("toggle", e => { const el = e.target; if (!el.matches || !el.matches("details.d")) return; const n = +el.dataset.n; el.open ? OPEN.add(n) : OPEN.delete(n); }, true);
