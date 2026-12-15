@@ -38,7 +38,7 @@ table{width:100%;border-collapse:collapse;background:var(--card);border-radius:1
 </main>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, collection, query, where, getDocs, doc, getDoc, deleteDoc, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const OWNER = "sumanthg990@gmail.com";
 const app = initializeApp({ apiKey: "AIzaSyANmNaXyv9fh4HN5AbzWByD0dm5YuhWEeo", authDomain: "coffeemenu-kitchen.firebaseapp.com", projectId: "coffeemenu-kitchen" });
@@ -48,8 +48,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const stars = n => "★".repeat(n) + "☆".repeat(5 - n);
 const say = t => $("msg").textContent = t;
 const prov = new GoogleAuthProvider(); prov.setCustomParameters({ prompt: "select_account" });
-$("signin").onclick = async () => { $("lerr").textContent = ""; try { await signInWithPopup(auth, prov); } catch (e) { if (/popup/.test(e.code || "")) signInWithRedirect(auth, prov); else $("lerr").textContent = "Sign-in failed: " + (e.code || e.message); } };
-getRedirectResult(auth).catch(e => $("lerr").textContent = "Sign-in failed: " + (e.code || e.message));
+$("signin").onclick = async () => { $("lerr").textContent = ""; try { await signInWithPopup(auth, prov); } catch (e) { const c = e.code || e.message; $("lerr").textContent = /popup-blocked/.test(c) ? "Your browser blocked the sign-in window. Allow pop-ups for coffeemenu.github.io, then tap the button again." : /popup-closed|cancelled/.test(c) ? "Sign-in window closed. Tap the button to try again." : "Sign-in failed: " + c; } };
 onAuthStateChanged(auth, async u => {
   if (u && (u.email || "").toLowerCase() !== OWNER) { $("lerr").textContent = "That account isn't the owner account."; await signOut(auth); return; }
   $("login").hidden = !!u; $("app").hidden = !u;
