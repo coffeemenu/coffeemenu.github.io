@@ -613,7 +613,7 @@ function drawMilk(){
   const opt = (k) => `<option value="${k}" ${k===mk?"selected":""}>${esc(MK[k][0][0].toUpperCase()+MK[k][0].slice(1))}${have.has(k)?" ✓":""}</option>`;
   const ticked = MILKIDS.filter(k => have.has(k)), rest = MILKIDS.filter(k => !have.has(k));
   $("mk").innerHTML = `<option value="" ${mk?"":"selected"}>Any milk (recipes as written)</option>` + (ticked.length?`<optgroup label="Milks you have">${ticked.map(opt).join("")}</optgroup>`:"") + `<optgroup label="Other milks">${rest.map(opt).join("")}</optgroup>`;
-  $("mtip").textContent = mk ? MK[mk][2] + (have.has(mk) ? "" : " Tick it under ☰ → My ingredients when you have it.") : "Pick a milk to switch all 50 recipes to it, with machine settings and tips.";
+  $("mtip").textContent = mk ? MK[mk][2] + (have.has(mk) ? "" : " Tick it under ☰ → My ingredients when you have it.") : "Pick a milk to switch all the recipes to it, with machine settings and tips.";
 }
 function drawChips(){ chips.innerHTML = F.map(([k,l]) => `<button type="button" data-k="${k}" aria-pressed="${k===f}">${l}</button>`).join("") }
 // ---- size customising: only for drinks whose whole recipe scales cleanly
@@ -774,7 +774,7 @@ q.addEventListener("input", draw);
   const KB = [
     [/tour|demo|how (do i )?use (this|the) (site|page|app)|walk ?through|getting started/, "Sure, here's the tour again.", act("▶ Replay the tour", () => { closeHelp(); startTour(); })],
     [/ingredient|pantry|tick|what i have|at home/, "Open <b>☰ → My ingredients</b> and tick what you have at home. The list then marks each drink as <b>Can make</b> or shows what you're missing.", act("Open My ingredients", () => openSheet("sh-pantry"))],
-    [/milk|oat|almond|soy|lactose|fairlife|coconut|cashew|dairy/, "Open <b>☰ → Make every drink with</b> and pick a milk. All 50 recipes switch to it, with the right milk-type setting and tips for the Ninja.", act("Choose a milk", () => openSheet("sh-milk"))],
+    [/milk|oat|almond|soy|lactose|fairlife|coconut|cashew|dairy/, "Open <b>☰ → Make every drink with</b> and pick a milk. All the recipes switch to it, with the right milk-type setting and tips for the Ninja.", act("Choose a milk", () => openSheet("sh-milk"))],
     [/filter|can make|frapp|matcha|dubai|only (hot|iced)/, "Tap the <b>filter button</b> next to search. Choose <b>I can make</b>, All, Hot, Iced & cold, Frappés, or Matcha & Dubai.", act("Open the filter", () => { closeHelp(); scrollTo(0, 0); openF(); })],
     [/search|find a drink/, "Type in the search box at the top: a drink name (latte, cold brew) or an ingredient (caramel, oat milk)."],
     [/size|oz|ounce|bigger|smaller|cup/, "Open a drink and use the <b>Size</b> buttons. The green <b>Recommended</b> label marks the size the recipe was made for. Changing size updates milk, syrup and ice amounts."],
@@ -820,12 +820,11 @@ q.addEventListener("input", draw);
   document.addEventListener("click", e => { if (e.target.closest(".sugcta")) openSuggest(); });
   fm.addEventListener("submit", async e => {
     e.preventDefault(); const v = Object.fromEntries(new FormData(fm)); if (!v.drink.trim()) return;
-    if (!TO.includes("@")) { msg.className = "sugmsg err"; msg.textContent = "Suggestions aren't switched on yet. Please check back soon!"; return; }
     const btn = fm.querySelector(".sugsend"); btn.disabled = true; msg.className = "sugmsg"; msg.textContent = "Sending…";
     const body = `Drink: ${v.drink}\nFrom: ${v.from}\nHot or iced: ${v.temp}\nIngredients: ${v.ingredients || "-"}\nNotes: ${v.notes || "-"}\nFrom: ${v.name || "anonymous"}`;
     try {
-      const r = await fetch("https://formsubmit.co/ajax/" + TO, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ _subject: "Coffee site suggestion: " + v.drink, _template: "box", _captcha: "false", ...v }) });
-      if (!r.ok) throw 0; const j = await r.json(); if (String(j.success) !== "true") throw 0;
+      const send = () => fetch("https://formsubmit.co/ajax/" + TO, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ _subject: "Coffee site suggestion: " + v.drink, _template: "box", _captcha: "false", ...v }) }).then(r => r.json()).then(j => { if (String(j.success) !== "true") throw new Error(j.message || "not sent"); });
+      try { await send(); } catch (first) { await new Promise(r => setTimeout(r, 1500)); await send(); }
       msg.className = "sugmsg ok"; msg.textContent = "Thanks! Your suggestion was sent. We'll add it once the recipe is ready."; fm.reset();
     } catch (x) {
       msg.className = "sugmsg err"; msg.textContent = "Couldn't send right now. Please check your connection and try again.";
