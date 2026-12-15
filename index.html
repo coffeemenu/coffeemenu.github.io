@@ -1426,6 +1426,9 @@ const SIM = (() => {
   function ozOf(re) { for (const x of d.i) { const m = x.match(re); if (m) return +m[1]; } return 0; }
   const ozJf = oz => { const P = [[0, 0], [2, .8], [5, 2], [8, 3.4], [12, 5], [16, 6.6]]; for (let k = 1; k < P.length; k++) if (oz <= P[k][0]) { const [a, ya] = P[k - 1], [b, yb] = P[k]; return (ya + (yb - ya) * (oz - a) / (b - a)) / 11; } return .6; };
   const lineName = oz => oz <= 2.5 ? "the 2 oz line" : oz <= 5.5 ? "the 5 oz CAPPUCCINO line" : oz <= 8.5 ? "the 8 oz LATTE line" : "the 12 oz line";
+  const LINES = [2, 5, 8, 12];
+  // "up to the 5 oz CAPPUCCINO line", or "4 oz (just below the 5 oz CAPPUCCINO line)" when the amount sits between the jug's lines
+  const fillTo = oz => LINES.includes(oz) || oz > 12 ? `up to ${lineName(oz)}` : `to about ${oz} oz, just below ${lineName(oz)}`;
   const GRIND = {ristretto:10, espresso:10, lungo:10, americano:10, "cold-pressed":7, classic:23, rich:22, "over ice":22, "cold brew":21};
   const FICON = {"steamed":"☕", "thin froth":"〰", "thick froth":"☁", "cold foam":"❄"};
   let FULL = [];
@@ -1488,8 +1491,8 @@ const SIM = (() => {
     const pourMix = (oz, what) => {
       moveCup();
       const ml = Math.min(room, Math.max(.2, oz / (kind === 2 ? 16 : 12)));
-      add(`Pour the ${what} into the ${kind === 1 ? "mug" : "glass"}.`, {mk:1, jpos:"pour", mpour:1, jf:0, jfoam:0, ml, lcd:"POUR"});
-      add("Stir with a long spoon until the coffee and milk are fully mixed.", {basic:1, jpos:"wand", stir:1, lvl:lv + ml, ml:0, col:mixCol, lcd:"MIX"});
+      add(`Pour ${/^splash/.test(what) ? "the" : "all of that"} ${what} from the jug into your ${kind === 1 ? "mug" : "glass"}.`, {mk:1, jpos:"pour", mpour:1, jf:0, jfoam:0, ml, lcd:"POUR"});
+      add("Stir with a long spoon until the coffee and milk are fully mixed.", {basic:1, jpos:"hold", stir:1, lvl:lv + ml, ml:0, col:mixCol, lcd:"MIX"});
       lv = lv + ml;
     };
     if (frap) {
@@ -1497,14 +1500,19 @@ const SIM = (() => {
     } else if (fr) {
       const cold = fr === "cold foam";
       if (cold && mainOz) {
-        add(`Pour cold ${milkName} into the milk jug up to ${lineName(mainOz)}.`, {jf:ozJf(mainOz), lcd:"MILK"});
+        add(`Milk for your drink: pour cold ${milkName} into the milk jug ${fillTo(mainOz)}. This milk is not frothed; it goes straight into your glass next.`, {jf:ozJf(mainOz), sel:`MILK JUG → ${mainOz} oz COLD ${milkName.toUpperCase()}`, lcd:"MILK"});
         pourMix(mainOz, `cold ${milkName}`);
       }
       const oz = cold ? (foamOz || 4) : (mainOz || 8);
-      add(`Pour ${cold ? "cold " : ""}${milkName} into the milk jug up to ${lineName(oz)}${cold && foamOz ? " (plus the syrup for the foam)" : ""} and set it on the froth base.`, {jpos:"wand", jf:ozJf(oz), lcd:"JUG IN PLACE"});
-      add(`Press MILK TYPE until ${mtype.toUpperCase()} lights up.`, {sel:`MILK TYPE → ${mtype.toUpperCase()}`, tap:"milktype", lcd:""});
+      // what goes in the jug with the foam milk, e.g. "1 tsp vanilla" from "Foam: 4 oz milk + 1 tsp vanilla"
+      const foamLine = d.i.find(x => /^Foam:/i.test(x)) || "", foamAdd0 = foamLine.replace(/^Foam:\s*\d+\s*oz\s+milk(\s*\([^)]*\))?\s*\+\s*/i, "");
+      const foamAdd = foamAdd0 !== foamLine && foamAdd0 ? foamAdd0.replace(/\bvanilla$/i, "vanilla syrup") : "";
+      const FR = `${FICON[fr] || ""} ${fr.toUpperCase()}`.trim();
+      if (cold && mainOz) add(`Now make the cold foam. Rinse the jug, then pour in fresh cold ${milkName} ${fillTo(oz)}${foamAdd ? `, and add ${foamAdd}` : ""}. Set the jug on the froth base.`, {jpos:"wand", jf:ozJf(oz), sel:`FOAM: ${oz} oz ${milkName.toUpperCase()}${foamAdd ? " + " + foamAdd.toUpperCase() : ""}`, lcd:"JUG IN PLACE"});
+      else add(`Pour ${cold ? "cold " : ""}${milkName} into the milk jug ${fillTo(oz)}${cold && foamAdd ? `, and add ${foamAdd}` : ""}. Set the jug on the froth base.`, {jpos:"wand", jf:ozJf(oz), sel:`JUG: ${oz} oz ${milkName.toUpperCase()} → FROTH BASE`, lcd:"JUG IN PLACE"});
+      add(`Press MILK TYPE until ${mtype.toUpperCase()} lights up${mk ? ` (${milkName} is ${mtype === "dairy" ? "dairy" : "plant-based"})` : ""}. Next you'll pick ${FR}.`, {sel:`MILK TYPE → ${mtype.toUpperCase()}`, tap:"milktype", lcd:""});
       add(`Turn the START FROTH knob until the ${FICON[fr] || ""} ${fr.toUpperCase()} cup lights up.`, {sel:`START FROTH → ${FICON[fr] || ""} ${fr.toUpperCase()}`, tap:"froth", lcd:""});
-      add(`Press START FROTH. ${cold ? "It whisks without heat for cold foam." : "It heats and whisks the milk."}`, {sel:"PRESS START FROTH", tap:"froth", froth:1, hot:cold ? 0 : 1, jfoam:fr === "steamed" ? .08 : fr === "thin froth" ? .18 : .35, lcd:"FROTHING…"});
+      add(`Press START FROTH. ${cold ? "It whisks without heat for cold foam." : "It heats and whisks the milk."}`, {sel:`PRESS START FROTH · ${mtype.toUpperCase()} · ${FR}`, tap:"froth", froth:1, hot:cold ? 0 : 1, jfoam:fr === "steamed" ? .08 : fr === "thin froth" ? .18 : .35, lcd:"FROTHING…"});
       add("When it beeps, lift the jug off the froth base.", {jpos:"hold", lcd:"JUG OFF"});
       add("Swing the frother out and wipe it from top to bottom with a damp cloth to remove the milk.", {jpos:"hold", wpos:"wipe", wipe:1, sel:"WIPE THE FROTHER", lcd:"WIPE FROTHER"});
       add("Put the frother back down into its purge spot on the froth base. Water flushes through it to rinse out the leftover milk. Keep the jug off until it stops.", {jpos:"hold", wpos:"dock", purge:1, sel:"FROTHER → PURGE SPOT", lcd:"PURGING…"});
@@ -1515,11 +1523,10 @@ const SIM = (() => {
         moveCup();
         const ml = Math.min(room, .35);
         add(`Pour the ${fr} ${milkName} into the ${kind === 1 ? "mug" : "glass"}, holding back the foam, then spoon the foam on top.`, {mk:1, jpos:"pour", mpour:1, jf:0, jfoam:0, ml, foam:fr === "steamed" ? .04 : fr === "thin froth" ? .09 : .18, lcd:"POUR"});
-        add("Stir gently so the espresso and milk mix. The foam stays on top.", {basic:1, jpos:"wand", stir:1, lvl:lv + ml, ml:0, col:mixCol, lcd:"MIX"});
+        add("Stir gently so the espresso and milk mix. The foam stays on top.", {basic:1, jpos:"hold", stir:1, lvl:lv + ml, ml:0, col:mixCol, lcd:"MIX"});
       }
-      add("Rinse the jug and its whisk with warm water.", {basic:1, jpos:"wand", wpos:"in", jf:0, jfoam:0, lcd:"RINSE JUG"});
     } else if (/cold milk/.test(d.f) && mainOz) {
-      add(`Pour cold ${milkName} into the milk jug up to ${lineName(mainOz)}.`, {jf:ozJf(mainOz), lcd:"MILK"});
+      add(`Pour cold ${milkName} into the milk jug ${fillTo(mainOz)}. This milk is not frothed; it goes straight into your ${kind === 1 ? "mug" : "glass"} next.`, {jf:ozJf(mainOz), sel:`MILK JUG → ${mainOz} oz COLD ${milkName.toUpperCase()}`, lcd:"MILK"});
       pourMix(mainOz, `cold ${milkName}`);
     } else if (all.includes("milk") && btn === "coffee") {
       add(`Pour a splash of ${milkName} into the milk jug.`, {jf:.2, lcd:"MILK"});
@@ -1528,6 +1535,8 @@ const SIM = (() => {
     if (/drizzle|whipped|cocoa|crushed|kataifi|sprinkle|cinnamon/.test(all + " " + d.s.join(" ").toLowerCase()))
       add("Add the toppings: drizzle, whipped cream or a sprinkle, as the recipe says.", {top:1, lcd:"FINISH"});
     if (btn === "espresso" || btn === "coffee") add(btn === "espresso" ? "Knock out the used puck and rinse the portafilter." : "Empty the used grounds from the luxe basket and rinse it.", {basic:1, pf:"rest", puck:0, lcd:"CLEAN"});
+    // last: rinse the milk jug and set it aside, then show the finished drink
+    if (L.some(x => x.s.jf > 0)) add("Rinse the milk jug and its whisk with warm water, then set the jug aside.", {jpos:"aside", wpos:"in", jf:0, jfoam:0, lcd:"RINSE JUG"});
     add(`Your ${d.n} is ready!`, {done:1, lcd:"ENJOY"});
     return L;
   }
@@ -2076,7 +2085,7 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
 const N = { ok: false };
 window.NINJA3D = N;
-let doneOn = false, doneAt = 0;
+let doneOn = false, doneAt = 0, freshDrink = true;
 let composer = null, renderer, scene, camera, controls, clock, box, panelTex, panelCtx, S = null, userAt = -10;
 const T = {}, C = {};          // targets / current animated values
 const P = {};                  // parts
@@ -2094,7 +2103,7 @@ function brushed() {
 let GREC = 10, lastGc = -1, tapAt = 0, dialK = 0, lastTap = "";
 const DIAL = ["ristretto", "espresso", "lungo", "americano", "cold-pressed", "classic", "rich", "over ice", "cold brew"];
 let DR = { btn: "", sty: "", size: "", fr: "", mtype: "dairy" };
-N.setDrink = (o) => { DR = o; setBasket(o.basket || (/luxe|quad/.test(o.size || "") ? "luxe" : /single/.test(o.size || "") ? "single" : "double")); };
+N.setDrink = (o) => { DR = o; freshDrink = true; setBasket(o.basket || (/luxe|quad/.test(o.size || "") ? "luxe" : /single/.test(o.size || "") ? "single" : "double")); };
 function setBasket(b) {
   if (!P.bfloor) return;
   P.bfloor.position.y = b === "single" ? 1.75 : b === "luxe" ? .35 : 1.05; P.luxeTop.visible = b === "luxe";
@@ -2568,7 +2577,7 @@ function build() {
   P.bub = makePoints(60, "#ffffff", .5, .9); scene.add(P.bub);
 }
 const WZ = 12.6, WPY = 23.5, WLEN = 14.6, WDOCK = 17.2, WANG = { in: -.068, wipe: .75, dock: .11 };
-const JHOLD = [15, .02, 30];
+const JHOLD = [15, .02, 30], JASIDE = [31, .02, 16];
 const CUPZ = 10.5, JUGX = 12.6, JUGY = 8.8, JUGZ = 14.4, SPOUT = 22.6;
 function makePoints(n, col, size, op = 1) {
   const g = new THREE.BufferGeometry(); const a = new Float32Array(n * 3); const seed = new Float32Array(n);
@@ -2622,7 +2631,7 @@ N.init = (host) => {
   N.ok = true; loop(); return true;
 };
 
-let iceAt = -99, brewT = 0, cremaK = 0, moundK = 0, tamped = false; const SDARK = new THREE.Color("#2a1206"), SGOLD = new THREE.Color("#c27a32");
+let S0 = null, iceAt = -99, brewT = 0, cremaK = 0, moundK = 0, tamped = false; const SDARK = new THREE.Color("#2a1206"), SGOLD = new THREE.Color("#c27a32");
 let col = new THREE.Color("#4a2a16"), colT = new THREE.Color("#4a2a16"), lastView = "", camT = null;
 let storeOpen = false;
 N.storage = (on) => { storeOpen = on === undefined ? !storeOpen : !!on; T.door = storeOpen ? 1 : 0; camT = storeOpen ? VIEW.store : VIEW[lastView || "wide"]; userAt = -10; return storeOpen; };
@@ -2632,13 +2641,16 @@ N.apply = (s) => {
   if (s.tap !== lastTap) { lastTap = s.tap; tapAt = clock ? clock.getElapsedTime() : 0; } T.xr = (s.grind || s.tamp) ? 1 : 0; if (!storeOpen) T.door = s.door ? 1 : 0; T.gc = s.gcur ?? 10; GREC = s.grec ?? 10; T.lvl = s.lvl; T.foam = s.foam; T.jf = s.jf; T.jfoam = s.jfoam; T.wr = WANG[s.wpos] ?? WANG.in;
   const k = s.big || 0, cp = s.cpos === "side" ? CUPAT.side : CUPAT.brew[k], sc = CUPSC[k];
   T.cx = cp[0]; T.cy = cp[1]; T.cz = cp[2]; T.csx = sc[0]; T.csy = sc[1]; T.csz = sc[2]; T.fold = k > 0 ? 1 : 0; T.ml = s.ml || 0; T.bt = s.syr ? 1 : 0; if (!s.syr) C.bt = 0; // the syrup bottle is put away as soon as the pour step ends, before the cup moves
-  if (s.jpos === "pour") { const top = cp[1] + 9.7 * sc[1]; T.jx = cp[0] + 17.6; T.jy = top - .6; T.jz = cp[2]; T.jr = 1.05; } else if (s.jpos === "hold") { T.jx = JHOLD[0]; T.jy = JHOLD[1]; T.jz = JHOLD[2]; T.jr = 0; } // jug set down on the counter, in front of the froth base else { T.jx = JUGX; T.jy = JUGY; T.jz = JUGZ; T.jr = 0; }
+  if (s.jpos === "pour") { const top = cp[1] + 9.7 * sc[1]; T.jx = cp[0] + 17.6; T.jy = top - .6; T.jz = cp[2]; T.jr = 1.05; } else if (s.jpos === "aside") { T.jx = JASIDE[0]; T.jy = JASIDE[1]; T.jz = JASIDE[2]; T.jr = 0; } else if (s.jpos === "hold") { T.jx = JHOLD[0]; T.jy = JHOLD[1]; T.jz = JHOLD[2]; T.jr = 0; } /* jug set down on the counter, in front of the froth base */ else { T.jx = JUGX; T.jy = JUGY; T.jz = JUGZ; T.jr = 0; }
   colT.set(s.col);
   if (s.cup && !P.cup.visible) { C.cx = T.cx; C.cy = T.cy; C.cz = T.cz; } // a cup that just appeared starts where it is placed
   P.cup.visible = !!s.cup; P.jug.visible = true; if (s.ice && !P.ice.visible) iceAt = clock.getElapsedTime(); P.ice.visible = !!s.ice; P.sauce.visible = !!s.sauce; P.drizzle.visible = !!s.top;
   P.cupHandle.visible = !!s.handle;
   P.grounds.visible = !!s.grind; P.stream.visible = !!s.brew; P.steam.visible = !!(s.froth && s.hot); P.bub.visible = !!s.froth;
   if (s.done && !doneOn) doneAt = clock ? clock.getElapsedTime() : 0; doneOn = !!s.done;
+  if (S0 && s.lvl < S0.lvl - .005) { C.lvl = T.lvl; C.ml = T.ml; C.foam = T.foam; col.copy(colT); cremaK = 0; } // stepping back: no draining
+  if (freshDrink) { for (const key in T) C[key] = T[key]; col.copy(colT); cremaK = 0; brewT = 0; freshDrink = false; }
+  S0 = s;
   const v = viewFor(s); if (storeOpen) { storeOpen = false; T.door = 0; lastView = ""; } if (v !== lastView) { lastView = v; camT = VIEW[v]; userAt = -10; }
 };
 
