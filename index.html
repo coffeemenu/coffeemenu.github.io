@@ -63,7 +63,6 @@ header a{color:#E3B26B}
 .filtpop{position:fixed;top:70px;right:10px;z-index:39;width:min(92vw,360px);padding:14px;border-radius:18px;background:#24170F;border:1.5px solid rgb(227 178 107/.5);box-shadow:0 14px 34px rgb(0 0 0/.45);color:#F3DDB5}
 .filtpop[hidden]{display:none}.fph{display:flex;justify-content:space-between;align-items:center;font:800 17px Rubik,sans-serif}.fph span{font:600 13px "Nunito Sans",sans-serif;opacity:.75}
 .filtpop .chips{margin-top:10px}
-.ditem+.ditem{margin-top:10px}
 .sheet{position:fixed;inset:0;z-index:44;overflow:auto;background:var(--bg);color:var(--ink)}.sheet[hidden]{display:none}
 .shw{max-width:760px;margin:0 auto;padding:16px 16px 40px}.shh{display:flex;align-items:center;gap:12px}.shh h2{flex:1;margin:0;font:800 clamp(22px,4vw,30px) Rubik,sans-serif}
 .shx{min-height:46px;padding:0 20px;border-radius:999px;border:0;background:var(--acc);color:#fff;font:800 16px Rubik,sans-serif;cursor:pointer}
@@ -73,9 +72,24 @@ header a{color:#E3B26B}
 .drawer{position:fixed;top:0;left:0;bottom:0;z-index:42;width:min(84vw,330px);background:#1E130C;color:#F3DDB5;padding:14px;box-shadow:6px 0 24px rgb(0 0 0/.4);overflow:auto}
 .dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font:800 20px Rubik,sans-serif}
 .dh button{width:44px;height:44px;border-radius:12px;border:1.5px solid rgb(243 221 181/.4);background:transparent;color:inherit;font-size:18px;cursor:pointer}
-.ditem{display:flex;gap:12px;align-items:center;width:100%;min-height:64px;padding:10px 12px;border-radius:14px;border:1.5px solid rgb(227 178 107/.45);background:rgb(255 255 255/.04);color:inherit;text-align:left;cursor:pointer;font:inherit}
-.ditem .di{font-size:24px}.ditem b{display:block;font:800 17px Rubik,sans-serif}.ditem small{display:block;opacity:.75;font-size:13px}
-.dbadge{flex:none;margin-left:auto;padding:3px 9px;border-radius:99px;background:#ff7a59;color:#1E130C;font:800 12px Rubik,sans-serif}
+.drawer{display:flex;flex-direction:column;gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom))}.drawer[hidden]{display:none}
+.drawer .dh{margin:0}
+.dsec{margin:2px 4px -4px;font:800 12px Rubik,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#E3B26B}
+.dlist{border:1.5px solid rgb(227 178 107/.45);border-radius:14px;background:rgb(255 255 255/.04);overflow:hidden}
+.ditem{display:flex;gap:10px;align-items:center;width:100%;height:54px;padding:0 10px 0 12px;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer;font:inherit}
+.dlist .ditem+.ditem{border-top:1px solid rgb(227 178 107/.22)}
+.ditem:hover,.ditem:focus-visible{background:rgb(227 178 107/.12)}.ditem:focus-visible{outline:2px solid #E3B26B;outline-offset:-2px}
+.ditem .di{flex:none;width:28px;text-align:center;font-size:22px;line-height:1}
+.ditem .dt{flex:1;overflow:hidden}
+.ditem b{display:block;font:800 15.5px/1.2 Rubik,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ditem small{display:block;opacity:.75;font-size:12.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ditem .chev{flex:none;opacity:.5;font:700 20px Rubik,sans-serif}
+.dbadge{flex:none;padding:3px 9px;border-radius:99px;background:#ff7a59;color:#1E130C;font:800 12px Rubik,sans-serif}
+.dgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dtile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:72px;padding:6px 4px;border:1.5px solid rgb(227 178 107/.45);border-radius:14px;background:rgb(255 255 255/.04);color:inherit;text-align:center;text-decoration:none;cursor:pointer;font:700 12.5px/1.15 Rubik,sans-serif}
+.dtile:hover,.dtile:focus-visible{background:rgb(227 178 107/.12)}.dtile:focus-visible{outline:2px solid #E3B26B;outline-offset:2px}
+.dtile .di{font-size:22px;line-height:1}
+@media (max-height:660px){.drawer{gap:8px}.ditem{height:48px}.dtile{height:62px}.dtile .di{font-size:20px}.dh button{height:40px!important}}
 #q:focus{outline:3px solid #E3B26B;outline-offset:2px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .chips button{font:600 15px "Nunito Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #E3B26B;background:transparent;color:#F3DDB5;cursor:pointer}
@@ -85,24 +99,30 @@ header a{color:#E3B26B}
 <div class="filtpop" id="filtpop" hidden><div class="fph"><b>Filter</b><span id="fcur"></span></div><div class="chips" id="chips"></div></div>
 <div class="scrim" id="scrim" hidden></div>
 <nav class="drawer" id="drawer" aria-label="Menu" hidden><div class="dh"><b>Menu</b><button type="button" id="menux" aria-label="Close menu">✕</button></div>
-<button type="button" class="ditem" data-sheet="sh-pantry"><span class="di">🧺</span><span><b>My ingredients</b><small id="dhave">Tick what you have at home</small></span></button>
-<button type="button" class="ditem" data-sheet="sh-milk"><span class="di">🥛</span><span><b>Make every drink with</b><small id="dmilk">Pick one milk for all recipes</small></span></button>
-<button type="button" class="ditem" data-sheet="sh-units"><span class="di">🌍</span><span><b>Units &amp; region</b><small id="dunits">US · oz</small></span></button>
-<button type="button" class="ditem" id="cleanbtn"><span class="di">🧽</span><span><b>Cleaning &amp; care</b><small id="cleansub">Schedule, reminders and how-to guides</small></span><span class="dbadge" id="dbadge" hidden>Due</span></button>
-<button type="button" class="ditem" data-sheet="sh-install"><span class="di">📲</span><span><b>Install the app</b><small>Add it to your home screen</small></span></button>
-<button type="button" class="ditem" data-sheet="sh-qr"><span class="di">📱</span><span><b>QR code</b><small>Print or download it for your machine</small></span></button>
-<button type="button" class="ditem" data-sheet="sh-sug"><span class="di">➕</span><span><b>Suggest a drink</b><small>Missing a drink? Tell us and we'll add it</small></span></button>
-<button type="button" class="ditem" data-sheet="sh-rate"><span class="di">⭐</span><span><b>Rate this site</b><small>Tell us how we did</small></span></button>
-<button type="button" class="ditem" data-sheet="sh-help"><span class="di">💬</span><span><b>Help</b><small>Ask a question or replay the tour</small></span></button>
-<div class="ditem dtheme" role="group" aria-labelledby="th-l"><span class="di">🌗</span><span style="flex:1"><b id="th-l">Appearance</b><small>Light is Warm café, Dark is Espresso night</small><span class="tseg" id="tseg"><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button><button type="button" data-th="auto">Match phone</button></span></span></div>
-<p class="dlegal"><a href="https://coffeemenu.github.io/privacy.html" target="_blank" rel="noopener">Privacy policy</a></p>
+<p class="dsec" id="dsec-k">My kitchen</p>
+<div class="dlist" role="group" aria-labelledby="dsec-k">
+<button type="button" class="ditem" data-sheet="sh-pantry"><span class="di">🧺</span><span class="dt"><b>My ingredients</b><small id="dhave">Tick what you have at home</small></span><span class="chev" aria-hidden="true">›</span></button>
+<button type="button" class="ditem" data-sheet="sh-milk"><span class="di">🥛</span><span class="dt"><b>Make every drink with</b><small id="dmilk">Pick one milk for all recipes</small></span><span class="chev" aria-hidden="true">›</span></button>
+<button type="button" class="ditem" data-sheet="sh-units"><span class="di">🌍</span><span class="dt"><b>Units &amp; region</b><small id="dunits">US · oz</small></span><span class="chev" aria-hidden="true">›</span></button>
+<button type="button" class="ditem" id="cleanbtn"><span class="di">🧽</span><span class="dt"><b>Cleaning &amp; care</b><small id="cleansub">Schedule and how-to guides</small></span><span class="dbadge" id="dbadge" hidden>Due</span><span class="chev" aria-hidden="true">›</span></button>
+</div>
+<p class="dsec" id="dsec-m">More</p>
+<div class="dgrid" role="group" aria-labelledby="dsec-m">
+<button type="button" class="ditem dtile" data-sheet="sh-install"><span class="di">📲</span>Install app</button>
+<button type="button" class="ditem dtile" data-sheet="sh-qr"><span class="di">📱</span>QR code</button>
+<button type="button" class="ditem dtile" data-sheet="sh-help"><span class="di">💬</span>Help</button>
+<button type="button" class="ditem dtile" data-sheet="sh-sug"><span class="di">➕</span>Suggest a drink</button>
+<button type="button" class="ditem dtile" data-sheet="sh-rate"><span class="di">⭐</span>Rate this site</button>
+<a class="ditem dtile" href="https://coffeemenu.github.io/privacy.html" target="_blank" rel="noopener"><span class="di">🔒</span>Privacy</a>
+</div>
+<div class="dtheme" role="group" aria-labelledby="th-l"><p class="dsec" id="th-l">🌗 Appearance</p><span class="tseg" id="tseg"><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button><button type="button" data-th="auto">Match phone</button></span></div>
 </nav>
 <header><div class="wrap">
 <div class="hero"><div class="ht"><p class="kick">Home Coffee Bar</p><h1>What are we brewing today?</h1></div><div class="cups" aria-hidden="true"><span><svg viewBox="0 0 310 420" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="h0"><path d="M50 90 L250 90 L250 360 Q250 400 210 400 L90 400 Q50 400 50 360 Z"/></clipPath></defs><g clip-path="url(#h0)"><rect x="0" y="362.5" width="300" height="38.1" fill="#4A2A16"/><rect x="0" y="137.5" width="300" height="225.6" fill="#C9A27A"/><rect x="0" y="100.0" width="300" height="38.1" fill="#FBF7EF"/></g><path d="M50 90 L250 90 L250 360 Q250 400 210 400 L90 400 Q50 400 50 360 Z" fill="none" stroke="#2A1C14" stroke-width="6" stroke-linejoin="round"/><path d="M250 150 Q300 150 300 210 Q300 280 250 290" fill="none" stroke="#2A1C14" stroke-width="16" stroke-linecap="round"/><path d="M20 408 L280 408" stroke="#2A1C14" stroke-width="8" stroke-linecap="round"/></svg></span><span><svg viewBox="0 0 310 420" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="h1"><path d="M50 40 L250 40 L222 400 L78 400 Z"/></clipPath></defs><g clip-path="url(#h1)"><rect x="0" y="361.3" width="300" height="39.3" fill="#EEDCB0"/><rect x="0" y="129.3" width="300" height="232.6" fill="#EFE6D8"/><rect x="0" y="52.0" width="300" height="77.9" fill="#4A2A16"/><rect x="95" y="170" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="160" y="215" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="110" y="280" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="170" y="300" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/></g><polyline points="70,69.99999999999999 90,55.999999999999986 110,69.99999999999999 130,55.999999999999986 150,69.99999999999999 170,55.999999999999986 190,69.99999999999999 210,55.999999999999986 230,69.99999999999999" fill="none" stroke="#C98A3A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M175 330 L205 0" stroke="#2A1C14" stroke-width="10" stroke-linecap="round"/><path d="M50 40 L250 40 L222 400 L78 400 Z" fill="none" stroke="#2A1C14" stroke-width="6" stroke-linejoin="round"/></svg></span><span><svg viewBox="0 0 310 420" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="h2"><path d="M58 120 L242 120 L220 400 L80 400 Z"/></clipPath></defs><g clip-path="url(#h2)"><rect x="0" y="369.6" width="300" height="31.0" fill="#C98A3A"/><rect x="0" y="126.0" width="300" height="244.2" fill="#D7B48C"/></g><path d="M64 122 Q70 60 150 56 Q230 60 236 122 Z" fill="#FFFDF8" stroke="#2A1C14" stroke-width="4"/><rect x="44" y="112" width="212" height="16" rx="8" fill="#FFFFFF" fill-opacity=".6" stroke="#2A1C14" stroke-width="4"/><path d="M90 110 Q110 80 150 78 Q190 80 210 110" fill="none" stroke="#E8DCC8" stroke-width="5"/><polyline points="70,92 90,78 110,92 130,78 150,92 170,78 190,92 210,78 230,92" fill="none" stroke="#C98A3A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M168 70 L190 6" stroke="#2A1C14" stroke-width="10" stroke-linecap="round"/><path d="M58 120 L242 120 L220 400 L80 400 Z" fill="none" stroke="#2A1C14" stroke-width="6" stroke-linejoin="round"/></svg></span><span><svg viewBox="0 0 310 420" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="h3"><path d="M50 40 L250 40 L222 400 L78 400 Z"/></clipPath></defs><g clip-path="url(#h3)"><rect x="0" y="139.0" width="300" height="261.6" fill="#B5CF8A"/><rect x="0" y="52.0" width="300" height="87.6" fill="#6E9A3A"/><rect x="95" y="170" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="160" y="215" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="110" y="280" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="170" y="300" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/></g><path d="M175 330 L205 0" stroke="#2A1C14" stroke-width="10" stroke-linecap="round"/><path d="M50 40 L250 40 L222 400 L78 400 Z" fill="none" stroke="#2A1C14" stroke-width="6" stroke-linejoin="round"/></svg></span><span><svg viewBox="0 0 310 420" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="h4"><path d="M50 90 L250 90 L250 360 Q250 400 210 400 L90 400 Q50 400 50 360 Z"/></clipPath></defs><g clip-path="url(#h4)"><rect x="0" y="142.9" width="300" height="257.7" fill="#8A5A3B"/><rect x="0" y="100.0" width="300" height="43.5" fill="#FBF7EF"/></g><polyline points="70,117.99999999999997 90,103.99999999999997 110,117.99999999999997 130,103.99999999999997 150,117.99999999999997 170,103.99999999999997 190,117.99999999999997 210,103.99999999999997 230,117.99999999999997" fill="none" stroke="#3B2216" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><circle cx="80" cy="111.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="96" cy="116.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="112" cy="121.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="128" cy="111.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="144" cy="116.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="160" cy="121.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="176" cy="111.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="192" cy="116.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="208" cy="121.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="224" cy="111.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><path d="M50 90 L250 90 L250 360 Q250 400 210 400 L90 400 Q50 400 50 360 Z" fill="none" stroke="#2A1C14" stroke-width="6" stroke-linejoin="round"/><path d="M250 150 Q300 150 300 210 Q300 280 250 290" fill="none" stroke="#2A1C14" stroke-width="16" stroke-linecap="round"/><path d="M20 408 L280 408" stroke="#2A1C14" stroke-width="8" stroke-linecap="round"/></svg></span></div></div>
 <div class="cleanban" id="cleanban" hidden></div>
 </div></header>
 <style>
-.dlegal{margin:14px 18px 22px;font-size:14px}.dlegal a{color:var(--soft)}main{padding:16px}
+main{padding:16px}
 .pantry{background:var(--card);border:2px solid var(--acc);border-radius:16px;margin-bottom:16px}
 .pantry>summary{cursor:pointer;list-style:none;padding:14px 16px;display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:56px;font-family:Rubik,sans-serif;font-size:19px;font-weight:700}
 .pantry>summary::-webkit-details-marker{display:none}
@@ -349,9 +369,9 @@ header .kick{color:light-dark(#8A3D12,#E3B26B)!important}
 .rdy{scroll-margin-top:84px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
 .rdy button{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 15px Rubik,sans-serif;cursor:pointer}
 .rdy button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:light-dark(#FFFFFF,#1C1411)}
-.dtheme{cursor:default;flex-wrap:wrap}
+.dtheme{margin-top:2px}
 .tseg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
-.tseg button{min-height:44px;padding:0 6px;border-radius:12px;border:1.5px solid rgb(227 178 107/.45);background:transparent;color:inherit;font:700 14px Rubik,sans-serif;cursor:pointer}
+.tseg button{min-height:44px;line-height:1.1;padding:0 6px;border-radius:12px;border:1.5px solid rgb(227 178 107/.45);background:transparent;color:inherit;font:700 14px Rubik,sans-serif;cursor:pointer}
 .tseg button[aria-pressed=true]{background:#E3B26B;color:#1E130C;border-color:#E3B26B}
 </style>
 <section class="cats" aria-labelledby="cats-t"><h2 id="cats-t">Browse by type</h2><div class="cgrid" id="cgrid"></div></section>
@@ -929,7 +949,7 @@ q.addEventListener("input", draw);
   new MutationObserver(sync).observe($("have"), { childList: true, characterData: true, subtree: true }); $("mk").addEventListener("change", sync); setTimeout(sync, 0);
 })();
 (() => { const dr = $("drawer"), sc = $("scrim"), mb = $("menubtn");
-  const openM = () => { dr.hidden = false; sc.hidden = false; mb.setAttribute("aria-expanded", "true"); $("menux").focus(); };
+  const openM = () => { dr.hidden = false; dr.scrollTop = 0; sc.hidden = false; mb.setAttribute("aria-expanded", "true"); $("menux").focus(); };
   const closeM = () => { dr.hidden = true; sc.hidden = true; mb.setAttribute("aria-expanded", "false"); };
   mb.addEventListener("click", openM); $("menux").addEventListener("click", () => { closeM(); mb.focus(); }); sc.addEventListener("click", closeM);
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !dr.hidden) { closeM(); mb.focus(); } });
@@ -1837,7 +1857,7 @@ const CLEAN = (() => {
   function banner() {
     const today = new Date(), due = T.filter(t => !t.daily && status(t, today).due);
     const b = $c("cleanban"); if (!b) return;
-    const md = $c("mdot"), db = $c("dbadge"), cs = $c("cleansub"); if (md) md.hidden = !due.length; if (db) db.hidden = !due.length; if (cs) cs.textContent = due.length ? `Due: ${due.map(t => t.name).join(", ")}` : "Schedule, reminders and how-to guides";
+    const md = $c("mdot"), db = $c("dbadge"), cs = $c("cleansub"); if (md) md.hidden = !due.length; if (db) db.hidden = !due.length; if (cs) cs.textContent = due.length ? `Due: ${due.map(t => t.name).join(", ")}` : "Schedule and how-to guides";
     if (!due.length) { b.hidden = true; return; }
     b.hidden = false; b.innerHTML = `<span>🧽 <b>Cleaning due:</b> ${due.map(t => t.name).join(" · ")}</span><button type="button" id="cleango">Show me</button>`;
     $c("cleango").onclick = openPanel;
