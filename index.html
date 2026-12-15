@@ -107,7 +107,7 @@ main{padding:16px}
 .pantry>summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .pantry>summary small{font:600 14px "Nunito Sans",sans-serif;color:var(--soft)}
 .pin{padding:0 16px 16px}
-.pin h3{font-size:15px;color:var(--acc);margin:12px 0 6px}
+.pin h3{font-size:15px;color:var(--acc);margin:12px 0 6px}.shopbox{background:light-dark(#FBEBD8,#3A2617);border-radius:14px;padding:12px 14px;margin:4px 0 8px;font-size:14.5px;line-height:1.45}.shopbox p{margin:0 0 6px}.shopbox .snote{color:var(--soft)}.linkbtn{background:none;border:0;padding:6px 0;color:var(--acc);font:700 14px "Nunito Sans",sans-serif;text-decoration:underline;cursor:pointer;min-height:36px}.ptip{margin:-2px 0 8px;font-size:13.5px;color:var(--soft);line-height:1.4}
 .ing{display:flex;flex-wrap:wrap;gap:8px}
 .ing label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:2px solid var(--line);border-radius:999px;cursor:pointer;font-weight:600}
 .ing input{width:20px;height:20px;accent-color:#9A5414}
@@ -248,7 +248,7 @@ main{padding:16px}
 <p class="shsub">Show amounts in ounces or metric, and use the milk and cream names from your country.</p>
 <p class="uq">Measurements</p>
 <div class="useg" id="useg" role="radiogroup" aria-label="Measurements"><button type="button" role="radio" data-u="oz">US oz</button><button type="button" role="radio" data-u="ml">ml</button><button type="button" role="radio" data-u="cl">cl</button></div>
-<p class="uq">Region (milk &amp; cream names)</p>
+<p class="uq">Region (local names, brands &amp; stores)</p>
 <div class="ureg" id="ureg" role="radiogroup" aria-label="Region" data-noloc></div>
 <div class="uex" id="uex" data-noloc></div>
 </div></div>
@@ -530,14 +530,26 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:24px 16px 40px
 <script>
 // ---- Units & region: converts US amounts (oz) to ml / cl and swaps milk names, on any text the page shows.
 const LOC = (() => {
+  // Region words: milk names, local brands and pack words. Applied to every text the page shows (and to the voice).
+  const SWEET = (to) => [[/\bpackets? (?:of )?Splenda or stevia\b/gi, to], [/\b1 cup ice\b/g, "1 glass of ice (about 150 g)"]];
   const REG = {
     us: { name: "United States", units: "oz", milk: [] },
-    uk: { name: "United Kingdom & Ireland", units: "ml", milk: [[/\b1% or skim milk\b/gi, "skimmed milk"], [/\b2% milk\b/gi, "semi-skimmed milk"], [/\bskim milk\b/gi, "skimmed milk"], [/\bheavy cream\b/gi, "double cream"], [/\bhalf[ -]?(?:and|&)[ -]?half\b/gi, "single cream"]] },
-    eu: { name: "Europe & other metric", units: "ml", milk: [[/\b1% or skim milk\b/gi, "skimmed milk (0.1–0.5%)"], [/\b2% milk\b/gi, "semi-skimmed milk (1.5–2%)"], [/\bskim milk\b/gi, "skimmed milk"], [/\bheavy cream\b/gi, "whipping cream (30–35%)"], [/\bhalf[ -]?(?:and|&)[ -]?half\b/gi, "light cream (10–12%)"]] },
-    ca: { name: "Canada", units: "ml", milk: [[/\bheavy cream\b/gi, "whipping cream (35%)"], [/\bhalf[ -]?(?:and|&)[ -]?half\b/gi, "half-and-half (10% cream)"]] },
-    au: { name: "Australia & New Zealand", units: "ml", milk: [[/\bwhole milk\b/gi, "full-cream milk"], [/\b2% milk\b/gi, "reduced-fat (lite) milk"], [/\b1% or skim milk\b/gi, "skim milk"], [/\bheavy cream\b/gi, "thickened cream"], [/\bhalf[ -]?(?:and|&)[ -]?half\b/gi, "light cream"]] }
+    uk: { name: "United Kingdom & Ireland", units: "ml", milk: [[/\b1% or skim milk\b/gi, "skimmed milk"], [/\b2% milk\b/gi, "semi-skimmed milk"], [/\bskim milk\b/gi, "skimmed milk"], [/\bheavy cream\b/gi, "double cream"], [/\bhalf[ -]?(?:and|&)[ -]?half\b/gi, "single cream"],
+      [/\bLactaid\b/g, "Arla Lactofree"], [/\bFairlife protein milk\b/gi, "high-protein milk (Arla Protein)"], [/\bFairlife milk\b/gi, "high-protein milk"], [/\bPea milk \(Ripple\)/g, "Pea milk (Mighty)"],
+      ...SWEET("sachet Canderel or Splenda"), [/\bchocolate syrup\b/gi, "chocolate sauce"], [/\bmini chocolate chips\b/gi, "chocolate chips"], [/\bcookie butter \(spread or syrup\)/gi, "Biscoff spread (or cookie syrup)"], [/\bcookie butter\b/gi, "Biscoff spread"], [/^Whipped cream$/, "Whipped cream (squirty or fresh)"]] },
+    de: { name: "Germany & Austria", units: "ml", milk: [[/\b1% or skim milk\b/gi, "skimmed milk (Magermilch)"], [/\b2% milk\b/gi, "low-fat milk (1.5%)"], [/\bskim milk\b/gi, "skimmed milk (Magermilch)"], [/\bwhole milk\b/gi, "whole milk (3.5%)"], [/\bheavy cream\b/gi, "whipping cream (Schlagsahne, 30%)"], [/\bhalf[ -]?(?:and|&)[ -]?half\b/gi, "light cream (Kaffeesahne, 10%)"],
+      [/\bLactaid\b/g, "MinusL or store brand"], [/\bFairlife protein milk\b/gi, "high-protein milk (Arla Protein)"], [/\bFairlife milk\b/gi, "high-protein milk"], [/\bPea milk \(Ripple\)/g, "Pea milk (Vly)"],
+      ...SWEET("sweetener sachet (Süßstoff)"), [/\bchocolate syrup\b/gi, "chocolate sauce"], [/\bmini chocolate chips\b/gi, "chocolate drops (Schokotropfen)"], [/\bcookie butter \(spread or syrup\)/gi, "Biscoff spread (or Spekulatius cream)"], [/\bcookie butter\b/gi, "Biscoff spread"], [/^Whipped cream$/, "Whipped cream (Sprühsahne or fresh)"], [/^Oat milk, barista edition$/, "Barista oat drink (Haferdrink Barista)"]] },
+    eu: { name: "Europe & other metric", units: "ml", milk: [[/\b1% or skim milk\b/gi, "skimmed milk (0.1–0.5%)"], [/\b2% milk\b/gi, "semi-skimmed milk (1.5–2%)"], [/\bskim milk\b/gi, "skimmed milk"], [/\bheavy cream\b/gi, "whipping cream (30–35%)"], [/\bhalf[ -]?(?:and|&)[ -]?half\b/gi, "light cream (10–12%)"],
+      [/\bLactose-free \(Lactaid\)/g, "Lactose-free milk"], [/\bLactaid\b/g, "lactose-free milk"], [/\bFairlife protein milk\b/gi, "high-protein milk"], [/\bFairlife milk\b/gi, "high-protein milk"], [/\bPea milk \(Ripple\)/g, "Pea milk"],
+      ...SWEET("sweetener sachet"), [/\bchocolate syrup\b/gi, "chocolate sauce"], [/\bmini chocolate chips\b/gi, "chocolate chips"], [/\bcookie butter \(spread or syrup\)/gi, "Biscoff spread (or cookie syrup)"], [/\bcookie butter\b/gi, "Biscoff spread"]] },
+    ca: { name: "Canada", units: "ml", milk: [[/\bheavy cream\b/gi, "whipping cream (35%)"], [/\bhalf[ -]?(?:and|&)[ -]?half\b/gi, "half-and-half (10% cream)"], [/\bwhole milk\b/gi, "homogenized milk (3.25%)"],
+      [/\bLactaid\b/g, "Natrel Lactose Free"], [/\bPea milk \(Ripple\)/g, "Pea milk"], [/\b1 cup ice\b/g, "1 cup ice (about 150 g)"]] },
+    au: { name: "Australia & New Zealand", units: "ml", milk: [[/\bwhole milk\b/gi, "full-cream milk"], [/\b2% milk\b/gi, "reduced-fat (lite) milk"], [/\b1% or skim milk\b/gi, "skim milk"], [/\bheavy cream\b/gi, "thickened cream"], [/\bhalf[ -]?(?:and|&)[ -]?half\b/gi, "light cream"],
+      [/\bLactaid\b/g, "Zymil or Liddells"], [/\bFairlife protein milk\b/gi, "high-protein milk"], [/\bFairlife milk\b/gi, "high-protein milk"], [/\bPea milk \(Ripple\)/g, "Pea milk"],
+      ...SWEET("sachet Equal or Natvia"), [/\bchocolate syrup\b/gi, "chocolate topping"], [/\bmini chocolate chips\b/gi, "choc bits"], [/\bcookie butter \(spread or syrup\)/gi, "Biscoff spread (or cookie syrup)"], [/\bcookie butter\b/gi, "Biscoff spread"], [/^Whipped cream$/, "Whipped cream (aerosol or whipped thickened cream)"]] }
   };
-  const guess = () => { const l = (navigator.languages && navigator.languages[0] || navigator.language || "en-US").toLowerCase(); if (/-(us|ph|pr)$/.test(l) || l === "en") return "us"; if (/-(gb|uk|ie)$/.test(l)) return "uk"; if (/-(au|nz)$/.test(l)) return "au"; if (/-ca$/.test(l)) return "ca"; return "eu"; };
+  const guess = () => { const l = (navigator.languages && navigator.languages[0] || navigator.language || "en-US").toLowerCase(); if (/-(us|ph|pr)$/.test(l) || l === "en") return "us"; if (/-(gb|uk|ie)$/.test(l)) return "uk"; if (/-(au|nz)$/.test(l)) return "au"; if (/-ca$/.test(l)) return "ca"; if (/^de(-de|-at)?$/.test(l)) return "de"; return "eu"; };
   let S = { region: "auto", units: "auto" }; try { S = { ...S, ...JSON.parse(localStorage.getItem("cf-locale") || "{}") }; } catch (e) {}
   const region = () => S.region === "auto" ? guess() : (REG[S.region] ? S.region : "us");
   const units = () => S.units === "auto" ? REG[region()].units : S.units;
@@ -570,7 +582,7 @@ const LOC = (() => {
   return {
     REG, conv, active, region, units, guess, get: () => ({ ...S }),
     set(o) { S = { ...S, ...o }; try { localStorage.setItem("cf-locale", JSON.stringify(S)); } catch (e) {} busy = true; walk(document.body); mo.takeRecords(); busy = false; document.dispatchEvent(new Event("cf-locale")); },
-    label() { return REG[region()].name.replace(" & Ireland", "").replace(" & New Zealand", "/NZ") + " · " + (units() === "oz" ? "US oz" : units()); }
+    label() { return REG[region()].name.replace(" & Ireland", "").replace(" & New Zealand", "/NZ").replace(" & Austria", "/AT") + " · " + (units() === "oz" ? "US oz" : units()); }
   };
 })();
 window.LOC = LOC;
@@ -677,8 +689,48 @@ const fk = f => ["cold foam","thick froth","thin froth","steamed"].find(k => f.s
 const ico = k => k && IC[k] ? `<span class="ico">${IC[k]}</span>` : "";
 const missing = d => d.r.filter(x => x === "milk" ? !hasMilk() : !have.has(x));
 const pass = d => f === "all" || f === "top" || (f === "season" && SEASON && SEASON.re.test(d.c)) || (f === "can" && !missing(d).length) || (f === "hot" && d.hot && d.k !== "trend") || (f === "iced" && !d.hot && d.k !== "frap" && d.k !== "trend") || (f === "frap" && d.k === "frap") || (f === "trend" && d.k === "trend");
+
+// ---- Where to buy, per region: the biggest grocers there, and which brands to look for.
+const SHOP = {
+  us: { stores: "Walmart · Kroger · Costco · Target · Trader Joe's", g: {
+    "Milk: dairy": "Any grocery store. Lactaid and Fairlife sit right next to the regular milk.",
+    "Milk: plant-based": "Best foam: Oatly Barista or Califia Barista Blend (fridge or shelf-stable aisle).",
+    "Syrups & sauces": "Torani at Walmart, Target and Kroger (coffee aisle). Hershey's or Ghirardelli sauces sit with the ice-cream toppings.",
+    "Matcha & pistachio": "Matcha in the tea aisle. Pistachio cream in Italian or specialty shops, or online.",
+    "Extras": "Reddi-wip in the dairy fridge. Mini chips in the baking aisle." } },
+  uk: { stores: "Tesco · Sainsbury's · Asda · Aldi · Lidl", g: {
+    "Milk: dairy": "Every supermarket. Arla Lactofree for lactose-free, Arla Protein for high-protein.",
+    "Milk: plant-based": "Best foam: Oatly Barista, Alpro Barista or Minor Figures (chilled or long-life).",
+    "Syrups & sauces": "Monin 25 cl bottles at Tesco, Sainsbury's and Morrisons, in the coffee aisle. Chocolate and caramel sauces sit with the desserts.",
+    "Matcha & pistachio": "Matcha in the tea aisle at bigger stores. Pistachio cream with the spreads, or online.",
+    "Extras": "Squirty cream in the chilled cream section. Chocolate chips in home baking." } },
+  de: { stores: "Edeka · Rewe · Lidl · Kaufland · Aldi · dm (Austria: Billa, Spar, Hofer)", g: {
+    "Milk: dairy": "Vollmilch 3.5% or fettarme 1.5%. Lactose-free: MinusL or the store brand. High-protein: Arla Protein.",
+    "Milk: plant-based": "Any \"Barista\" oat drink foams well. The cheap dm, Rewe and Lidl ones do as well as Oatly or Alpro.",
+    "Syrups & sauces": "Monin 250 ml at Rewe, Edeka and Kaufland. Schwartau Coffee Shop syrups are in almost every store.",
+    "Matcha & pistachio": "Matcha at dm or Rossmann. Pistachio cream with the spreads, or online.",
+    "Extras": "Sprühsahne in the dairy fridge. Schokotropfen in the baking aisle (Backzutaten)." } },
+  eu: { stores: "Your big supermarket: Carrefour, Lidl, Aldi, Albert Heijn, Mercadona…", g: {
+    "Milk: plant-based": "Look for a \"Barista\" oat drink (Oatly, Alpro or the store brand). They foam best.",
+    "Syrups & sauces": "Monin is the most common brand in big supermarkets. Otherwise try coffee shops or online.",
+    "Extras": "Spray cream in the dairy fridge. Chocolate chips in the baking aisle." } },
+  ca: { stores: "Loblaws (No Frills, Superstore, Maxi) · Costco · Sobeys · Walmart · Metro", g: {
+    "Milk: dairy": "Natrel Lactose Free and fairlife are next to the regular milk. \"Homogenized\" means whole (3.25%).",
+    "Milk: plant-based": "Best foam: Earth's Own Oat Barista, Silk Oat Barista or Oatly Barista.",
+    "Syrups & sauces": "Torani at Walmart. 1883 and Monin at coffee shops or online.",
+    "Extras": "Whipped cream in a can in the dairy fridge. Chocolate chips in the baking aisle." } },
+  au: { stores: "Woolworths · Coles · Aldi · IGA (NZ: Woolworths, PAK'nSAVE, New World)", note: "Our tablespoon is 15 ml. An Australian tablespoon is 20 ml, so use 3 teaspoons for each tbsp.", g: {
+    "Milk: dairy": "Full-cream or lite milk. Lactose-free: Zymil or Liddells.",
+    "Milk: plant-based": "Best foam: Oatly Barista, MILKLAB, Vitasoy Barista's Choice or So Good Barista. Bonsoy for soy.",
+    "Syrups & sauces": "Bickford's flavoured syrups at Woolworths and Coles. Caramel and chocolate \"topping\" sit in the dessert aisle.",
+    "Extras": "Aerosol cream in the dairy fridge. Nestlé Choc Bits in the baking aisle." } }
+};
+const shopBox = () => { const r = LOC.region(), s = SHOP[r]; return `<div class="shopbox" data-noloc><p><b>🛒 Shopping in ${esc(LOC.REG[r].name)}</b><br>${esc(s.stores)}</p>${s.note ? `<p class="snote">📏 ${esc(s.note)}</p>` : ""}<button type="button" class="linkbtn" id="shopreg">Not your country? Change region</button></div>`; };
+const shopTip = g => { const t = SHOP[LOC.region()].g[g]; return t ? `<p class="ptip" data-noloc>${esc(t)}</p>` : ""; };
+document.addEventListener("cf-locale", () => { if (typeof drawPantry === "function") drawPantry(); });
+pin.addEventListener("click", e => { if (e.target.id !== "shopreg") return; $("sh-pantry").hidden = true; const u = $("sh-units"); u.hidden = false; document.body.style.overflow = "hidden"; u.querySelector(".shx").focus(); });
 function drawPantry(){
-  pin.innerHTML = P.map(([g, items]) => `<h3>${esc(g)}</h3><div class="ing">${items.map(([k, l]) => `<label><input type="checkbox" data-k="${k}" ${have.has(k) ? "checked" : ""}>${esc(l)}</label>`).join("")}</div>`).join("") +
+  pin.innerHTML = shopBox() + P.map(([g, items]) => `<h3>${esc(g)}</h3>${shopTip(g)}<div class="ing">${items.map(([k, l]) => `<label><input type="checkbox" data-k="${k}" ${have.has(k) ? "checked" : ""}>${esc(l)}</label>`).join("")}</div>`).join("") +
    `<div class="pbtn"><button type="button" id="reset">Reset to my starter list</button><button type="button" id="clear">Untick all</button></div><p class="note">Saved on this phone or computer only.</p>`;
   $("have").textContent = have.size + " ticked";
 }
@@ -767,7 +819,7 @@ function draw(){
   const can = D.filter(d => !missing(d).length).length;
   $("have").textContent = have.size + " ticked · you can make " + can;
   const fold = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  const words = fold(q.value).replace(/semi[- ]?skimmed/g, "2%").replace(/reduced[- ]fat|lite milk/g, "2% milk").replace(/skimmed/g, "skim").replace(/full[- ]cream/g, "whole").replace(/double cream|thickened cream|whipping cream/g, "heavy cream").replace(/single cream|light cream/g, "half").split(/\s+/).filter(Boolean);
+  const words = fold(q.value).replace(/semi[- ]?skimmed/g, "2%").replace(/reduced[- ]fat|lite milk/g, "2% milk").replace(/skimmed/g, "skim").replace(/full[- ]cream/g, "whole").replace(/double cream|thickened cream|whipping cream/g, "heavy cream").replace(/single cream|light cream/g, "half").replace(/biscoff|spekulatius/g, "cookie butter").replace(/canderel|natvia|equal|susstoff|sweetener/g, "splenda").replace(/lactofree|zymil|liddells|minusl|laktosefrei/g, "lactose").replace(/choc bits|schokotropfen/g, "chips").replace(/topping/g, "syrup").replace(/sprühsahne|spruhsahne|squirty|aerosol cream/g, "whipped").replace(/vollmilch|homogenized/g, "whole").replace(/schlagsahne|sahne/g, "cream").replace(/hafer(drink|milch)?/g, "oat").split(/\s+/).filter(Boolean);
   const hay = d => fold([d.n,d.c,d.ch,d.f,d.m.join(" "),d.i.join(" "),d.hot?"hot":"iced cold"].join(" "));
   let hits = D.filter(d => pass(d) && words.every(w => hay(d).includes(w))), widened = false;
   if (words.length && !hits.length && f !== "all") { const all = D.filter(d => words.every(w => hay(d).includes(w))); if (all.length) { hits = all; widened = true; } }
@@ -1014,12 +1066,12 @@ if (fromQR >= 0) { const can = D.filter(d => !missing(d).length).length, t = doc
 
 (() => {
   const reg = $("ureg"), seg = $("useg"), ex = $("uex");
-  const ITEMS = [["auto", "Automatic", ""], ["us", "United States", "2% milk · heavy cream"], ["uk", "UK & Ireland", "semi-skimmed · double cream"], ["eu", "Europe & other", "semi-skimmed · whipping cream"], ["ca", "Canada", "2% milk · whipping cream (35%)"], ["au", "Australia & NZ", "full-cream · thickened cream"]];
+  const ITEMS = [["auto", "Automatic", ""], ["us", "United States", "2% milk · heavy cream"], ["uk", "UK & Ireland", "semi-skimmed · double cream"], ["de", "Germany & Austria", "Vollmilch · Schlagsahne"], ["eu", "Europe & other", "semi-skimmed · whipping cream"], ["ca", "Canada", "2% milk · 35% cream"], ["au", "Australia & NZ", "full-cream · thickened cream"]];
   function paint() {
     const s = LOC.get(), u = LOC.units();
     reg.innerHTML = ITEMS.map(([k, n, sub]) => `<button type="button" role="radio" data-r="${k}" aria-checked="${s.region === k}">${n}<small>${k === "auto" ? "Now: " + LOC.REG[LOC.guess()].name : sub}</small></button>`).join("");
     seg.querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", String(b.dataset.u === u)));
-    const sample = ["8 oz milk", "2% milk", "1 oz Torani vanilla syrup", "heavy cream", "16 oz glass"];
+    const sample = ["8 oz milk", "2% milk", "heavy cream", "1 tbsp chocolate syrup", "½ packet Splenda or stevia"];
     ex.innerHTML = "<b>Example</b><br>" + sample.map(t => `${t} → <b>${LOC.conv(t)}</b>`).join("<br>");
     const d = $("dunits"); if (d) d.textContent = LOC.label();
   }
