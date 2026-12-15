@@ -1451,8 +1451,11 @@ const SIM = (() => {
     add("Fill the water tank, add beans to the hopper and press power.", {basic:1, lcd:"READY"});
     if (iced) add(frap ? "Fold up the cup rest. Put a tall 16 oz glass on the drip tray with 1 cup of ice (you'll blend it later)." : "Fold up the cup rest. Fill a tall 16 oz glass with ice and set it on the drip tray.", {basic:1, cup:1, ice:1});
     else if (kind === 0) add("Put a small espresso glass on the raised cup rest.", {basic:1, cup:1});
-    else add(`Fold up the cup rest and put your ${d.cupOz ? d.cupOz + " oz " : ""}mug on the drip tray.`, {basic:1, cup:1});
-    if (sauce && !iced) add(`Pump ${sauce.toLowerCase()} into the mug.`, {sauce:1, syr:1});
+    else if (sauce) {
+      // hot drinks with syrup: pump it into the mug on the counter, clear of the machine, then put the mug under the brew head
+      add(`Set your ${d.cupOz ? d.cupOz + " oz " : ""}mug on the counter and pump ${sauce.toLowerCase()} into it.`, {cup:1, cpos:"side", sauce:1, syr:1, lcd:"ADD SYRUP"});
+      add("Fold up the cup rest and put the mug on the drip tray, under the brew head.", {cpos:"brew", lcd:"READY"});
+    } else add(`Fold up the cup rest and put your ${d.cupOz ? d.cupOz + " oz " : ""}mug on the drip tray.`, {basic:1, cup:1});
     let lv = 0;
     if (btn === "espresso") {
       add(`Turn the big dial until ${sty.toUpperCase()} lights up (it's one of the espresso styles). The screen now shows the RECOMMENDED grind size your machine picked for your beans.`, {sel:`TURN BIG DIAL → ${sty.toUpperCase()}`, grec:GR, tap:"espresso", lcd:`ESPRESSO · ${sty.toUpperCase()} · ${size.toUpperCase()}`});
@@ -2357,7 +2360,7 @@ function build() {
   for (let k = 0; k < 13; k++) { const rb = new THREE.Mesh(new THREE.CapsuleGeometry(.17, 11, 4, 12), chrome); rb.rotation.x = Math.PI / 2; rb.position.set(-1.4 + k * 1.4, 44.98, -3); scene.add(rb); }
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(23.5, 25), chrome); wall.material = steel; wall.position.set(4.9, 18.9, 8.05); scene.add(wall); // mirror back wall of brew bay
   rbox(23.5, 2.6, 2, .5, black, 4.9, 6.6, 8.2);                 // base strip
-  [-3.4, 5.2].forEach(x => rbox(3, 1.2, .6, .3, gloss, x, 10.5, 8.3)); // black slots
+  [-3.4, 5.2].forEach(x => rbox(3, 1.2, .6, .3, gloss, x, 7.7, 8.3)); // black tabs at the back of the grate (low, so they never show through a glass)
   // hopper (black, top left)
   rbox(13, 1.4, 18.8, .9, black, -13.5, 45.3, -1.25);
   rbox(12.4, 2.6, 18.2, 1.1, new THREE.MeshPhysicalMaterial({ color: "#2b2622", transmission: .5, roughness: .06, thickness: 1.2, transparent: true, opacity: .8, clearcoat: 1 }), -13.5, 47.2, -1.25);
@@ -2470,17 +2473,17 @@ function build() {
   rbox(4, 37.3, 9, .8, steel, 18.5, 25.95, 3.4); decal(guideTex(), 8.4, 7.6, [20.56, 37.4, 3.4], Math.PI / 2);
   rbox(4, 1, 9, .5, black, 18.5, 45, 3.4);
   // hands-free frother: pole + black head, froth base, jug
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(.45, .45, 6, 20), chrome); pole.position.set(15.6, 27.6, 10.5); scene.add(pole);
-  rbox(2.3, 4.6, 2.3, .8, gloss, 15.6, 23.2, 10.5);
-  const tab = rbox(3.2, .9, 1.6, .4, gloss, 17.6, 24.3, 10.5); tab.rotation.z = -.35;
-  const fb = new THREE.Mesh(new THREE.CylinderGeometry(6.1, 6.3, 3, 48), black); fb.position.set(12.6, 7.3, 10.5); fb.castShadow = true; scene.add(fb);
-  decal(label("froth", 160, 60, 34, "#6b7078"), 2.2, .8, [12.6, 7.2, 16.85]);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(.45, .45, 6, 20), chrome); pole.scale.y = .45; pole.position.set(15.6, 29.25, 10.5); scene.add(pole);
+  rbox(2.3, 4.6, 2.3, .8, gloss, 15.6, WPY + 2.3, 10.5);
+  const tab = rbox(3.2, .9, 1.6, .4, gloss, 17.6, WPY + 3.4, 10.5); tab.rotation.z = -.35;
+  const fb = new THREE.Mesh(new THREE.CylinderGeometry(6.1, 6.3, 3, 48), black); fb.position.set(JUGX, 7.3, JUGZ); fb.castShadow = true; scene.add(fb);
+  decal(label("froth", 160, 60, 34, "#6b7078"), 2.2, .8, [JUGX, 7.2, JUGZ + 6.35]);
   // purge spot on the froth base (the frother docks here to flush with water after frothing)
   { const ph = new THREE.Mesh(new THREE.CircleGeometry(1, 32), new THREE.MeshStandardMaterial({ color: "#050506", roughness: .9 })); ph.rotation.x = -Math.PI / 2; ph.position.set(WDOCK, 8.82, 10.5); scene.add(ph);
     const pr = new THREE.Mesh(new THREE.TorusGeometry(1.05, .12, 8, 32), new THREE.MeshStandardMaterial({ color: "#2a2b2e", roughness: .5 })); pr.rotation.x = Math.PI / 2; pr.position.set(WDOCK, 8.85, 10.5); scene.add(pr);
     const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.8, .5), new THREE.MeshBasicMaterial({ map: label("purge", 128, 36, 26, "#8a8f96"), transparent: true })); pl.rotation.x = -Math.PI / 2; pl.position.set(WDOCK - .2, 8.84, 12.3); scene.add(pl); }
   // frother wand: hangs from the head, swings out to be wiped, docks in the purge spot
-  P.wand = new THREE.Group(); P.wand.position.set(15.6, 20.9, 10.5); scene.add(P.wand);
+  P.wand = new THREE.Group(); P.wand.position.set(15.6, WPY, 10.5); scene.add(P.wand);
   { const rod = new THREE.Mesh(new THREE.CylinderGeometry(.32, .32, WLEN, 20), chrome); rod.position.y = -WLEN / 2; P.wand.add(rod);
     const wg = new THREE.Mesh(new THREE.CylinderGeometry(.62, .55, 3.2, 24), gloss); wg.position.y = -2; P.wand.add(wg);
     const tip = new THREE.Mesh(new THREE.CylinderGeometry(.55, .45, 1.6, 24), chrome); tip.position.y = -WLEN + .8; P.wand.add(tip);
@@ -2493,12 +2496,12 @@ function build() {
   const jugM = new THREE.MeshPhysicalMaterial({ color: "#eceef1", metalness: 1, roughness: .14, anisotropy: .6, envMapIntensity: 1.6, side: THREE.DoubleSide });
   const jug = lathe([[0, 0], [4.4, 0], [4.7, .4], [4.7, 2.2], [4.5, 2.5], [4.7, 2.8], [4.8, 12], [5, 12.4], [4.9, 12.6]], jugM); jug.castShadow = true; P.jug.add(jug);
   { const hg = new THREE.Group(); hg.rotation.y = -.6; P.jug.add(hg);
-    const arm = new THREE.Mesh(new THREE.CylinderGeometry(.55, .55, 2.6, 24), gloss); arm.rotation.z = Math.PI / 2; arm.position.set(5.9, 9.6, 0); hg.add(arm);
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(.55, .55, 2.6, 24), gloss); arm.rotation.z = Math.PI / 2; arm.scale.y = .7; arm.position.set(5.6, 10.6, 0); hg.add(arm);
     const fg = new THREE.CylinderGeometry(.95, .9, 11, 64, 1); const pa = fg.attributes.position;
     for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), z = pa.getZ(i), r = Math.hypot(x, z); if (r > .3) { const a = Math.atan2(x, z), f = 1 + .045 * Math.cos(14 * a); pa.setX(i, x * f); pa.setZ(i, z * f); } }
     fg.computeVertexNormals();
-    const grip = new THREE.Mesh(fg, new THREE.MeshPhysicalMaterial({ color: "#111113", roughness: .45, clearcoat: .3 })); grip.position.set(7.6, 5.2, 0); hg.add(grip);
-    const gc = new THREE.Mesh(new THREE.CylinderGeometry(.98, .98, .55, 48), [chrome, knobTop, chrome]); gc.position.set(7.6, 10.95, 0); hg.add(gc); }
+    const grip = new THREE.Mesh(fg, new THREE.MeshPhysicalMaterial({ color: "#111113", roughness: .45, clearcoat: .3 })); grip.scale.y = .62; grip.position.set(6.6, 7.4, 0); hg.add(grip);
+    const gc = new THREE.Mesh(new THREE.CylinderGeometry(.98, .98, .55, 48), [chrome, knobTop, chrome]); gc.position.set(6.6, 10.9, 0); hg.add(gc); }
   P.milk = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.5, 1, 40), new THREE.MeshStandardMaterial({ color: "#f3ece0", roughness: .35 })); P.jug.add(P.milk);
   P.jfoam = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.6, 1, 40), new THREE.MeshStandardMaterial({ color: "#fffdf8", roughness: .8 })); P.jug.add(P.jfoam);
   // base plinth, feet, water tank (back)
@@ -2562,8 +2565,9 @@ function build() {
   P.steam = makePoints(140, "#ffffff", 3.2, .22); scene.add(P.steam);
   P.bub = makePoints(60, "#ffffff", .5, .9); scene.add(P.bub);
 }
-const WLEN = 12, WDOCK = 17.2, WANG = { in: -.083, wipe: .75, dock: .134 };
-const CUPZ = 10.5, JUGX = 12.6, JUGY = 8.8, JUGZ = 10.5, SPOUT = 22.6;
+const WPY = 23.5, WLEN = 14.6, WDOCK = 17.2, WANG = { in: -.068, wipe: .75, dock: .11 };
+const JHOLD = [15, .02, 30];
+const CUPZ = 10.5, JUGX = 12.6, JUGY = 8.8, JUGZ = 13, SPOUT = 22.6;
 function makePoints(n, col, size, op = 1) {
   const g = new THREE.BufferGeometry(); const a = new Float32Array(n * 3); const seed = new Float32Array(n);
   for (let i = 0; i < n; i++) seed[i] = Math.random();
@@ -2581,7 +2585,7 @@ const VIEW = {
   wide: [[46, 40, 98], [0, 22, 4]], panel: [[0, 40, 54], [0, 36, 14]], grind: [[-36, 32, 64], [-13, 25, 6]],
   brew: [[16, 24, 50], [0, 18, 9]], froth: [[44, 26, 52], [12, 16, 9]], pour: [[26, 28, 54], [5, 19, 9]], done: [[24, 22, 48], [0, 16, 9]]
 };
-const CUPAT = { brew: [[0, 13.7, 10.5], [0, 7.05, 10.5], [0, 7.05, 10.5]], side: [-4, .02, 28] };
+const CUPAT = { brew: [[0, 13.7, 12.2], [0, 7.05, 12.6], [0, 7.05, 12.6]], side: [-4, .02, 28] };
 const CUPSC = [[1, .68, 1], [1.12, 1, 1.12], [1.12, 1.32, 1.12]];
 function viewFor(s) {
   if (s.done) return "done"; if (s.door) return "store"; if (s.wheel) return "wheel"; if (s.grind || s.tamp || s.pf === "cradle") return "grind"; if (s.wipe || s.purge) return "froth";
@@ -2609,7 +2613,7 @@ N.init = (host) => {
   controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.enablePan = false; controls.minDistance = 22; controls.maxDistance = 180; controls.maxPolarAngle = Math.PI * .49;
   controls.target.set(...VIEW.wide[1]); controls.addEventListener("start", () => { userAt = clock.getElapsedTime(); });
   clock = new THREE.Clock();
-  Object.assign(C, { pfx: PF.rest[0], pfy: PF.rest[1], pfz: PF.rest[2], lever: 0, xr: 0, gc: 10, door: 0, fold: 0, cx: 0, cy: 13.7, cz: 10.5, csx: 1, csy: .68, csz: 1, ml: 0, bt: 0, lvl: 0, foam: 0, jx: JUGX, jy: JUGY, jz: JUGZ, jr: 0, jf: 0, jfoam: 0, wr: WANG.in });
+  Object.assign(C, { pfx: PF.rest[0], pfy: PF.rest[1], pfz: PF.rest[2], lever: 0, xr: 0, gc: 10, door: 0, fold: 0, cx: 0, cy: 13.7, cz: 12.2, csx: 1, csy: .68, csz: 1, ml: 0, bt: 0, lvl: 0, foam: 0, jx: JUGX, jy: JUGY, jz: JUGZ, jr: 0, jf: 0, jfoam: 0, wr: WANG.in });
   Object.assign(T, C);
   const ro = new ResizeObserver(() => { const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h, false); renderer.domElement.style.width = "100%"; renderer.domElement.style.height = "100%"; camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix(); if (composer) composer.setSize(w, h); });
   ro.observe(host);
@@ -2626,8 +2630,9 @@ N.apply = (s) => {
   if (s.tap !== lastTap) { lastTap = s.tap; tapAt = clock ? clock.getElapsedTime() : 0; } T.xr = (s.grind || s.tamp) ? 1 : 0; if (!storeOpen) T.door = s.door ? 1 : 0; T.gc = s.gcur ?? 10; GREC = s.grec ?? 10; T.lvl = s.lvl; T.foam = s.foam; T.jf = s.jf; T.jfoam = s.jfoam; T.wr = WANG[s.wpos] ?? WANG.in;
   const k = s.big || 0, cp = s.cpos === "side" ? CUPAT.side : CUPAT.brew[k], sc = CUPSC[k];
   T.cx = cp[0]; T.cy = cp[1]; T.cz = cp[2]; T.csx = sc[0]; T.csy = sc[1]; T.csz = sc[2]; T.fold = k > 0 ? 1 : 0; T.ml = s.ml || 0; T.bt = s.syr ? 1 : 0;
-  if (s.jpos === "pour") { const top = cp[1] + 9.7 * sc[1]; T.jx = cp[0] + 17.6; T.jy = top - .6; T.jz = cp[2]; T.jr = 1.05; } else if (s.jpos === "hold") { const top = cp[1] + 9.7 * sc[1]; T.jx = cp[0] + 17.6; T.jy = top + 1.5; T.jz = cp[2]; T.jr = 0; } else { T.jx = JUGX; T.jy = JUGY; T.jz = JUGZ; T.jr = 0; }
+  if (s.jpos === "pour") { const top = cp[1] + 9.7 * sc[1]; T.jx = cp[0] + 17.6; T.jy = top - .6; T.jz = cp[2]; T.jr = 1.05; } else if (s.jpos === "hold") { T.jx = JHOLD[0]; T.jy = JHOLD[1]; T.jz = JHOLD[2]; T.jr = 0; } // jug set down on the counter, in front of the froth base else { T.jx = JUGX; T.jy = JUGY; T.jz = JUGZ; T.jr = 0; }
   colT.set(s.col);
+  if (s.cup && !P.cup.visible) { C.cx = T.cx; C.cy = T.cy; C.cz = T.cz; } // a cup that just appeared starts where it is placed
   P.cup.visible = !!s.cup; P.jug.visible = true; if (s.ice && !P.ice.visible) iceAt = clock.getElapsedTime(); P.ice.visible = !!s.ice; P.sauce.visible = !!s.sauce; P.drizzle.visible = !!s.top;
   P.cupHandle.visible = !!s.handle;
   P.grounds.visible = !!s.grind; P.stream.visible = !!s.brew; P.steam.visible = !!(s.froth && s.hot); P.bub.visible = !!s.froth;
@@ -2679,8 +2684,8 @@ function loop() {
   // frother wand: swing, wipe with the cloth, purge water at the dock
   P.wand.rotation.z = C.wr + (S && S.purge ? Math.sin(t * 40) * .004 : 0);
   { const on = !!(S && S.wipe) && Math.abs(C.wr - T.wr) < .05; P.cloth.visible = on;
-    if (on) { const d = 4 + 6.5 * (.5 + .5 * Math.sin(t * 4.2)), sn = Math.sin(C.wr), cs = Math.cos(C.wr);
-      P.cloth.position.set(15.6 + d * sn, 20.9 - d * cs, 10.5 + .3 * Math.sin(t * 8.4)); P.cloth.rotation.set(0, Math.sin(t * 8.4) * .3, C.wr); } }
+    if (on) { const d = 4 + 8.5 * (.5 + .5 * Math.sin(t * 4.2)), sn = Math.sin(C.wr), cs = Math.cos(C.wr);
+      P.cloth.position.set(15.6 + d * sn, WPY - d * cs, 10.5 + .3 * Math.sin(t * 8.4)); P.cloth.rotation.set(0, Math.sin(t * 8.4) * .3, C.wr); } }
   P.pwater.visible = !!(S && S.purge) && Math.abs(C.wr - T.wr) < .03;
   if (P.pwater.visible) animPts(P.pwater, t, (s) => { const a = (t * 1.6 + s) % 1, r = .4 + a * 1.4; return [WDOCK + Math.cos(s * 50) * r, 8.9 + Math.sin(a * Math.PI) * 1.6, 10.5 + Math.sin(s * 50) * r]; });
   // spoon stir
