@@ -662,12 +662,13 @@ const SIM = (() => {
     add("Fill the water tank, add beans to the hopper and press power.", {lcd:"READY"});
     if (iced) add(frap ? "Fold up the cup rest. Put a tall 16 oz glass on the drip tray with 1 cup of ice (you'll blend it later)." : "Fold up the cup rest. Fill a tall 16 oz glass with ice and set it on the drip tray.", {cup:1, ice:1});
     else if (kind === 0) add("Put a small espresso glass on the raised cup rest.", {cup:1});
-    else add("Fold up the cup rest and put your mug on the drip tray.", {cup:1});
+    else add(`Fold up the cup rest and put your ${d.cupOz ? d.cupOz + " oz " : ""}mug on the drip tray.`, {cup:1});
     if (sauce && !iced) add(`Pump ${sauce.toLowerCase()} into the mug.`, {sauce:1, syr:1});
     let lv = 0;
     if (btn === "espresso") {
-      add(`Turn the big dial until ${sty.toUpperCase()} lights up (it's one of the espresso styles), and check the ${/luxe|quad/.test(size) ? "LUXE" : size.toUpperCase()} cup is lit. RECOMMENDED grind size shows ${GR}.`, {sel:`TURN BIG DIAL → ${sty.toUpperCase()}`, grec:GR, tap:"espresso", lcd:`ESPRESSO · ${sty.toUpperCase()} · ${size.toUpperCase()}`});
+      add(`Turn the big dial until ${sty.toUpperCase()} lights up (it's one of the espresso styles), and RECOMMENDED grind size shows ${GR}.`, {sel:`TURN BIG DIAL → ${sty.toUpperCase()}`, grec:GR, tap:"espresso", lcd:`ESPRESSO · ${sty.toUpperCase()} · ${size.toUpperCase()}`});
       const bk = /luxe|quad/.test(size) ? "luxe" : /single/.test(size) ? "single" : "double";
+      { const SZ = bk === "luxe" ? "LUXE (4 shots)" : bk === "single" ? "SINGLE (1 shot)" : "DOUBLE (2 shots)"; add(`Press the SIZE button until ${SZ} lights up${d.cupOz && mainOz ? `. That's the right amount of espresso for your ${d.cupOz} oz drink` : ""}.`, {sel:`PRESS SIZE → ${SZ}`, tap:"size", lcd:`SIZE · ${bk.toUpperCase()}`}); }
       if (bk !== "double") add(`Open the side storage. Take out the ${bk.toUpperCase()} basket, put it in the portafilter, and store the double basket in its place.`, {door:1, sel:`SIDE STORAGE → ${bk.toUpperCase()} basket`, lcd:""});
       if (G0 !== GR) add(`Turn the grind-size wheel on the left side until CURRENT shows ${GR}, the same as RECOMMENDED.`, {sel:`GRIND SIZE → ${GR}`, wheel:1, gcur:GR, lcd:""});
       add("Slide the portafilter into the grinder cradle and press START GRIND. The scale stops it at the right dose.", {pf:"cradle", sel:"PRESS START GRIND", grind:1, tap:"grind", lcd:"GRINDING…"});
@@ -676,7 +677,7 @@ const SIM = (() => {
       lv = shot; add(`Press START BREW. Your ${sty} shot pours ${iced ? "over the ice" : "into the cup"}.`, {pf:"head", sel:"PRESS START BREW", brew:1, tap:"brew", lvl:lv, col:COL.esp, lcd:"BREWING…"});
     } else if (btn === "coffee") {
       add(`Turn the big dial until ${sty.toUpperCase()} lights up (it's one of the coffee styles). RECOMMENDED grind size shows ${GR}.`, {sel:`TURN BIG DIAL → ${sty.toUpperCase()}`, grec:GR, tap:"coffee", lcd:""});
-      add(`Turn the SIZE knob until ${parseInt(size) || 10} lights up on the oz scale.`, {sel:`SIZE → ${parseInt(size) || 10} oz`, tap:"size", lcd:""});
+      add(`Press the SIZE button until ${parseInt(size) || 10} oz lights up on the oz scale${d.cupOz && d.cupOz !== (parseInt(size) || 10) ? ` (the rest of your ${d.cupOz} oz cup is milk)` : ""}.`, {sel:`PRESS SIZE → ${parseInt(size) || 10} oz`, tap:"size", lcd:""});
       if (G0 !== GR) add(`Turn the grind-size wheel on the left side until CURRENT shows ${GR}, the same as RECOMMENDED.`, {sel:`GRIND SIZE → ${GR}`, wheel:1, gcur:GR, lcd:""});
       add("Open the side storage. Take out the LUXE basket, put it in the portafilter, and store the double basket in its place.", {door:1, sel:"SIDE STORAGE → LUXE basket", lcd:""});
       add("Slide the portafilter into the grinder cradle and press START GRIND.", {pf:"cradle", sel:"PRESS START GRIND", grind:1, tap:"grind", lcd:""});
@@ -839,7 +840,7 @@ const SIM = (() => {
   tilt();
   return {open, openSteps};
 })();
-list.addEventListener("click", e => { const b = e.target.closest(".start"); if (!b) return; SIM.open(sized(D[+b.dataset.n])); });
+list.addEventListener("click", e => { const b = e.target.closest(".start"); if (!b) return; { const n = +b.dataset.n, inf = sizeInfo(D[n]); SIM.open({ ...sized(D[n]), cupOz: inf ? (SIZE[n] || inf.base) : 0 }); } });
 
 const GLASS = (() => {
   const $g = id => document.getElementById(id);
