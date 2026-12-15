@@ -60,6 +60,7 @@ header a{color:#E3B26B}
 <button type="button" class="ditem" data-sheet="sh-pantry"><span class="di">🧺</span><span><b>My ingredients</b><small id="dhave">Tick what you have at home</small></span></button>
 <button type="button" class="ditem" data-sheet="sh-milk"><span class="di">🥛</span><span><b>Make every drink with</b><small id="dmilk">Pick one milk for all recipes</small></span></button>
 <button type="button" class="ditem" id="cleanbtn"><span class="di">🧽</span><span><b>Cleaning &amp; care</b><small id="cleansub">Schedule, reminders and how-to guides</small></span><span class="dbadge" id="dbadge" hidden>Due</span></button>
+<button type="button" class="ditem" data-sheet="sh-qr"><span class="di">📱</span><span><b>QR code</b><small>Print or download it for your machine</small></span></button>
 <button type="button" class="ditem" data-sheet="sh-sug"><span class="di">➕</span><span><b>Suggest a drink</b><small>Missing a drink? Tell us and we'll add it</small></span></button>
 <button type="button" class="ditem" data-sheet="sh-help"><span class="di">💬</span><span><b>Help</b><small>Ask a question or replay the tour</small></span></button>
 </nav>
@@ -121,6 +122,30 @@ main{padding:16px}
 <main><div class="wrap">
 <div class="sheet" id="sh-pantry" role="dialog" aria-modal="true" aria-labelledby="shp-t" hidden><div class="shw"><div class="shh"><h2 id="shp-t">🧺 My ingredients</h2><button type="button" class="shx">Done</button></div><p class="shsub" id="have"></p><div class="pin" id="pin"></div></div></div>
 <div class="sheet" id="sh-milk" role="dialog" aria-modal="true" aria-labelledby="shm-t" hidden><div class="shw"><div class="shh"><h2 id="shm-t">🥛 Make every drink with</h2><button type="button" class="shx">Done</button></div><div class="msw"><label for="mk">Milk for all recipes</label><select id="mk"></select><p id="mtip"></p></div></div></div>
+<div class="sheet" id="sh-qr" role="dialog" aria-modal="true" aria-labelledby="shq-t" hidden><div class="shw"><div class="shh"><h2 id="shq-t">📱 QR code</h2><button type="button" class="shx">Close</button></div>
+<p class="shsub qrhide">Print it and stick it on the coffee machine. Anyone who scans it with their phone camera opens this coffee menu.</p>
+<div class="qrbar qrhide"><button type="button" id="qrprint">🖨 Print</button><button type="button" id="qrdl">⬇ Download</button></div>
+<div class="qrcard" id="qrcard"><p class="qrk">Home Coffee Bar</p><div class="qrimg" id="qrimg" role="img" aria-label="QR code that opens coffeemenu.github.io"></div><p class="qrs">Scan me for the coffee menu ☕</p><p class="qru">coffeemenu.github.io</p></div>
+<p class="qrnote qrhide"><b>Print</b> sends it to any printer your phone or computer can reach on Wi‑Fi (AirPrint on iPhone), or saves it as a PDF. <b>Download</b> saves a PNG picture you can print later or share.</p>
+</div></div>
+<style>
+.qrbar{display:flex;gap:10px;margin:14px 0}
+.qrbar button{flex:1;min-height:54px;border-radius:999px;border:2px solid var(--acc);background:transparent;color:var(--acc);font:800 17px Rubik,sans-serif;cursor:pointer}
+.qrbar #qrprint{background:var(--acc);color:#fff}
+.qrcard{max-width:340px;margin:8px auto;background:#fff;color:#2A1C14;border:2px dashed #C98A3D;border-radius:22px;padding:20px 20px 16px;text-align:center}
+.qrk{margin:0 0 10px;font:800 20px Rubik,sans-serif;color:#7A4513}
+.qrimg svg{display:block;width:100%;height:auto}
+.qrs{margin:12px 0 2px;font:800 18px Rubik,sans-serif}.qru{margin:0;font:600 14px "Nunito Sans",sans-serif;color:#7A6A5C}
+.qrnote{font-size:14px;opacity:.8;line-height:1.5}
+@media print{
+  @page{margin:12mm}
+  html,body.pq{background:#fff!important}
+  body.pq>*:not(#sh-qr){display:none!important}
+  body.pq #sh-qr{position:static;display:block!important;background:#fff;overflow:visible}
+  body.pq #sh-qr .shh,body.pq .qrhide{display:none!important}
+  body.pq .qrcard{width:3.6in;max-width:none;margin:0.4in auto;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
 <div class="sheet" id="sh-sug" role="dialog" aria-modal="true" aria-labelledby="shs-t" hidden><div class="shw"><div class="shh"><h2 id="shs-t">➕ Suggest a drink</h2><button type="button" class="shx">Close</button></div>
 <p class="shsub">Know a drink that's missing? Send it in and we'll add the recipe to the site.</p>
 <form id="sugf" class="sugf">
@@ -629,6 +654,28 @@ q.addEventListener("input", draw);
   });
 })();
 
+(() => {
+  const ROWS = "111111101101000000110010101111111|100000100010010100010010101000001|101110101011011111000111101011101|101110100110010000110101101011101|101110101101011111101100001011101|100000100001100100100011101000001|111111101010101010101010101111111|000000001110100001100011000000000|000001100011000100101011001010101|110001001110011001110011010111100|001011101110111000001100110101110|011010000100110100000010101100111|010011111010101011101110101111011|000111001001011011100111001000001|010110110010110100111010001011110|110101000001111001010000011101111|001010100110011111111000010110011|010101000010101010101001111100001|011011100011001100001101000001101|010100001101110101001011101101101|010111100010101110101010011111011|110011001101001111010010101111010|100110111100011101101000000111010|100111011111111101101000100101101|111110100010100011111011111111000|000000001110010101000100100011001|111111100101001101011011101010010|100000101111101100010111100011110|101110100011110101000110111110011|101110100100111111101100110111010|101110100100101101100010100010011|100000100001100110001100010000100|111111100100100010111111110000010".split("|"), URL0 = "coffeemenu.github.io", n = ROWS.length;
+  let path = ""; ROWS.forEach((r, y) => { for (let x = 0; x < n; x++) if (r[x] === "1") path += `M${x + 2} ${y + 2}h1v1h-1z`; });
+  document.body.appendChild($("sh-qr"));
+  const LOGO = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="#7A4513"/><circle cx="50" cy="50" r="42" fill="none" stroke="#E3B26B" stroke-width="2.5"/><path d="M38 40c-4-5 4-8 0-14M50 40c-4-5 4-8 0-14M62 40c-4-5 4-8 0-14" fill="none" stroke="#E3B26B" stroke-width="3.6" stroke-linecap="round"/><path d="M27 45h44v5a22 22 0 0 1-22 22a22 22 0 0 1-22-22z" fill="#FFF8EE"/><path d="M71 49a8 8 0 0 1 0 16h-3" fill="none" stroke="#FFF8EE" stroke-width="5" stroke-linecap="round"/><path d="M49 52c-3-4-9-1-6 4l6 6l6-6c3-5-3-8-6-4z" fill="#B5651D"/><rect x="21" y="75" width="56" height="5" rx="2.5" fill="#E3B26B"/></svg>', LF = .26, T = n + 4, ls = T * LF, lo = (T - ls) / 2, pad = 1;
+  $("qrimg").innerHTML = `<svg viewBox="0 0 ${T} ${T}" aria-hidden="true"><rect width="100%" height="100%" fill="#fff"/><path d="${path}" fill="#1b120c" shape-rendering="crispEdges"/><rect x="${lo - pad}" y="${lo - pad}" width="${ls + pad * 2}" height="${ls + pad * 2}" rx="2" fill="#fff"/><image href="data:image/svg+xml,${encodeURIComponent(LOGO)}" x="${lo}" y="${lo}" width="${ls}" height="${ls}"/></svg>`;
+  $("qrprint").addEventListener("click", () => { document.body.classList.add("pq"); const done = () => { document.body.classList.remove("pq"); removeEventListener("afterprint", done); }; addEventListener("afterprint", done); setTimeout(() => { print(); setTimeout(done, 1500); }, 50); });
+  $("qrdl").addEventListener("click", () => {
+    const W = 1200, H = 1560, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
+    g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
+    g.strokeStyle = "#C98A3D"; g.lineWidth = 8; g.setLineDash([28, 18]); g.beginPath(); g.roundRect ? g.roundRect(20, 20, W - 40, H - 40, 70) : g.rect(20, 20, W - 40, H - 40); g.stroke(); g.setLineDash([]);
+    g.textAlign = "center"; g.fillStyle = "#7A4513"; g.font = "800 64px Rubik, Arial, sans-serif"; g.fillText("Home Coffee Bar", W / 2, 150);
+    const box = 960, x0 = (W - box) / 2, y0 = 210, m = box / (n + 4);
+    g.fillStyle = "#1b120c"; ROWS.forEach((r, y) => { for (let x = 0; x < n; x++) if (r[x] === "1") g.fillRect(Math.floor(x0 + (x + 2) * m), Math.floor(y0 + (y + 2) * m), Math.ceil(m), Math.ceil(m)); });
+    g.fillStyle = "#2A1C14"; g.font = "800 60px Rubik, Arial, sans-serif"; g.fillText("Scan me for the coffee menu", W / 2, y0 + box + 110);
+    const lm = box * LF, lx = x0 + (box - lm) / 2, ly = y0 + (box - lm) / 2, pp = m * pad; g.fillStyle = "#fff"; g.fillRect(lx - pp, ly - pp, lm + pp * 2, lm + pp * 2);
+    g.fillStyle = "#7A6A5C"; g.font = "600 44px Arial, sans-serif"; g.fillText(URL0, W / 2, y0 + box + 190);
+    const img = new Image(); img.onload = () => { g.drawImage(img, lx, ly, lm, lm); save(); }; img.onerror = save; img.src = "data:image/svg+xml," + encodeURIComponent(LOGO);
+    function save() { c.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "Coffee menu QR code.png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, "image/png"); }
+  });
+})();
+
 list.addEventListener("toggle", e => { const el = e.target; if (!el.matches || !el.matches("details.d")) return; const n = +el.dataset.n; el.open ? OPEN.add(n) : OPEN.delete(n); }, true);
 list.addEventListener("click", e => { const h = e.target.closest(".shb"); if (!h) return; e.stopImmediatePropagation(); const n = +h.dataset.n, sh = +h.dataset.sh; if (sh === shotBase(sizeOnly(D[n]))) delete SHOT[n]; else SHOT[n] = sh; try { localStorage.setItem("cf-shot", JSON.stringify(SHOT)); } catch (e2) {} OPEN.add(n); draw(); const el = list.querySelector(`.shb[data-n="${n}"][data-sh="${sh}"]`); if (el) el.focus(); });
 list.addEventListener("click", e => { const b = e.target.closest(".szb"); if (!b || b.classList.contains("shb")) return; const n = +b.dataset.n, oz = +b.dataset.oz, inf = sizeInfo(D[n]); if (inf && oz === inf.base) delete SIZE[n]; else SIZE[n] = oz; try { localStorage.setItem("cf-size", JSON.stringify(SIZE)); } catch (e2) {} OPEN.add(n); draw(); const el = list.querySelector(`.szb[data-n="${n}"][data-oz="${oz}"]`); if (el) el.focus(); });
@@ -764,21 +811,25 @@ const SIM = (() => {
   let soundOn = (() => { try { return localStorage.getItem("cf-sound") === "1"; } catch (e) { return false; } })(), AC = null, speaking = false;
   const canSpeak = "speechSynthesis" in window;
   function setSoundBtn() { const b = $s("ssound"); b.textContent = soundOn ? "🔊 Sound on" : "🔇 Sound off"; b.setAttribute("aria-pressed", soundOn); }
-  function voice() { const vs = canSpeak ? speechSynthesis.getVoices() : []; return vs.find(v => /en-US/.test(v.lang) && /Samantha|Google US|Aria|Jenny|Natural/i.test(v.name)) || vs.find(v => /^en/.test(v.lang)) || null; }
+  const VSTY = { barista: ["☕ Friendly barista", "Warm and upbeat", 1, 1], calm: ["🌿 Calm & slow", "Easy to follow", .85, .95], quick: ["⚡ Quick", "Short and fast", 1.25, 1], deep: ["🎙 Deep", "Lower and steady", .95, .75] };
+  const VP = { style: "barista", name: "", rate: 0, sfx: true }; // site voice, chosen by Sumanth (same for every visitor)
+  const enVoices = () => (canSpeak ? speechSynthesis.getVoices() : []).filter(v => /^en/i.test(v.lang));
+  function voice() { const vs = enVoices(); return (VP.name && vs.find(v => v.name === VP.name)) || vs.find(v => /en-US/.test(v.lang) && /Samantha|Google US|Aria|Jenny|Natural/i.test(v.name)) || vs[0] || null; }
+  const vRate = () => VP.rate || VSTY[VP.style][2], vPitch = () => VSTY[VP.style][3];
   function say(text, done) {
     if (!soundOn || !canSpeak) { done && done(); return; }
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text.replace(/→/g, " to ").replace(/·/g, ",").replace(/\boz\b/g, "ounce").replace(/\btbsp\b/g, "tablespoon").replace(/\btsp\b/g, "teaspoon").replace(/[½]/g, " and a half").replace(/[¼]/g, " and a quarter"));
-    const v = voice(); if (v) u.voice = v; u.rate = 1; u.pitch = 1;
+    const v = voice(); if (v) u.voice = v; u.rate = vRate(); u.pitch = vPitch();
     speaking = true; let fin = false; const end = () => { if (fin) return; fin = true; speaking = false; done && done(); };
-    u.onend = end; u.onerror = end; setTimeout(end, 4000 + text.length * 90);
+    u.onend = end; u.onerror = end; setTimeout(end, (4000 + text.length * 90) / Math.min(1, vRate()));
     speechSynthesis.speak(u);
   }
   function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } } if (AC.state === "suspended") AC.resume(); return AC; }
   function noise(c, secs) { const b = c.createBuffer(1, c.sampleRate * secs, c.sampleRate), d = b.getChannelData(0); for (let k = 0; k < d.length; k++) d[k] = Math.random() * 2 - 1; const s = c.createBufferSource(); s.buffer = b; return s; }
   function env(c, g, t0, a, hold, r, peak) { g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(peak, t0 + a); g.gain.setValueAtTime(peak, t0 + a + hold); g.gain.linearRampToValueAtTime(0, t0 + a + hold + r); }
   function sfx(kind) {
-    if (!soundOn) return; const c = ac(); if (!c) return; const t = c.currentTime, out = c.createGain(); out.gain.value = .5; out.connect(c.destination);
+    if (!soundOn || !VP.sfx) return; const c = ac(); if (!c) return; const t = c.currentTime, out = c.createGain(); out.gain.value = .5; out.connect(c.destination);
     if (kind === "click") { const o = c.createOscillator(), g = c.createGain(); o.type = "square"; o.frequency.value = 1800; env(c, g, t, .002, .01, .03, .25); o.connect(g).connect(out); o.start(t); o.stop(t + .06); return; }
     if (kind === "beep") { [0, .28].forEach(dt => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 1320; env(c, g, t + dt, .01, .12, .05, .25); o.connect(g).connect(out); o.start(t + dt); o.stop(t + dt + .2); }); return; }
     if (kind === "grind") { const n = noise(c, 3), f = c.createBiquadFilter(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain(); f.type = "bandpass"; f.frequency.value = 1400; f.Q.value = .8; lfo.frequency.value = 38; lg.gain.value = .12; lfo.connect(lg).connect(g.gain); env(c, g, t, .15, 2.4, .3, .35); n.connect(f).connect(g).connect(out); n.start(t); lfo.start(t); n.stop(t + 3); lfo.stop(t + 3); return; }
