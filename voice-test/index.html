@@ -687,10 +687,11 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:24px 16px 40px
 #smic[aria-pressed=true]{background:#c0392b;color:#fff;border-color:#c0392b}
 #smic[hidden],.smich[hidden]{display:none}
 .ctl #sstore:not([hidden])~#sclose{grid-column:auto}
-.smich{margin:10px 0 0;padding:8px 12px;border-radius:12px;background:#2A1C14;color:#F3DDB5;font-size:14px;line-height:1.35}
+.smich{margin:0 0 10px;padding:8px 12px;border-radius:12px;background:#2A1C14;color:#F3DDB5;font-size:14px;line-height:1.35}
 .smich b{color:#E3B26B}
 .smicq{display:inline-flex;gap:6px;margin-left:6px;vertical-align:middle}.smicq button{min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid #E3B26B;background:transparent;color:#F3DDB5;font:700 14px "Nunito Sans",sans-serif;cursor:pointer}.smicq button[data-y="1"]{background:#E3B26B;color:#2A1C14}
 .smich small{color:#E3B26B}
+.smich.err{box-shadow:0 0 0 2px #e07a5f;color:#FFF1DC}
 .smich.heard{box-shadow:0 0 0 2px #9CCB8F}
 /* full screen: the 3D machine fills the screen, the steps sit at the bottom. A finished step gets a tick and slides up out of view;
    drag the list down to see finished steps again. */
@@ -783,8 +784,8 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:24px 16px 40px
 <button type="button" class="smode" id="smode" aria-pressed="false"></button>
 <div class="cap"><small id="sn"></small><p id="scap"></p></div>
 <div class="bar"><i id="sbar"></i></div>
-<div class="ctl"><button type="button" id="sback">‹ Back</button><button type="button" class="pri" id="snext">Next ›</button><button type="button" id="sauto">▶ Play all</button><button type="button" id="ssound" aria-pressed="false">🔇 Sound off</button><button type="button" id="smic" aria-pressed="false" hidden>🎤 Voice</button><button type="button" id="sglass">🥤 Glass view</button><button type="button" id="sstore" hidden>🧰 Storage</button><button type="button" id="sfull">⛶ Full screen</button><button type="button" id="sclose">Close</button></div>
 <p class="smich" id="smich" role="status" aria-live="polite" hidden></p>
+<div class="ctl"><button type="button" id="sback">‹ Back</button><button type="button" class="pri" id="snext">Next ›</button><button type="button" id="sauto">▶ Play all</button><button type="button" id="ssound" aria-pressed="false">🔇 Sound off</button><button type="button" id="smic" aria-pressed="false" hidden>🎤 Voice</button><button type="button" id="sglass">🥤 Glass view</button><button type="button" id="sstore" hidden>🧰 Storage</button><button type="button" id="sfull">⛶ Full screen</button><button type="button" id="sclose">Close</button></div>
 <ol class="sl" id="slist"></ol>
 </div></div></div>
 
@@ -2520,9 +2521,9 @@ const SIM = (() => {
     if (!btn) return { off() {}, cmd() {} };
     const LANG = () => { let l = ""; try { l = window.I18N ? I18N.lang() : (localStorage.getItem("cf-lang") || ""); } catch (e) {} if (!l) l = (navigator.language || "en").slice(0, 2).toLowerCase(); return ["en", "de", "fr"].includes(l) ? l : "en"; };
     const TXT = {
-      en: { ask: "Allow the microphone when your phone asks.", on: 'Listening. Say <b>next</b>, <b>back</b>, <b>repeat</b> or <b>pause</b>. Or say a drink, or ask “how much sugar?”', heard: "Heard", no: "The microphone is blocked. Allow it for this site in your browser settings, then tap 🎤 again.", nomic: "No microphone found.", net: "Voice commands need an internet connection.", next: "next", back: "back", repeat: "repeat", mean: "Did you mean <b>{d}</b>?", yes: "Yes, open it", nob: "No", none: "This drink doesn’t use that.", qa: "You asked", nodata: "I couldn't find that in this recipe. Try asking about sugar, milk, coffee or ice.", pause: "pause" },
-      de: { ask: "Erlaube das Mikrofon, wenn dein Handy fragt.", on: 'Ich höre zu. Sag <b>weiter</b>, <b>zurück</b>, <b>wiederholen</b> oder <b>Pause</b>. Oder nenne ein Getränk, oder frag „wie viel Zucker?“', heard: "Gehört", no: "Das Mikrofon ist blockiert. Erlaube es für diese Seite in den Browser-Einstellungen und tippe dann wieder auf 🎤.", nomic: "Kein Mikrofon gefunden.", net: "Sprachbefehle brauchen eine Internetverbindung.", next: "weiter", back: "zurück", repeat: "wiederholen", mean: "Meintest du <b>{d}</b>?", yes: "Ja, öffnen", nob: "Nein", none: "Dieses Getränk braucht das nicht.", qa: "Deine Frage", nodata: "Das steht nicht in diesem Rezept. Frag nach Zucker, Milch, Kaffee oder Eis.", pause: "Pause" },
-      fr: { ask: "Autorise le micro quand ton téléphone le demande.", on: 'J’écoute. Dis <b>suivant</b>, <b>retour</b>, <b>répète</b> ou <b>pause</b>. Ou dis le nom d’une boisson, ou demande « combien de sucre ? »', heard: "Entendu", no: "Le micro est bloqué. Autorise-le pour ce site dans les réglages du navigateur, puis touche 🎤 à nouveau.", nomic: "Aucun micro trouvé.", net: "Les commandes vocales ont besoin d’une connexion internet.", next: "suivant", back: "retour", repeat: "répète", mean: "Tu voulais dire <b>{d}</b> ?", yes: "Oui, ouvrir", nob: "Non", none: "Cette boisson n’en utilise pas.", qa: "Ta question", nodata: "Je ne trouve pas ça dans cette recette. Demande le sucre, le lait, le café ou la glace.", pause: "pause" }
+      en: { ask: "Allow the microphone when your phone asks.", on: 'Listening. Say <b>next</b>, <b>back</b>, <b>repeat</b> or <b>pause</b>. Or say a drink, or ask “how much sugar?”', heard: "Heard", no: "The microphone is blocked. Allow it for this site in your browser settings, then tap 🎤 again. Inside another app? Open the site in Chrome or Safari instead.", nomic: "No microphone found.", net: "Voice commands need an internet connection.", next: "next", back: "back", repeat: "repeat", mean: "Did you mean <b>{d}</b>?", yes: "Yes, open it", nob: "No", none: "This drink doesn’t use that.", qa: "You asked", nodata: "I couldn't find that in this recipe. Try asking about sugar, milk, coffee or ice.", pause: "pause" },
+      de: { ask: "Erlaube das Mikrofon, wenn dein Handy fragt.", on: 'Ich höre zu. Sag <b>weiter</b>, <b>zurück</b>, <b>wiederholen</b> oder <b>Pause</b>. Oder nenne ein Getränk, oder frag „wie viel Zucker?“', heard: "Gehört", no: "Das Mikrofon ist blockiert. Erlaube es für diese Seite in den Browser-Einstellungen und tippe dann wieder auf 🎤. In einer anderen App? Öffne die Seite stattdessen in Chrome oder Safari.", nomic: "Kein Mikrofon gefunden.", net: "Sprachbefehle brauchen eine Internetverbindung.", next: "weiter", back: "zurück", repeat: "wiederholen", mean: "Meintest du <b>{d}</b>?", yes: "Ja, öffnen", nob: "Nein", none: "Dieses Getränk braucht das nicht.", qa: "Deine Frage", nodata: "Das steht nicht in diesem Rezept. Frag nach Zucker, Milch, Kaffee oder Eis.", pause: "Pause" },
+      fr: { ask: "Autorise le micro quand ton téléphone le demande.", on: 'J’écoute. Dis <b>suivant</b>, <b>retour</b>, <b>répète</b> ou <b>pause</b>. Ou dis le nom d’une boisson, ou demande « combien de sucre ? »', heard: "Entendu", no: "Le micro est bloqué. Autorise-le pour ce site dans les réglages du navigateur, puis touche 🎤 à nouveau. Dans une autre app ? Ouvre plutôt le site dans Chrome ou Safari.", nomic: "Aucun micro trouvé.", net: "Les commandes vocales ont besoin d’une connexion internet.", next: "suivant", back: "retour", repeat: "répète", mean: "Tu voulais dire <b>{d}</b> ?", yes: "Oui, ouvrir", nob: "Non", none: "Cette boisson n’en utilise pas.", qa: "Ta question", nodata: "Je ne trouve pas ça dans cette recette. Demande le sucre, le lait, le café ou la glace.", pause: "pause" }
     };
     const T = () => TXT[LANG()];
     // Words for each command in all three languages (accents removed), so "weiter" works even on an English phone.
@@ -2602,9 +2603,9 @@ const SIM = (() => {
       if (b1.sc >= .99 && (!b2 || b2.sc < .99)) openDrink(b1.n); else if (b1.sc >= .5) ask(b1.n);
     }
     let rec = null, want = false, fails = 0, handled = new Set(), heardT = 0;
-    function show(html, heard) { hint.hidden = false; hint.innerHTML = html; hint.classList.toggle("heard", !!heard); clearTimeout(heardT); if (heard) heardT = setTimeout(() => { if (want) show(T().on); }, 1600); }
+    function show(html, heard) { hint.hidden = false; hint.innerHTML = html; hint.classList.remove("err"); hint.classList.toggle("heard", !!heard); clearTimeout(heardT); if (heard) heardT = setTimeout(() => { if (want) show(T().on); }, 1600); }
     function paint() { btn.setAttribute("aria-pressed", want); btn.textContent = want ? "🎤 Listening" : "🎤 Voice"; }
-    function off(msg) { want = false; paint(); if (rec) { try { rec.abort(); } catch (e) {} rec = null; } if (msg) show(msg); else hint.hidden = true; }
+    function off(msg) { want = false; paint(); if (rec) { try { rec.abort(); } catch (e) {} rec = null; } if (msg) { show(msg); hint.classList.add("err"); if (hint.scrollIntoView) hint.scrollIntoView({ block: "nearest", behavior: "smooth" }); } else hint.hidden = true; }
     function start() {
       if (!want) return;
       rec = new SR(); rec.lang = { en: "en-US", de: "de-DE", fr: "fr-FR" }[LANG()]; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 3;
