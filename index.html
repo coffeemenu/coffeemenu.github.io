@@ -72,28 +72,28 @@ header a{color:#E3B26B}
 .shx{min-height:46px;padding:0 20px;border-radius:999px;border:0;background:var(--acc);color:#fff;font:800 16px Rubik,sans-serif;cursor:pointer}
 .shsub{color:var(--soft);font-weight:700;margin:8px 0 12px}
 .sheet .msw{margin-top:16px}
+.sheet .pstep{margin:20px 2px 0}.sheet .pstep+.msw{margin-top:8px}
 .scrim{position:fixed;inset:0;z-index:41;background:rgb(0 0 0/.45)}
-.drawer{position:fixed;top:0;left:0;bottom:0;z-index:42;width:min(84vw,330px);background:#1E130C;color:#F3DDB5;padding:14px;box-shadow:6px 0 24px rgb(0 0 0/.4);overflow:auto}
+.drawer{position:fixed;top:0;left:0;bottom:0;z-index:42;width:min(84vw,330px);background:light-dark(#FBF7F0,#1E130C);color:light-dark(#2A1C14,#F3DDB5);padding:14px;box-shadow:6px 0 24px rgb(0 0 0/.4);overflow:auto}
 .dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font:800 20px Rubik,sans-serif}
-.dh button{width:44px;height:44px;border-radius:12px;border:1.5px solid rgb(243 221 181/.4);background:transparent;color:inherit;font-size:18px;cursor:pointer}
+.dh button{width:44px;height:44px;border-radius:12px;border:1.5px solid light-dark(rgb(42 28 20/.35),rgb(243 221 181/.4));background:transparent;color:inherit;font-size:18px;cursor:pointer}
 .drawer{display:flex;flex-direction:column;gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom))}.drawer[hidden]{display:none}
 .drawer .dh{margin:0}
-.dsec{margin:2px 4px -4px;font:800 12px Rubik,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#E3B26B}
-.dlist{border:1.5px solid rgb(227 178 107/.45);border-radius:14px;background:rgb(255 255 255/.04);overflow:hidden}
+.dsec{margin:2px 4px -4px;font:800 12px Rubik,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+.dlist{border:1.5px solid light-dark(#E6DACB,rgb(227 178 107/.45));border-radius:14px;background:light-dark(#FFFDF9,rgb(255 255 255/.04));overflow:hidden}
 .ditem{display:flex;gap:10px;align-items:center;width:100%;height:54px;padding:0 10px 0 12px;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer;font:inherit}
-.dlist .ditem+.ditem{border-top:1px solid rgb(227 178 107/.22)}
-.ditem:hover,.ditem:focus-visible{background:rgb(227 178 107/.12)}.ditem:focus-visible{outline:2px solid #E3B26B;outline-offset:-2px}
+.dlist .ditem+.ditem{border-top:1px solid light-dark(#EFE5D8,rgb(227 178 107/.22))}
+.ditem:hover,.ditem:focus-visible{background:light-dark(rgb(154 84 20/.07),rgb(227 178 107/.12))}.ditem:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+a.ditem{text-decoration:none}
+.dpanel{display:flex;flex-direction:column;gap:10px}.dpanel[hidden]{display:none}
+.dh .dback{width:auto;border:0;padding:0 8px 0 0;font:800 28px/1 Rubik,sans-serif;color:var(--acc)}.dh .dback+b{flex:1}
 .ditem .di{flex:none;width:28px;text-align:center;font-size:22px;line-height:1}
 .ditem .dt{flex:1;overflow:hidden}
 .ditem b{display:block;font:800 15.5px/1.2 Rubik,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ditem small{display:block;opacity:.75;font-size:12.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ditem .chev{flex:none;opacity:.5;font:700 20px Rubik,sans-serif}
 .dbadge{flex:none;padding:3px 9px;border-radius:99px;background:#ff7a59;color:#1E130C;font:800 12px Rubik,sans-serif}
-.dgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.dtile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:72px;padding:6px 4px;border:1.5px solid rgb(227 178 107/.45);border-radius:14px;background:rgb(255 255 255/.04);color:inherit;text-align:center;text-decoration:none;cursor:pointer;font:700 12.5px/1.15 Rubik,sans-serif}
-.dtile:hover,.dtile:focus-visible{background:rgb(227 178 107/.12)}.dtile:focus-visible{outline:2px solid #E3B26B;outline-offset:2px}
-.dtile .di{font-size:22px;line-height:1}
-@media (max-height:660px){.drawer{gap:8px}.ditem{height:48px}.dtile{height:62px}.dtile .di{font-size:20px}.dh button{height:40px!important}}
+@media (max-height:660px){.drawer,.dpanel{gap:8px}.ditem{height:48px}.dh button{height:40px!important}}
 #q:focus{outline:3px solid #E3B26B;outline-offset:2px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .chips button{font:600 15px "Nunito Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #E3B26B;background:transparent;color:#F3DDB5;cursor:pointer}
@@ -102,25 +102,32 @@ header a{color:#E3B26B}
 <div class="topbar"><button type="button" id="menubtn" aria-label="Menu" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span class="mdot" id="mdot" hidden></span></button><input id="q" type="search" placeholder="Search drinks or ingredients" aria-label="Search drinks or ingredients" autocomplete="off"><button type="button" id="filtbtn" aria-label="Filter drinks" aria-expanded="false" aria-controls="filtpop"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 5h16l-6.2 7.4V19l-3.6-1.8v-4.8z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span class="fdot" id="fdot" hidden></span></button></div>
 <div class="filtpop" id="filtpop" hidden><div class="fph"><b>Filter</b><span id="fcur"></span></div><div class="chips" id="chips"></div></div>
 <div class="scrim" id="scrim" hidden></div>
-<nav class="drawer" id="drawer" aria-label="Menu" hidden><div class="dh"><b>Menu</b><button type="button" id="menux" aria-label="Close menu">✕</button></div>
+<nav class="drawer" id="drawer" aria-label="Menu" hidden>
+<div class="dpanel" id="dmain"><div class="dh"><b>Menu</b><button type="button" id="menux" aria-label="Close menu">✕</button></div>
 <p class="dsec" id="dsec-k">My kitchen</p>
 <div class="dlist" role="group" aria-labelledby="dsec-k">
-<button type="button" class="ditem" data-sheet="sh-pantry"><span class="di">🧺</span><span class="dt"><b>My ingredients</b><small id="dhave">Tick what you have at home</small></span><span class="chev" aria-hidden="true">›</span></button>
-<button type="button" class="ditem" data-sheet="sh-milk"><span class="di">🥛</span><span class="dt"><b>Make every drink with</b><small id="dmilk">Pick one milk for all recipes</small></span><span class="chev" aria-hidden="true">›</span></button>
-<button type="button" class="ditem" data-sheet="sh-units"><span class="di">🌍</span><span class="dt"><b>Units &amp; region</b><small id="dunits">United States · oz</small></span><span class="chev" aria-hidden="true">›</span></button>
+<button type="button" class="ditem" data-sheet="sh-pantry"><span class="di">🧺</span><span class="dt"><b>My ingredients &amp; milk</b><small id="dhave">Your milk and what you have at home</small></span><span class="chev" aria-hidden="true">›</span></button>
 <button type="button" class="ditem" id="cleanbtn"><span class="di">🧽</span><span class="dt"><b>Cleaning &amp; care</b><small id="cleansub">Schedule and how-to guides</small></span><span class="dbadge" id="dbadge" hidden>Due</span><span class="chev" aria-hidden="true">›</span></button>
+</div>
+<div class="dlist">
+<button type="button" class="ditem" data-sheet="sh-help"><span class="di">💬</span><span class="dt"><b>Help</b><small>Ask about any drink</small></span><span class="chev" aria-hidden="true">›</span></button>
+<button type="button" class="ditem dgo" id="dsetbtn" aria-controls="dset"><span class="di">⚙️</span><span class="dt"><b>Settings</b><small>Units, look, app &amp; more</small></span><span class="chev" aria-hidden="true">›</span></button>
+</div></div>
+<div class="dpanel" id="dset" hidden><div class="dh"><button type="button" class="dback" id="dsetback" aria-label="Back to menu">‹</button><b>Settings</b><button type="button" id="dsetx" aria-label="Close menu">✕</button></div>
+<p class="dsec" id="dsec-s">Setup</p>
+<div class="dlist" role="group" aria-labelledby="dsec-s">
+<button type="button" class="ditem" data-sheet="sh-units"><span class="di">🌍</span><span class="dt"><b>Units &amp; region</b><small id="dunits">United States · oz</small></span><span class="chev" aria-hidden="true">›</span></button>
 <button type="button" class="ditem" id="cmitem"><span class="di">📺</span><span class="dt"><b>Counter mode</b><small>Big buttons for a tablet or phone</small></span><span class="chev" aria-hidden="true">›</span></button>
 </div>
+<div class="dtheme" role="group" aria-labelledby="th-l"><p class="dsec" id="th-l">🌗 Appearance</p><span class="tseg" id="tseg"><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button><button type="button" data-th="auto">Auto</button></span></div>
 <p class="dsec" id="dsec-m">More</p>
-<div class="dgrid" role="group" aria-labelledby="dsec-m">
-<button type="button" class="ditem dtile" data-sheet="sh-install"><span class="di">📲</span>Install app</button>
-<button type="button" class="ditem dtile" data-sheet="sh-qr"><span class="di">📱</span>QR code</button>
-<button type="button" class="ditem dtile" data-sheet="sh-help"><span class="di">💬</span>Help</button>
-<button type="button" class="ditem dtile" data-sheet="sh-sug"><span class="di">➕</span>Suggest a drink</button>
-<button type="button" class="ditem dtile" data-sheet="sh-rate"><span class="di">⭐</span>Rate this site</button>
-<a class="ditem dtile" href="https://coffeemenu.github.io/privacy.html" target="_blank" rel="noopener"><span class="di">🔒</span>Privacy</a>
-</div>
-<div class="dtheme" role="group" aria-labelledby="th-l"><p class="dsec" id="th-l">🌗 Appearance</p><span class="tseg" id="tseg"><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button><button type="button" data-th="auto">Match phone</button></span></div>
+<div class="dlist" role="group" aria-labelledby="dsec-m">
+<button type="button" class="ditem" data-sheet="sh-install"><span class="di">📲</span><span class="dt"><b>Install app</b></span><span class="chev" aria-hidden="true">›</span></button>
+<button type="button" class="ditem" data-sheet="sh-qr"><span class="di">📱</span><span class="dt"><b>QR code</b></span><span class="chev" aria-hidden="true">›</span></button>
+<button type="button" class="ditem" data-sheet="sh-sug"><span class="di">➕</span><span class="dt"><b>Suggest a drink</b></span><span class="chev" aria-hidden="true">›</span></button>
+<button type="button" class="ditem" data-sheet="sh-rate"><span class="di">⭐</span><span class="dt"><b>Rate this site</b></span><span class="chev" aria-hidden="true">›</span></button>
+<a class="ditem" href="https://coffeemenu.github.io/privacy.html" target="_blank" rel="noopener"><span class="di">🔒</span><span class="dt"><b>Privacy</b></span><span class="chev" aria-hidden="true">›</span></a>
+</div></div>
 </nav>
 <style>
 /* Counter mode: a full-screen launcher for a phone or tablet kept by the machine. */
@@ -225,8 +232,7 @@ main{padding:16px}
 .note{font-size:13px;color:var(--soft);margin:8px 0 0}
 </style>
 <main><div class="wrap">
-<div class="sheet" id="sh-pantry" role="dialog" aria-modal="true" aria-labelledby="shp-t" hidden><div class="shw"><div class="shh"><h2 id="shp-t">🧺 My ingredients</h2><button type="button" class="shx">Done</button></div><p class="shsub" id="have"></p><div class="homebox" id="homebox"></div><div class="pin" id="pin"></div></div></div>
-<div class="sheet" id="sh-milk" role="dialog" aria-modal="true" aria-labelledby="shm-t" hidden><div class="shw"><div class="shh"><h2 id="shm-t">🥛 Make every drink with</h2><button type="button" class="shx">Done</button></div><div class="msw"><label for="mk">Milk for all recipes</label><select id="mk"></select><p id="mtip"></p></div></div></div>
+<div class="sheet" id="sh-pantry" role="dialog" aria-modal="true" aria-labelledby="shp-t" hidden><div class="shw"><div class="shh"><h2 id="shp-t">🧺 My ingredients &amp; milk</h2><button type="button" class="shx">Done</button></div><p class="dsec pstep">1 · Your milk</p><div class="msw"><label for="mk">We use it in every recipe</label><select id="mk"></select><p id="mtip"></p></div><p class="dsec pstep">2 · What else you have</p><p class="shsub" id="have"></p><div class="homebox" id="homebox"></div><div class="pin" id="pin"></div></div></div>
 <div class="sheet" id="sh-qr" role="dialog" aria-modal="true" aria-labelledby="shq-t" hidden><div class="shw"><div class="shh"><h2 id="shq-t">📱 QR code</h2><button type="button" class="shx">Close</button></div>
 <p class="shsub qrhide">Print it and stick it on the coffee machine. Anyone who scans it with their phone camera opens this coffee menu.</p>
 <div class="qrmode qrhide" role="radiogroup" aria-label="Which QR code"><button type="button" role="radio" data-m="kitchen" aria-checked="true">🏠 My kitchen<small>Shows what you have at home</small></button><button type="button" role="radio" data-m="plain" aria-checked="false">🌐 Plain link<small>Fresh menu for anyone</small></button></div>
@@ -422,8 +428,8 @@ header .kick{color:light-dark(#8A3D12,#E3B26B)!important}
 .rdy button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:light-dark(#FFFFFF,#1C1411)}
 .dtheme{margin-top:2px}
 .tseg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
-.tseg button{min-height:44px;line-height:1.1;padding:0 6px;border-radius:12px;border:1.5px solid rgb(227 178 107/.45);background:transparent;color:inherit;font:700 14px Rubik,sans-serif;cursor:pointer}
-.tseg button[aria-pressed=true]{background:#E3B26B;color:#1E130C;border-color:#E3B26B}
+.tseg button{min-height:44px;line-height:1.1;padding:0 6px;border-radius:12px;border:1.5px solid light-dark(#E6DACB,rgb(227 178 107/.45));background:light-dark(#FFFDF9,transparent);color:inherit;font:700 14px Rubik,sans-serif;cursor:pointer}
+.tseg button[aria-pressed=true]{background:var(--acc);color:light-dark(#FFFFFF,#1E130C);border-color:var(--acc)}
 </style>
 <section class="cats" aria-labelledby="cats-t"><h2 id="cats-t">Browse by type</h2><div class="cgrid" id="cgrid"></div></section>
 <div class="rdy" id="rdy" hidden></div><p id="count" aria-live="polite"></p><div id="list"></div>
@@ -448,7 +454,7 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:24px 16px 40px
 <h2>Machine guide</h2>
 <details class="g" open><summary>The Ninja in 10 steps</summary><div class="gi"><ol><li><b>Get ready.</b> Fill the water tank, put beans in the hopper, press power.</li><li><b>Pick your drink.</b> Press espresso or coffee, then turn the big dial to the style and size on the recipe page.</li><li><b>Set the grind.</b> Espresso only: turn the grind until “current” matches “recommended”.</li><li><b>Grind.</b> Right basket in the portafilter, slide it into the grind cradle, press start grind.</li><li><b>Tamp twice.</b> Pull the tamping lever down hard until it stops. Do it twice.</li><li><b>Lock in.</b> Portafilter in at “insert”, turn right to “lock”.</li><li><b>Brew.</b> Cup under the spout, press start brew. Coffee drinks skip steps 3–6.</li><li><b>Froth.</b> Cold milk in the jug, set milk type, turn to the froth icon, press start froth.</li><li><b>Clean up.</b> Knock out the puck, rinse the portafilter, wipe the wand, press purge.</li><li><b>Fix the taste.</b> Sour or watery shot: grind 1 finer. Bitter or slow: grind 1 coarser.</li></ol></div></details>
 <details class="g"><summary>Your Ninja's symbols</summary><div class="gi"><div class="syms"><div class="sym"><svg viewBox="0 0 48 48" width="56" height="56" aria-label="grind symbol"><circle cx="24" cy="24" r="21" stroke="#2F5FA8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="24" cy="24" rx="8" ry="11" stroke="#2F5FA8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="rotate(25 24 24)"/><path d="M21 15 Q27 24 21 33" stroke="#2F5FA8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="rotate(25 24 24)"/></svg><div><b>grind</b><br>Grinds the beans into the portafilter</div></div><div class="sym"><svg viewBox="0 0 48 48" width="56" height="56" aria-label="espresso symbol"><circle cx="24" cy="24" r="21" stroke="#2F5FA8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 19 H29 V28 Q29 32 25 32 H19 Q15 32 15 28 Z" stroke="#2F5FA8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 21 Q34 21 34 25 Q34 29 29 28" stroke="#2F5FA8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>espresso</b><br>Espresso drinks: lattes, mochas, Americano</div></div><div class="sym"><svg viewBox="0 0 48 48" width="56" height="56" aria-label="coffee symbol"><circle cx="24" cy="24" r="21" stroke="#2F5FA8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 21 H29 V30 Q29 34 25 34 H19 Q15 34 15 30 Z" stroke="#2F5FA8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 23 Q34 23 34 27 Q34 31 29 30" stroke="#2F5FA8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 10 V17 M19 14 L22 17 L25 14" stroke="#2F5FA8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>coffee</b><br>Drip coffee, over ice and cold brew</div></div><div class="sym"><svg viewBox="0 0 48 48" width="56" height="56" aria-label="froth symbol"><circle cx="24" cy="24" r="21" stroke="#2F5FA8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 14 H30 L28 34 H19 Z" stroke="#2F5FA8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 17 Q35 17 35 22 Q35 27 29 27" stroke="#2F5FA8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 14 L14 12" stroke="#2F5FA8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>froth</b><br>Frothing milk in the jug</div></div><div class="sym"><svg viewBox="0 0 48 48" width="56" height="56" aria-label="steamed symbol"><path d="M12 18 H32 V34 Q32 39 27 39 H17 Q12 39 12 34 Z" stroke="#2F5FA8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 22 Q38 22 38 28 Q38 34 32 33" stroke="#2F5FA8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 13 H32" stroke="#2F5FA8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>1st icon · steamed milk</b><br>Cup with a thin line: hot milk, almost no foam (lattes, mochas)</div></div><div class="sym"><svg viewBox="0 0 48 48" width="56" height="56" aria-label="thin froth symbol"><path d="M12 18 H32 V34 Q32 39 27 39 H17 Q12 39 12 34 Z" stroke="#2F5FA8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 22 Q38 22 38 28 Q38 34 32 33" stroke="#2F5FA8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 18 V13 H32 V18 Z" fill="#2F5FA8" stroke="#2F5FA8" stroke-width="2.4" stroke-linejoin="round"/></svg><div><b>2nd icon · thin froth</b><br>Flat foam layer (flat white, latte art)</div></div><div class="sym"><svg viewBox="0 0 48 48" width="56" height="56" aria-label="thick froth symbol"><path d="M12 18 H32 V34 Q32 39 27 39 H17 Q12 39 12 34 Z" stroke="#2F5FA8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 22 Q38 22 38 28 Q38 34 32 33" stroke="#2F5FA8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 18 V13 Q16 11 22 12 Q26 6 31 9 Q33 12 32 18 Z" fill="#2F5FA8" stroke="#2F5FA8" stroke-width="2.4" stroke-linejoin="round"/></svg><div><b>3rd icon · thick froth</b><br>Fluffy foam (cappuccino, macchiato)</div></div><div class="sym"><svg viewBox="0 0 48 48" width="56" height="56" aria-label="cold foam symbol"><path d="M16 20 H36 V36 Q36 41 31 41 H21 Q16 41 16 36 Z" stroke="#2F5FA8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M36 24 Q42 24 42 30 Q42 36 36 35" stroke="#2F5FA8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 20 V15 Q20 13 26 14 Q30 8 35 11 Q37 14 36 20 Z" fill="#2F5FA8" stroke="#2F5FA8" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 4 V16 M3 7 L13 13 M3 13 L13 7" stroke="#2F5FA8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Snowflake icon · cold foam</b><br>The only unheated setting: foam for iced drinks and cold brew</div></div></div><p class="note">Drawn to match the glowing icons on the panel. If the screen names a froth icon differently, go by the screen.</p></div></details>
-<details class="g"><summary>Which milk?</summary><div class="gi"><table><thead><tr><th>Milk</th><th>Machine milk type</th><th>Best for</th></tr></thead><tbody><tr><td><b>Whole milk</b></td><td>dairy</td><td>Hot lattes, flat white, cappuccino</td></tr><tr><td><b>2% milk</b></td><td>dairy</td><td>Everything: the best all-rounder</td></tr><tr><td><b>Skim milk</b></td><td>dairy</td><td>Cold foam (tallest foam)</td></tr><tr><td><b>Lactose-free milk</b></td><td>dairy</td><td>Everything, same as regular</td></tr><tr><td><b>Protein milk (Fairlife)</b></td><td>dairy</td><td>Iced lattes, cold foam</td></tr><tr><td><b>Oat milk (barista)</b></td><td>plant-based</td><td>Hot and iced lattes, cold foam</td></tr><tr><td><b>Almond milk</b></td><td>plant-based</td><td>Iced lattes, cold brew, frappés</td></tr><tr><td><b>Soy milk</b></td><td>plant-based</td><td>Hot lattes, cappuccino</td></tr><tr><td><b>Coconut milk (carton)</b></td><td>plant-based</td><td>Iced drinks, frappés</td></tr><tr><td><b>Vanilla milk</b></td><td>dairy</td><td>Iced vanilla latte: skip the syrup</td></tr><tr><td><b>Chocolate milk</b></td><td>dairy</td><td>Quick mocha or mocha frappé</td></tr><tr><td><b>Heavy cream + milk</b></td><td>dairy</td><td>Sweet cream cold foam</td></tr></tbody></table><p class="note">Use "Make every drink with" above to switch all recipes to your milk.</p></div></details>
+<details class="g"><summary>Which milk?</summary><div class="gi"><table><thead><tr><th>Milk</th><th>Machine milk type</th><th>Best for</th></tr></thead><tbody><tr><td><b>Whole milk</b></td><td>dairy</td><td>Hot lattes, flat white, cappuccino</td></tr><tr><td><b>2% milk</b></td><td>dairy</td><td>Everything: the best all-rounder</td></tr><tr><td><b>Skim milk</b></td><td>dairy</td><td>Cold foam (tallest foam)</td></tr><tr><td><b>Lactose-free milk</b></td><td>dairy</td><td>Everything, same as regular</td></tr><tr><td><b>Protein milk (Fairlife)</b></td><td>dairy</td><td>Iced lattes, cold foam</td></tr><tr><td><b>Oat milk (barista)</b></td><td>plant-based</td><td>Hot and iced lattes, cold foam</td></tr><tr><td><b>Almond milk</b></td><td>plant-based</td><td>Iced lattes, cold brew, frappés</td></tr><tr><td><b>Soy milk</b></td><td>plant-based</td><td>Hot lattes, cappuccino</td></tr><tr><td><b>Coconut milk (carton)</b></td><td>plant-based</td><td>Iced drinks, frappés</td></tr><tr><td><b>Vanilla milk</b></td><td>dairy</td><td>Iced vanilla latte: skip the syrup</td></tr><tr><td><b>Chocolate milk</b></td><td>dairy</td><td>Quick mocha or mocha frappé</td></tr><tr><td><b>Heavy cream + milk</b></td><td>dairy</td><td>Sweet cream cold foam</td></tr></tbody></table><p class="note">Use "Your milk" in ☰ → My ingredients &amp; milk to switch all recipes to your milk.</p></div></details>
 <details class="g"><summary>How much sweetener?</summary><div class="gi"><table><thead><tr><th>Cup size</th><th>Splenda or stevia packets: light / regular / sweet</th><th>Sugar (regular)</th></tr></thead><tbody><tr><td><b>Small · 8 oz</b></td><td>½ / 1 / 1½</td><td>2 tsp</td></tr><tr><td><b>Medium · 12 oz</b></td><td>1 / 1½ / 2</td><td>3 tsp</td></tr><tr><td><b>Large · 16 oz</b></td><td>1 / 2 / 3</td><td>4 tsp</td></tr><tr><td><b>Extra large · 24 oz</b></td><td>1½ / 3 / 4</td><td>6 tsp</td></tr></tbody></table>
 <ul style="margin-top:10px"><li>1 packet = the sweetness of 2 tsp sugar.</li><li>Drinks with syrup or sauce are already sweet: taste first.</li><li>Stir sweetener into the hot shot or hot coffee.</li></ul></div></details>
 <details class="g"><summary>Shopping list</summary><div class="gi"><ul><li><b>Milk and ice</b>: every time</li><li><b>Blender</b>: all frappés</li><li><b>Torani peppermint syrup</b>: 4 holiday drinks</li><li><b>Whipped cream</b>: frappés, mochas</li><li><b>Biscoff cookie butter</b>: Cookie Butter drinks</li><li><b>Cocoa powder</b>: Tiramisu drinks</li><li><b>Matcha powder (latte grade)</b>: all matcha drinks</li><li><b>Pistachio cream spread</b>: Dubai chocolate, pistachio</li><li><b>Kataifi or crushed pistachios</b>: Dubai toppings</li><li><b>Protein milk (Fairlife)</b>: Caramel Protein Latte</li></ul></div></details>
@@ -863,7 +869,7 @@ function drawMilk(){
   const opt = (k) => `<option value="${k}" ${k===mk?"selected":""}>${esc(MK[k][0][0].toUpperCase()+MK[k][0].slice(1))}${have.has(k)?" ✓":""}</option>`;
   const ticked = MILKIDS.filter(k => have.has(k)), rest = MILKIDS.filter(k => !have.has(k));
   $("mk").innerHTML = `<option value="" ${mk?"":"selected"}>Any milk (recipes as written)</option>` + (ticked.length?`<optgroup label="Milks you have">${ticked.map(opt).join("")}</optgroup>`:"") + `<optgroup label="Other milks">${rest.map(opt).join("")}</optgroup>`;
-  $("mtip").textContent = mk ? MK[mk][2] + (have.has(mk) ? "" : " Tick it under ☰ → My ingredients when you have it.") : "Pick a milk to switch all the recipes to it, with machine settings and tips.";
+  $("mtip").textContent = mk ? MK[mk][2] + (have.has(mk) ? "" : " Tick it in the list below when you have it.") : "Pick a milk to switch all the recipes to it, with machine settings and tips.";
 }
 function drawChips(){ chips.innerHTML = F.map(([k,l]) => `<button type="button" data-k="${k}" aria-pressed="${k===f}">${l}</button>`).join("") }
 // ---- size customising: only for drinks whose whole recipe scales cleanly
@@ -946,7 +952,7 @@ function draw(){
   <h3>Ingredients</h3><ul>${d.i.map(x=>`<li>${esc(sw(x))}</li>`).join("")}</ul>
   <h3>Steps</h3><ol>${d.s.map(x=>`<li>${esc(sw(x))}</li>`).join("")}</ol>
   <p class="sw"><b>Sweetener:</b> ${esc(d.sw)}</p></div></details>`}).join("")
-   : `<p class="none">${f === "can" ? "Nothing yet with what you've ticked. Open ☰ → My ingredients and tick what you have." : "No drinks match. Try another word, like latte or caramel."}</p>`
+   : `<p class="none">${f === "can" ? "Nothing yet with what you've ticked. Open ☰ → My ingredients &amp; milk and tick what you have." : "No drinks match. Try another word, like latte or caramel."}</p>`
   list.insertAdjacentHTML("beforeend", `<button type="button" class="sugcta">➕ Don't see your drink? Suggest it</button>`);
   if (window.DR) DR.paint();
   drawCats();
@@ -998,15 +1004,19 @@ q.addEventListener("input", draw);
   document.querySelectorAll("[data-sheet]").forEach(b => b.addEventListener("click", () => openS(b.dataset.sheet)));
   document.querySelectorAll(".sheet .shx").forEach(b => b.addEventListener("click", () => closeS(b.closest(".sheet"))));
   document.addEventListener("keydown", e => { if (e.key !== "Escape") return; const s = [...document.querySelectorAll(".sheet")].find(x => !x.hidden); if (s) closeS(s); });
-  const sync = () => { const h = $("have"), dh = $("dhave"); if (h && dh) dh.textContent = h.textContent || "Tick what you have at home"; const sel = $("mk"); if (sel && $("dmilk")) $("dmilk").textContent = sel.value ? "Using: " + sel.options[sel.selectedIndex].text : "Recipes as written"; };
+  const sync = () => { const h = $("have"), dh = $("dhave"), sel = $("mk"); if (!h || !dh) return; const m = sel && sel.value ? sel.options[sel.selectedIndex].text.replace(/ ✓$/, "") : ""; const t = h.textContent || "", n = t.match(/you can make (\d+)/); dh.textContent = m || n ? (m ? m + " · " : "") + (n ? n[1] + " drinks ready" : t) : "Your milk and what you have at home"; };
   new MutationObserver(sync).observe($("have"), { childList: true, characterData: true, subtree: true }); $("mk").addEventListener("change", sync); setTimeout(sync, 0);
 })();
 (() => { const dr = $("drawer"), sc = $("scrim"), mb = $("menubtn");
-  const openM = () => { dr.hidden = false; dr.scrollTop = 0; sc.hidden = false; mb.setAttribute("aria-expanded", "true"); $("menux").focus(); };
+  const openM = () => { $("dmain").hidden = false; $("dset").hidden = true; dr.hidden = false; dr.scrollTop = 0; sc.hidden = false; mb.setAttribute("aria-expanded", "true"); $("menux").focus(); };
   const closeM = () => { dr.hidden = true; sc.hidden = true; mb.setAttribute("aria-expanded", "false"); };
   mb.addEventListener("click", openM); $("menux").addEventListener("click", () => { closeM(); mb.focus(); }); sc.addEventListener("click", closeM);
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !dr.hidden) { closeM(); mb.focus(); } });
-  dr.addEventListener("click", e => { if (e.target.closest(".ditem")) closeM(); });
+  const main = $("dmain"), set = $("dset");
+  const panel = toSet => { main.hidden = toSet; set.hidden = !toSet; dr.scrollTop = 0; $("dsetbtn").setAttribute("aria-expanded", String(toSet)); (toSet ? $("dsetback") : $("dsetbtn")).focus(); };
+  $("dsetbtn").addEventListener("click", () => panel(true)); $("dsetback").addEventListener("click", () => panel(false));
+  $("dsetx").addEventListener("click", () => { closeM(); mb.focus(); });
+  dr.addEventListener("click", e => { const it = e.target.closest(".ditem"); if (it && !it.classList.contains("dgo")) closeM(); });
 })();
 (() => {
   const T = $("tour"), hole = $("thole"), card = $("tcard");
@@ -1019,7 +1029,7 @@ q.addEventListener("input", draw);
     { el: () => first() && first().querySelector("summary"), t: "Open a drink", x: "Tap any drink to see its machine settings, ingredients and steps." },
     { el: () => { const d = first(); if (d && !d.open) d.open = true; return d && d.querySelector(".start"); }, t: "Make it step by step", x: "Pick a size and shots, then tap ▶ Start. The 3D Ninja walks you through it in order: fit the basket, grind, tamp twice, lock into the brew head, set the SIZE and brew, then froth the milk. Voice is optional. ✨ Glass view shows how the drink should look." },
     { el: () => { const d = first(); return d && d.querySelector(".hbtn"); }, t: "Ask about a drink", x: "Not sure about a step? Tap ❓ Ask about this drink, or the ? next to Style and Froth. Help answers beginner questions, like why an iced drink uses a hot shot." },
-    { t: "📲 Use it like an app", x: "Add Home Coffee Bar to your home screen from ☰ → Install the app. It opens full screen and works even without internet." },
+    { t: "📲 Use it like an app", x: "Add Home Coffee Bar to your home screen from ☰ → Settings → Install app. It opens full screen and works even without internet." },
     { t: "You're all set ☕", x: "You can replay this tour any time from ☰ → Help." }
   ];
   let i = 0;
@@ -1141,10 +1151,10 @@ q.addEventListener("input", draw);
 
     { id: "milk", min: 1, kw: [/\b(milk|oat|almond|soy|lactose|fairlife|coconut|cashew|dairy|plant|milch|hafer|mandel|soja|laktose|kokos|lait|avoine|amande|vegetal)/, /\bbest\b|am besten|meilleur|which milk|welche milch|quel lait/],
       q: { en: "Which milk works best?", de: "Welche Milch passt am besten?", fr: "Quel lait choisir ?" },
-      a: { en: () => `Any milk works. Some foam better:<ul><li><b>2%</b>: the all-rounder, and the usual café default.</li><li><b>Whole</b>: the richest lattes and great foam.</li><li><b>Skim</b>: the tallest cold foam, but a thinner latte.</li><li><b>Barista oat</b>: the best plant milk for foam.</li><li><b>Almond, coconut</b>: thin foam, best iced.</li></ul>Set the machine's <b>milk type</b> to dairy or plant-based to match. To switch every recipe at once, open <b>☰ → Make every drink with</b>.`,
-           de: () => `Jede Milch funktioniert. Manche schäumen besser:<ul><li><b>Fettarme Milch (2 %)</b>: der Allrounder und Café-Standard.</li><li><b>Vollmilch</b>: die cremigsten Lattes und toller Schaum.</li><li><b>Magermilch</b>: der höchste Cold Foam, aber ein dünnerer Latte.</li><li><b>Barista-Hafer</b>: die beste Pflanzenmilch zum Schäumen.</li><li><b>Mandel, Kokos</b>: dünner Schaum, am besten für Eisgetränke.</li></ul>Stell den <b>Milchtyp</b> an der Maschine passend ein (dairy oder plant-based). Um alle Rezepte auf einmal umzustellen, öffne <b>☰ → Alle Getränke mit</b>.`,
-           fr: () => `Tous les laits fonctionnent. Certains moussent mieux :<ul><li><b>Demi-écrémé</b> : le polyvalent, standard des cafés.</li><li><b>Entier</b> : les lattes les plus riches et une belle mousse.</li><li><b>Écrémé</b> : la cold foam la plus haute, mais un latte plus léger.</li><li><b>Avoine barista</b> : le meilleur lait végétal pour la mousse.</li><li><b>Amande, coco</b> : mousse fine, mieux en version glacée.</li></ul>Réglez le <b>type de lait</b> de la machine (dairy ou plant-based) selon votre lait. Pour changer toutes les recettes d'un coup, ouvrez <b>☰ → Toutes les boissons avec</b>.` },
-      act: () => act(ui("milkb"), () => openSheet("sh-milk")),
+      a: { en: () => `Any milk works. Some foam better:<ul><li><b>2%</b>: the all-rounder, and the usual café default.</li><li><b>Whole</b>: the richest lattes and great foam.</li><li><b>Skim</b>: the tallest cold foam, but a thinner latte.</li><li><b>Barista oat</b>: the best plant milk for foam.</li><li><b>Almond, coconut</b>: thin foam, best iced.</li></ul>Set the machine's <b>milk type</b> to dairy or plant-based to match. To switch every recipe at once, open <b>☰ → My ingredients & milk</b>.`,
+           de: () => `Jede Milch funktioniert. Manche schäumen besser:<ul><li><b>Fettarme Milch (2 %)</b>: der Allrounder und Café-Standard.</li><li><b>Vollmilch</b>: die cremigsten Lattes und toller Schaum.</li><li><b>Magermilch</b>: der höchste Cold Foam, aber ein dünnerer Latte.</li><li><b>Barista-Hafer</b>: die beste Pflanzenmilch zum Schäumen.</li><li><b>Mandel, Kokos</b>: dünner Schaum, am besten für Eisgetränke.</li></ul>Stell den <b>Milchtyp</b> an der Maschine passend ein (dairy oder plant-based). Um alle Rezepte auf einmal umzustellen, öffne <b>☰ → Meine Zutaten & Milch</b>.`,
+           fr: () => `Tous les laits fonctionnent. Certains moussent mieux :<ul><li><b>Demi-écrémé</b> : le polyvalent, standard des cafés.</li><li><b>Entier</b> : les lattes les plus riches et une belle mousse.</li><li><b>Écrémé</b> : la cold foam la plus haute, mais un latte plus léger.</li><li><b>Avoine barista</b> : le meilleur lait végétal pour la mousse.</li><li><b>Amande, coco</b> : mousse fine, mieux en version glacée.</li></ul>Réglez le <b>type de lait</b> de la machine (dairy ou plant-based) selon votre lait. Pour changer toutes les recettes d'un coup, ouvrez <b>☰ → Mes ingrédients et lait</b>.` },
+      act: () => act(ui("milkb"), () => openSheet("sh-pantry")),
       ctx: (d, l) => usesMilk(d) ? { en: `For <b>${esc(d.n)}</b>, set the milk type to <b>${mk ? MK[mk][1] : "dairy"}</b>.`, de: `Für <b>${esc(d.n)}</b> den Milchtyp auf <b>${mk ? MK[mk][1] : "dairy"}</b> stellen.`, fr: `Pour <b>${esc(d.n)}</b>, réglez le type de lait sur <b>${mk ? MK[mk][1] : "dairy"}</b>.` }[l] : "" },
 
     { id: "sweet", min: 1, kw: [/sweet|splenda|sugar|syrup|sauce|stevia|vanilla|caramel|white chocolate|torani|zucker|suss|sussstoff|sirup|sucre|sirop|edulcorant|sucrer/],
@@ -1182,7 +1192,7 @@ q.addEventListener("input", draw);
 
     // App how-tos. English wording is kept as before so the language dictionaries can translate it.
     { id: "tour", min: 1, kw: [/tour|demo|how (do i )?use (this|the) (site|page|app)|walk ?through|getting started|anleitung|wie benutze|visite|tutoriel|comment utiliser/], q: { en: "Replay the tour", de: "Tour wiederholen", fr: "Revoir la visite" }, a: { en: () => "Sure, here's the tour again." }, act: () => act("▶ Replay the tour", () => { closeHelp(); startTour(); }) },
-    { id: "pantry", min: 1, kw: [/ingredient|pantry|tick|what i have|at home|zutat|vorrat|zu hause|placard|a la maison|chez moi/], a: { en: () => "Open <b>☰ → My ingredients</b> and tick what you have at home. The list then marks each drink as <b>Can make</b> or shows what you're missing." }, act: () => act("Open My ingredients", () => openSheet("sh-pantry")) },
+    { id: "pantry", min: 1, kw: [/ingredient|pantry|tick|what i have|at home|zutat|vorrat|zu hause|placard|a la maison|chez moi/], a: { en: () => "Open <b>☰ → My ingredients & milk</b> and tick what you have at home. The list then marks each drink as <b>Can make</b> or shows what you're missing." }, act: () => act("Open My ingredients", () => openSheet("sh-pantry")) },
     { id: "filter", min: 1, kw: [/filter|frapp|matcha|dubai|only (hot|iced)|holiday|season|christmas|december|filtre|saison|noel|weihnacht/], a: { en: () => "Tap the <b>filter button</b> next to search. Choose <b>I can make</b>, All, 🎄 Holiday (in season), Hot, Iced & cold, Frappés, or Matcha & Dubai." }, act: () => act("Open the filter", () => { closeHelp(); scrollTo(0, 0); openF(); }) },
     { id: "search", min: 1, kw: [/search|find a drink|suche|finden|cherch|recherche/], a: { en: () => "Type in the search box at the top: a drink name (latte, cold brew) or an ingredient (caramel, oat milk)." } },
     { id: "size", min: 1, kw: [/\bsize|\boz\b|ounce|bigger|smaller|\bcup\b|grosse|grosser|kleiner|taille|plus grand|plus petit/], a: { en: () => "Open a drink and use the <b>Size</b> buttons. The green <b>Recommended</b> label marks the size the recipe was made for. Changing size updates milk, syrup and ice amounts." } },
@@ -1190,7 +1200,7 @@ q.addEventListener("input", draw);
     { id: "sound", min: 1, kw: [/sound|voice|audio|speak|mute|stimme|stumm|\bton\b|voix|muet|\bson\b/], a: { en: () => "In barista mode, tap the <b>🔊 sound</b> button to turn the voice and machine sounds on or off. Your choice is remembered." } },
     { id: "glass", min: 1, kw: [/glass view|look like|latte art|aussehen|a quoi ressemble/], a: { en: () => "Open a drink and tap <b>✨ Glass view</b> to see how the finished drink should look, layers and latte art included." } },
     { id: "suggest", min: 1, kw: [/suggest|new drink|add a drink|missing drink|request|recommend a drink|vorschlag|neues getrank|suggerer|nouvelle boisson/], q: { en: "Suggest a new drink", de: "Getränk vorschlagen", fr: "Suggérer une boisson" }, a: { en: () => "Know a drink that isn't here? Send it in and we'll add the recipe." }, act: () => act("➕ Suggest a drink", () => { closeHelp(); openSuggest(); }) },
-    { id: "rate", min: 1, kw: [/\brate\b|rating|review|feedback|stars?\b|bewert|sterne|noter|etoile|avis/], a: { en: () => "Thanks for wanting to rate us! Open <b>☰ → ⭐ Rate this site</b>. It takes a few seconds." }, act: () => act("⭐ Rate this site", () => { closeHelp(); const s = $("sh-rate"); s.hidden = false; document.body.style.overflow = "hidden"; s.querySelector(".shx").focus(); }) },
+    { id: "rate", min: 1, kw: [/\brate\b|rating|review|feedback|stars?\b|bewert|sterne|noter|etoile|avis/], a: { en: () => "Thanks for wanting to rate us! Open <b>☰ → Settings → ⭐ Rate this site</b>. It takes a few seconds." }, act: () => act("⭐ Rate this site", () => { closeHelp(); const s = $("sh-rate"); s.hidden = false; document.body.style.overflow = "hidden"; s.querySelector(".shx").focus(); }) },
     { id: "iced", min: 1, kw: [/\b(ice|iced|cold|eis|kalt|glace|froid)\b/], a: { en: () => "For iced drinks, fill a big glass with ice first, then follow the recipe steps. Most use a hot shot that the ice chills; a few use the cold-pressed style. Open the filter and choose <b>Iced & cold</b> to see them all." } }
   ];
   const BY = Object.fromEntries(T.map(t => [t.id, t]));
@@ -1259,7 +1269,7 @@ q.addEventListener("input", draw);
 (() => {
   const K = "cf-notice-reco"; try { if (localStorage.getItem(K)) return; } catch (e) { return; }
   const box = document.createElement("div"); box.className = "rnotice"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "rnt");
-  box.innerHTML = '<div class="rncard"><h3 id="rnt">☕ Coffee recommendations are coming soon</h3><p>Soon we\'ll suggest drinks you might like. Have a recommendation of your own? Send it to us in the suggestion box: <b>☰ → Suggest a drink</b>.</p><button type="button" class="rnok">OK</button></div>';
+  box.innerHTML = '<div class="rncard"><h3 id="rnt">☕ Coffee recommendations are coming soon</h3><p>Soon we\'ll suggest drinks you might like. Have a recommendation of your own? Send it to us in the suggestion box: <b>☰ → Settings → Suggest a drink</b>.</p><button type="button" class="rnok">OK</button></div>';
   box.hidden = true; document.body.appendChild(box);
   box.querySelector(".rnok").addEventListener("click", () => { box.hidden = true; try { localStorage.setItem(K, "1"); } catch (e) {} });
   const show = () => { const t = $("tour"), busy = (t && !t.hidden) || [...document.querySelectorAll(".sheet")].some(x => !x.hidden); if (busy) return setTimeout(show, 2000); box.hidden = false; box.querySelector(".rnok").focus(); };
