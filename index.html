@@ -107,7 +107,7 @@ header a{color:#E3B26B}
 <div class="dlist" role="group" aria-labelledby="dsec-k">
 <button type="button" class="ditem" data-sheet="sh-pantry"><span class="di">🧺</span><span class="dt"><b>My ingredients</b><small id="dhave">Tick what you have at home</small></span><span class="chev" aria-hidden="true">›</span></button>
 <button type="button" class="ditem" data-sheet="sh-milk"><span class="di">🥛</span><span class="dt"><b>Make every drink with</b><small id="dmilk">Pick one milk for all recipes</small></span><span class="chev" aria-hidden="true">›</span></button>
-<button type="button" class="ditem" data-sheet="sh-units"><span class="di">🌍</span><span class="dt"><b>Units &amp; region</b><small id="dunits">US · oz</small></span><span class="chev" aria-hidden="true">›</span></button>
+<button type="button" class="ditem" data-sheet="sh-units"><span class="di">🌍</span><span class="dt"><b>Units &amp; region</b><small id="dunits">United States · oz</small></span><span class="chev" aria-hidden="true">›</span></button>
 <button type="button" class="ditem" id="cleanbtn"><span class="di">🧽</span><span class="dt"><b>Cleaning &amp; care</b><small id="cleansub">Schedule and how-to guides</small></span><span class="dbadge" id="dbadge" hidden>Due</span><span class="chev" aria-hidden="true">›</span></button>
 <button type="button" class="ditem" id="cmitem"><span class="di">📺</span><span class="dt"><b>Counter mode</b><small>Big buttons for a tablet or phone</small></span><span class="chev" aria-hidden="true">›</span></button>
 </div>
@@ -320,14 +320,14 @@ main{padding:16px}
 <div class="sheet" id="sh-units" role="dialog" aria-modal="true" aria-labelledby="shu-t" hidden><div class="shw"><div class="shh"><h2 id="shu-t">🌍 Units &amp; region</h2><button type="button" class="shx">Done</button></div>
 <p class="shsub">Show amounts in ounces or metric, and use the milk and cream names from your country.</p>
 <p class="uq">Measurements</p>
-<div class="useg" id="useg" role="radiogroup" aria-label="Measurements"><button type="button" role="radio" data-u="oz">US oz</button><button type="button" role="radio" data-u="ml">ml</button><button type="button" role="radio" data-u="cl">cl</button></div>
+<div class="useg" id="useg" role="radiogroup" aria-label="Measurements"><button type="button" role="radio" data-u="oz">oz</button><button type="button" role="radio" data-u="ml">ml</button></div>
 <p class="uq">Region (local names, brands &amp; stores)</p>
 <div class="ureg" id="ureg" role="radiogroup" aria-label="Region" data-noloc></div>
 <div class="uex" id="uex" data-noloc></div>
 </div></div>
 <style>
 .uq{font:800 15px Rubik,sans-serif;margin:16px 0 8px}
-.useg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.useg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .useg button,.ureg button{min-height:50px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 16px Rubik,sans-serif;cursor:pointer}
 .ureg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
 .ureg button{text-align:left;padding:8px 14px;font-size:15px}.ureg button small{display:block;font:500 12.5px "Nunito Sans",sans-serif;opacity:.75}
@@ -632,7 +632,7 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:24px 16px 40px
 </div></div>
 
 <script>
-// ---- Units & region: converts US amounts (oz) to ml / cl and swaps milk names, on any text the page shows.
+// ---- Units & region: converts US amounts (oz) to ml and swaps milk names, on any text the page shows.
 const LOC = (() => {
   // Region words: milk names, local brands and pack words. Applied to every text the page shows (and to the voice).
   const SWEET = (to) => [[/\bpackets? (?:of )?Splenda or stevia\b/gi, to], [/\b1 cup ice\b/g, "1 glass of ice (about 150 g)"]];
@@ -656,10 +656,11 @@ const LOC = (() => {
   const guess = () => { const l = (navigator.languages && navigator.languages[0] || navigator.language || "en-US").toLowerCase(); if (/-(us|ph|pr)$/.test(l) || l === "en") return "us"; if (/-(gb|uk|ie)$/.test(l)) return "uk"; if (/-(au|nz)$/.test(l)) return "au"; if (/-ca$/.test(l)) return "ca"; if (/^de(-de|-at)?$/.test(l)) return "de"; return "eu"; };
   let S = { region: "auto", units: "auto" }; try { S = { ...S, ...JSON.parse(localStorage.getItem("cf-locale") || "{}") }; } catch (e) {}
   const region = () => S.region === "auto" ? guess() : (REG[S.region] ? S.region : "us");
-  const units = () => S.units === "auto" ? REG[region()].units : S.units;
+  // Only oz and ml are offered. An old "cl" save becomes oz in the United States and ml elsewhere; "us" becomes oz.
+  const units = () => { const u = S.units === "auto" ? REG[region()].units : String(S.units).toLowerCase(); if (u === "cl") return region() === "us" ? "oz" : "ml"; return u === "ml" ? "ml" : "oz"; };
   const NUM = "(\\d+(?:[.,]\\d+)?[½¼¾]?|[½¼¾⅓⅔])";
   const val = s => { const f = { "½": .5, "¼": .25, "¾": .75, "⅓": 1 / 3, "⅔": 2 / 3 }; let v = 0; const m = s.match(/^(\d+(?:[.,]\d+)?)?([½¼¾⅓⅔])?$/); if (!m) return NaN; if (m[1]) v += parseFloat(m[1].replace(",", ".")); if (m[2]) v += f[m[2]]; return v; };
-  const fmt = oz => { const ml = oz * 29.5735, u = units(); if (u === "cl") { const cl = Math.round(ml / 10 * 2) / 2; return (cl % 1 ? cl.toFixed(1) : cl) + " cl"; } const r = ml < 50 ? 5 : 10; return Math.max(r, Math.round(ml / r) * r) + " ml"; };
+  const fmt = oz => { const ml = oz * 29.5735, r = ml < 50 ? 5 : 10; return Math.max(r, Math.round(ml / r) * r) + " ml"; };
   const MACHINE = /^[^.]{0,40}?\b(lights? up|line|scale|on the oz)/i;
   const RANGE = new RegExp(NUM + "\\s*[–-]\\s*" + NUM + "[ \\u00a0]?(?:fl\\.? ?)?(?:oz|ounces?)\\b", "g"), ONE = new RegExp(NUM + "[ \\u00a0]?(?:fl\\.? ?)?(?:oz|ounces?)\\b", "g");
   function conv(t) {
@@ -686,7 +687,7 @@ const LOC = (() => {
   return {
     REG, conv, active, region, units, guess, get: () => ({ ...S }),
     set(o) { S = { ...S, ...o }; try { localStorage.setItem("cf-locale", JSON.stringify(S)); } catch (e) {} busy = true; walk(document.body); mo.takeRecords(); busy = false; document.dispatchEvent(new Event("cf-locale")); },
-    label() { return REG[region()].name.replace(" & Ireland", "").replace(" & New Zealand", "/NZ").replace(" & Austria", "/AT") + " · " + (units() === "oz" ? "US oz" : units()); }
+    label() { return REG[region()].name.replace(" & Ireland", "").replace(" & New Zealand", "/NZ").replace(" & Austria", "/AT") + " · " + units(); }
   };
 })();
 window.LOC = LOC;
@@ -814,7 +815,7 @@ const SHOP = {
   uk: { stores: "Tesco · Sainsbury's · Asda · Aldi · Lidl", g: {
     "Milk: dairy": "Every supermarket. Arla Lactofree for lactose-free, Arla Protein for high-protein.",
     "Milk: plant-based": "Best foam: Oatly Barista, Alpro Barista or Minor Figures (chilled or long-life).",
-    "Syrups & sauces": "Monin 25 cl bottles at Tesco, Sainsbury's and Morrisons, in the coffee aisle. Chocolate and caramel sauces sit with the desserts.",
+    "Syrups & sauces": "Monin 250 ml bottles at Tesco, Sainsbury's and Morrisons, in the coffee aisle. Chocolate and caramel sauces sit with the desserts.",
     "Matcha & pistachio": "Matcha in the tea aisle at bigger stores. Pistachio cream with the spreads, or online.",
     "Extras": "Squirty cream in the chilled cream section. Chocolate chips in home baking." } },
   de: { stores: "Edeka · Rewe · Lidl · Kaufland · Aldi · dm (Austria: Billa, Spar, Hofer)", g: {
