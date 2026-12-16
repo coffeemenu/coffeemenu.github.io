@@ -148,7 +148,8 @@ header a{color:#E3B26B}
 .cmk.cmc{grid-column:span 2;flex-direction:row;gap:14px;border-style:dashed;border-width:2px;border-color:light-dark(#C98A3D,#E3B26B);background:light-dark(#FFF8EE,#241912);color:light-dark(#9A5414,#E3B26B)}
 .cmk.cmc .cmct{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
 .cmnote{margin:0;text-align:center;font:700 13px "Nunito Sans",sans-serif;color:var(--soft)}
-@media (orientation:portrait) and (max-width:599px){.cmh{flex-direction:column;align-items:stretch;gap:0}.cmtools{order:-1;flex-direction:row;justify-content:flex-end}.cmtools button{width:42px;height:42px}.cmti{padding-left:0;margin-top:-8px}.cmti h2{font-size:clamp(26px,8.6vw,44px)}}
+@media (orientation:portrait) and (max-width:599px){.cmh{flex-direction:column;align-items:stretch;gap:6px}.cmtools{order:-1;flex-direction:row;justify-content:space-between}.cmtools button{width:42px;height:42px}.cmti{padding-left:0}.cmti h2{font-size:clamp(24px,8vw,44px)}}
+@media (orientation:portrait) and (max-width:599px) and (max-height:740px){.cm{gap:8px}.cmtools button{width:38px;height:38px}.cmti p{margin-top:2px}.cmg{grid-template-rows:repeat(3,minmax(96px,1fr)) minmax(64px,.5fr)}.cmk{gap:3px}.cmk svg{width:40px}.cmnote{display:none}}
 @media (orientation:portrait) and (min-width:600px){.cmg{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(140px,1fr)) minmax(96px,.5fr)}.cmk.cmc{grid-column:span 3}}
 @media (orientation:landscape){.cmg{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(96px,1fr))}.cmk.cmc{grid-column:span 2}}
 @media (orientation:landscape) and (max-height:520px){.cm{gap:8px}.cmti{display:flex;align-items:baseline;justify-content:center;gap:14px;flex-wrap:wrap}.cmti h2{font-size:clamp(24px,5vw,34px)}.cmti p{margin:0}
