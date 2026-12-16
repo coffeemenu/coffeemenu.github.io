@@ -8,7 +8,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
 :root{--bg:#F6EFE6;--card:#FFFCF7;--ink:#2A1C14;--soft:#6B5446;--line:#E7D9C7;--gold:#D99A2B;--ok:#2F7A4B;--bad:#B3412F}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
 header{background:#2A1C14;color:#F3DDB5;padding:14px 18px;display:flex;align-items:center;gap:12px;justify-content:space-between}
 header h1{margin:0;font-size:18px}header button{min-height:38px}
 main{max-width:760px;margin:0 auto;padding:16px}
@@ -20,6 +20,7 @@ button{font:700 15px system-ui,sans-serif;border-radius:999px;border:0;padding:0
 .ap{background:var(--ok);color:#fff}.del{background:#fff;color:var(--bad);border:1.5px solid var(--bad)}.pri{background:#E3B26B;color:#2A1C14}.ghost{background:transparent;color:#F3DDB5;border:1.5px solid #E3B26B}
 blockquote{margin:6px 0;font-size:16px}
 table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden}td,th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}th{background:#efe4d4}
+.pv{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#efe4d4;font-size:12px;font-weight:700;color:var(--soft)}
 .low td{color:var(--bad);font-weight:700}
 #msg{min-height:20px;color:var(--soft)}.empty{color:var(--soft);font-style:italic}
 #login{text-align:center;padding:50px 10px}
@@ -28,18 +29,21 @@ table{width:100%;border-collapse:collapse;background:var(--card);border-radius:1
 <body>
 <header><h1>☕ Owner page</h1><span id="who"></span></header>
 <main>
-<section id="login"><p>Sign in with the owner Google account to review comments.</p><button class="pri" id="signin">Sign in with Google</button><p id="lerr" class="meta"></p></section>
+<section id="login"><p>Sign in with the owner Google account to review comments and website reviews.</p><button class="pri" id="signin">Sign in with Google</button><p id="lerr" class="meta"></p></section>
 <section id="app" hidden>
 <p id="msg" role="status"></p>
-<h2>🕒 Waiting for approval <span id="pc"></span></h2><div id="pending"></div>
-<h2>✅ Showing on the site <span id="lc"></span></h2><div id="live"></div>
+<h2>🕒 Drink comments waiting <span id="pc"></span></h2><div id="pending"></div>
+<h2>✅ Drink comments on the site <span id="lc"></span></h2><div id="live"></div>
+<h2>🌐 Website reviews <span id="sc"></span></h2><p class="meta" id="ssum"></p>
+<h2>🕒 Website reviews waiting <span id="spc"></span></h2><p class="meta">“Approve” counts the stars and shows the words on the site. “Stars only” counts the stars but keeps the words private. Nothing here is public until you approve it.</p><div class="row" id="sbulk" hidden><button class="del" id="sdelall">Delete all waiting (spam flood)</button></div><div id="spending"></div>
+<h2>✅ Website reviews on the site <span id="slc"></span></h2><div id="slive"></div>
 <h2>⭐ Drink ratings</h2><p class="meta">Lowest first. Drinks under 3.0 with 5+ ratings are in red so you can check the recipe.</p><div id="rat"></div>
 </section>
 </main>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, query, where, getDocs, doc, getDoc, deleteDoc, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, query, where, getDocs, doc, getDoc, deleteDoc, runTransaction, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const OWNER = "sumanthg990@gmail.com";
 const app = initializeApp({ apiKey: "AIzaSyANmNaXyv9fh4HN5AbzWByD0dm5YuhWEeo", authDomain: "coffeemenu-kitchen.firebaseapp.com", projectId: "coffeemenu-kitchen" });
 const auth = getAuth(app), db = getFirestore(app);
@@ -70,8 +74,67 @@ async function load() {
     $("live").querySelectorAll("[data-rm]").forEach(b => b.onclick = () => removeLive(+b.dataset.rm));
     const R = rs.exists() ? Object.entries(rs.data()).filter(([k, v]) => /^d_/.test(k) && !/^d_zz_/.test(k) && v && v.c > 0).map(([k, v]) => ({ k, a: v.s / v.c, c: v.c })).sort((a, b) => a.a - b.a) : [];
     $("rat").innerHTML = R.length ? `<table><tr><th>Drink</th><th>Average</th><th>Ratings</th></tr>${R.map(r => `<tr class="${r.a < 3 && r.c >= 5 ? "low" : ""}"><td>${esc(r.k.slice(2).replace(/_/g, " "))}</td><td>${r.a.toFixed(2)}</td><td>${r.c}</td></tr>`).join("")}</table>` : `<p class="empty">No ratings yet.</p>`;
+    await loadSite();
     say("");
   } catch (e) { say("Couldn't load: " + (e.code || e.message)); }
+}
+// ---- Website reviews: sitereviews/{id} wait here (ok=false); stats/site = { s, c, h:[1★..5★ counts], list:[approved, newest first] }
+let SP = [], SL = [];
+const EMPTY = () => ({ s: 0, c: 0, h: [0, 0, 0, 0, 0], list: [] });
+const siteDoc = () => doc(db, "stats", "site");
+async function loadSite() {
+  const [ps, ss] = await Promise.all([getDocs(query(collection(db, "sitereviews"), where("ok", "==", false))), getDoc(siteDoc())]);
+  SP = ps.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  const S = ss.exists() ? { ...EMPTY(), ...ss.data() } : EMPTY(); SL = S.list || [];
+  $("sc").textContent = S.c ? `★ ${(S.s / S.c).toFixed(2)} from ${S.c}` : "";
+  $("ssum").textContent = S.c ? `Shown on the site as ★ ${(S.s / S.c).toFixed(1)} · ${S.c} reviews. By stars, 5★ to 1★: ${[4, 3, 2, 1, 0].map(i => S.h[i] || 0).join(" · ")}.` : "No approved website reviews yet.";
+  $("spc").textContent = `(${SP.length})`; $("slc").textContent = `(${SL.length})`; $("sbulk").hidden = SP.length < 2;
+  const meta = r => `<div class="meta"><b>${esc(r.by || "A home barista")}</b> · ${esc(r.at)}${r.lk ? " · liked: " + esc(r.lk) : ""}${r.pv ? '<span class="pv">private: only for you</span>' : ""}</div>`;
+  $("spending").innerHTML = SP.length ? SP.map(r => `<div class="card"><div class="stars">${stars(+r.s || 0)}</div>${r.t ? `<blockquote>“${esc(r.t)}”</blockquote>` : `<p class="empty">Stars only, no words.</p>`}${meta(r)}<div class="row">${r.t && !r.pv ? `<button class="ap" data-sap="${r.id}">Approve</button>` : ""}<button class="ap" data-sstar="${r.id}">${r.t && !r.pv ? "Stars only" : "Count the stars"}</button><button class="del" data-sdel="${r.id}">Delete</button></div></div>`).join("") : `<p class="empty">Nothing waiting.</p>`;
+  $("spending").querySelectorAll("[data-sap]").forEach(b => b.onclick = () => approveSite(SP.find(r => r.id === b.dataset.sap), true));
+  $("spending").querySelectorAll("[data-sstar]").forEach(b => b.onclick = () => approveSite(SP.find(r => r.id === b.dataset.sstar), false));
+  $("spending").querySelectorAll("[data-sdel]").forEach(b => b.onclick = () => delSite(b.dataset.sdel));
+  $("slive").innerHTML = SL.length ? SL.map((r, i) => `<div class="card"><div class="stars">${stars(+r.s || 0)}</div><blockquote>“${esc(r.t)}”</blockquote>${meta(r)}<div class="row"><button class="del" data-shide="${i}">Hide from site</button><button class="del" data-suncount="${i}">Hide and remove its stars</button></div></div>`).join("") : `<p class="empty">No website reviews on the site yet.</p>`;
+  $("slive").querySelectorAll("[data-shide]").forEach(b => b.onclick = () => hideSite(+b.dataset.shide, false));
+  $("slive").querySelectorAll("[data-suncount]").forEach(b => b.onclick = () => hideSite(+b.dataset.suncount, true));
+}
+async function approveSite(r, show) {
+  if (!r) return; say(show ? "Approving…" : "Counting the stars…");
+  try {
+    await runTransaction(db, async tx => {
+      const cur = await tx.get(siteDoc()), S = cur.exists() ? { ...EMPTY(), ...cur.data() } : EMPTY(), s = Math.max(1, Math.min(5, +r.s || 0));
+      const h = [0, 1, 2, 3, 4].map(i => +(S.h[i] || 0)); h[s - 1]++;
+      const list = S.list || [];
+      const next = { s: (+S.s || 0) + s, c: (+S.c || 0) + 1, h, list: show && r.t ? [{ s, t: r.t, by: r.by || "", at: r.at || "", lk: r.lk || "" }, ...list].slice(0, 60) : list };
+      tx.set(siteDoc(), next);
+      tx.delete(doc(db, "sitereviews", r.id));
+    });
+    say(show ? "Approved. It shows on the site within about 10 minutes." : "Stars counted. The words stay private."); load();
+  } catch (e) { say("Couldn't approve: " + (e.code || e.message)); }
+}
+async function delSite(id) {
+  if (!confirm("Delete this review for good? Its stars won't count.")) return;
+  try { await deleteDoc(doc(db, "sitereviews", id)); say("Deleted."); load(); } catch (e) { say("Couldn't delete: " + (e.code || e.message)); }
+}
+$("sdelall").onclick = async () => {
+  if (!confirm(`Delete all ${SP.length} waiting website reviews for good? Use this for a flood of spam.`)) return;
+  try { for (let i = 0; i < SP.length; i += 400) { const b = writeBatch(db); SP.slice(i, i + 400).forEach(r => b.delete(doc(db, "sitereviews", r.id))); await b.commit(); } say("Deleted all waiting reviews."); load(); }
+  catch (e) { say("Couldn't delete: " + (e.code || e.message)); }
+};
+async function hideSite(i, uncount) {
+  if (!confirm(uncount ? "Take this review off the site and remove its stars from the average?" : "Take this review off the site? Its stars still count in the average.")) return;
+  const r = SL[i]; if (!r) return;
+  try {
+    await runTransaction(db, async tx => {
+      const cur = await tx.get(siteDoc()), S = cur.exists() ? { ...EMPTY(), ...cur.data() } : EMPTY();
+      const list = (S.list || []).slice(), at = list.findIndex(x => x.t === r.t && x.at === r.at && x.by === r.by && x.s === r.s); if (at < 0) return;
+      list.splice(at, 1);
+      const next = { ...S, list };
+      if (uncount) { const s = +r.s, h = [0, 1, 2, 3, 4].map(k => +(S.h[k] || 0)); if (h[s - 1] > 0) h[s - 1]--; next.h = h; next.s = Math.max(0, (+S.s || 0) - s); next.c = Math.max(0, (+S.c || 0) - 1); }
+      tx.set(siteDoc(), next);
+    });
+    say(uncount ? "Removed from the site and from the average." : "Removed from the site."); load();
+  } catch (e) { say("Couldn't remove: " + (e.code || e.message)); }
 }
 async function approve(r) {
   if (!r) return; say("Approving…");
