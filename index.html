@@ -109,6 +109,7 @@ header a{color:#E3B26B}
 <button type="button" class="ditem" data-sheet="sh-milk"><span class="di">🥛</span><span class="dt"><b>Make every drink with</b><small id="dmilk">Pick one milk for all recipes</small></span><span class="chev" aria-hidden="true">›</span></button>
 <button type="button" class="ditem" data-sheet="sh-units"><span class="di">🌍</span><span class="dt"><b>Units &amp; region</b><small id="dunits">US · oz</small></span><span class="chev" aria-hidden="true">›</span></button>
 <button type="button" class="ditem" id="cleanbtn"><span class="di">🧽</span><span class="dt"><b>Cleaning &amp; care</b><small id="cleansub">Schedule and how-to guides</small></span><span class="dbadge" id="dbadge" hidden>Due</span><span class="chev" aria-hidden="true">›</span></button>
+<button type="button" class="ditem" id="cmitem"><span class="di">📺</span><span class="dt"><b>Counter mode</b><small>Big buttons for a tablet or phone</small></span><span class="chev" aria-hidden="true">›</span></button>
 </div>
 <p class="dsec" id="dsec-m">More</p>
 <div class="dgrid" role="group" aria-labelledby="dsec-m">
@@ -121,6 +122,51 @@ header a{color:#E3B26B}
 </div>
 <div class="dtheme" role="group" aria-labelledby="th-l"><p class="dsec" id="th-l">🌗 Appearance</p><span class="tseg" id="tseg"><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button><button type="button" data-th="auto">Match phone</button></span></div>
 </nav>
+<style>
+/* Counter mode: a full-screen launcher for a phone or tablet kept by the machine. */
+.cm{position:fixed;inset:0;z-index:43;display:flex;flex-direction:column;gap:clamp(10px,2vh,20px);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);color:var(--ink);
+  padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.cm[hidden]{display:none}
+.cmh{display:flex;align-items:flex-start;gap:12px}
+.cmti{flex:1;min-width:0;text-align:center;padding-left:56px}
+.cmti h2{margin:0;font:900 clamp(30px,7vw,60px)/1.05 Rubik,sans-serif;letter-spacing:-.01em}
+.cmti h2 span{white-space:nowrap;padding:0 .18em;border-radius:.22em;color:light-dark(#7A3410,#F3C987);background:linear-gradient(transparent 52%,light-dark(#F7D9B0,rgb(227 178 107/.28)) 52%)}
+.cmti p{margin:clamp(4px,1vh,10px) 0 0;font:700 clamp(14px,2.6vw,20px) "Nunito Sans",sans-serif;color:var(--soft)}
+.cmtools{flex:none;display:flex;flex-direction:column;gap:8px}
+.cmtools button{width:48px;height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;font:800 11px/1 Rubik,sans-serif}
+.cmtools button:focus-visible,.cmk:focus-visible,.cmback:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.cmg{flex:1 0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(118px,1fr)) minmax(84px,.55fr);gap:clamp(10px,1.8vw,18px)}
+.cmk{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,1vh,10px);padding:12px 10px;border-radius:clamp(18px,3vw,28px);
+  border:1.5px solid light-dark(rgb(43 29 20/.06),#3D2E26);background:light-dark(var(--tint),#2A1F1A);color:light-dark(var(--hue),#F3DDB5);text-align:center;font:inherit;cursor:pointer;
+  box-shadow:0 2px 8px light-dark(rgb(43 29 20/.08),transparent);-webkit-tap-highlight-color:transparent;transition:transform .12s}
+.cmk:active{transform:scale(.97)}
+.cmk svg{width:clamp(44px,9vmin,92px);height:auto}
+.cmk b{font:800 clamp(17px,3.4vmin,30px)/1.1 Rubik,sans-serif;color:light-dark(#2A1C14,#FBEBD0)}
+.cmk small{font:700 clamp(12px,2vmin,17px) "Nunito Sans",sans-serif;color:light-dark(rgb(42 28 20/.7),#CDB79B)}
+.cmk .cms{margin-top:-4px;font-weight:800}
+.cmk .need{font:800 clamp(11px,1.8vmin,15px) Rubik,sans-serif;padding:3px 10px;border-radius:999px;background:light-dark(#FFFFFF,#F2C9A0);color:light-dark(#8A3D12,#1C1411)}
+.cmk.cmc{grid-column:span 2;flex-direction:row;gap:14px;border-style:dashed;border-width:2px;border-color:light-dark(#C98A3D,#E3B26B);background:light-dark(#FFF8EE,#241912);color:light-dark(#9A5414,#E3B26B)}
+.cmk.cmc .cmct{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
+.cmnote{margin:0;text-align:center;font:700 13px "Nunito Sans",sans-serif;color:var(--soft)}
+@media (orientation:portrait) and (max-width:599px){.cmh{flex-direction:column;align-items:stretch;gap:0}.cmtools{order:-1;flex-direction:row;justify-content:flex-end}.cmtools button{width:42px;height:42px}.cmti{padding-left:0;margin-top:-8px}.cmti h2{font-size:clamp(26px,8.6vw,44px)}}
+@media (orientation:portrait) and (min-width:600px){.cmg{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(140px,1fr)) minmax(96px,.5fr)}.cmk.cmc{grid-column:span 3}}
+@media (orientation:landscape){.cmg{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(96px,1fr))}.cmk.cmc{grid-column:span 2}}
+@media (orientation:landscape) and (max-height:520px){.cm{gap:8px}.cmti{display:flex;align-items:baseline;justify-content:center;gap:14px;flex-wrap:wrap}.cmti h2{font-size:clamp(24px,5vw,34px)}.cmti p{margin:0}
+  .cmtools{flex-direction:row}.cmti{padding-left:104px}.cmtools button{width:44px;height:44px}.cmk svg{width:clamp(36px,9vh,56px)}.cmk small{display:none}.cmnote{display:none}}
+.cmback{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));z-index:38;display:flex;align-items:center;gap:8px;min-height:54px;padding:0 20px 0 16px;border-radius:999px;border:0;
+  background:light-dark(#7A3410,#E3B26B);color:light-dark(#FFFFFF,#1E130C);font:800 17px Rubik,sans-serif;box-shadow:0 8px 22px rgb(0 0 0/.3);cursor:pointer}
+.cmback[hidden]{display:none}
+body.cmon main{padding-bottom:96px}
+.cmback svg{width:22px;height:22px}
+</style>
+<div class="cm" id="cm" role="dialog" aria-modal="true" aria-labelledby="cm-t" hidden>
+<div class="cmh"><div class="cmti"><h2 id="cm-t"><span>Home Coffee Bar</span></h2><p>What are we brewing today?</p></div>
+<div class="cmtools"><button type="button" id="cmsrch" aria-label="Search all drinks"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><button type="button" id="cmx" aria-label="Exit counter mode">Exit</button></div></div>
+<div class="cmg" id="cmg" role="group" aria-label="Drink types"></div>
+<p class="cmnote" id="cmnote"></p>
+</div>
+<button type="button" class="cmback" id="cmback" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z" fill="currentColor"/></svg>All drink types</button>
+
 <header><div class="wrap">
 <div class="hero"><div class="ht"><p class="kick">Home Coffee Bar</p><h1>What are we brewing today?</h1></div><div class="cups" aria-hidden="true"><span><svg viewBox="0 0 310 420" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="h0"><path d="M50 90 L250 90 L250 360 Q250 400 210 400 L90 400 Q50 400 50 360 Z"/></clipPath></defs><g clip-path="url(#h0)"><rect x="0" y="362.5" width="300" height="38.1" fill="#4A2A16"/><rect x="0" y="137.5" width="300" height="225.6" fill="#C9A27A"/><rect x="0" y="100.0" width="300" height="38.1" fill="#FBF7EF"/></g><path d="M50 90 L250 90 L250 360 Q250 400 210 400 L90 400 Q50 400 50 360 Z" fill="none" stroke="#2A1C14" stroke-width="6" stroke-linejoin="round"/><path d="M250 150 Q300 150 300 210 Q300 280 250 290" fill="none" stroke="#2A1C14" stroke-width="16" stroke-linecap="round"/><path d="M20 408 L280 408" stroke="#2A1C14" stroke-width="8" stroke-linecap="round"/></svg></span><span><svg viewBox="0 0 310 420" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="h1"><path d="M50 40 L250 40 L222 400 L78 400 Z"/></clipPath></defs><g clip-path="url(#h1)"><rect x="0" y="361.3" width="300" height="39.3" fill="#EEDCB0"/><rect x="0" y="129.3" width="300" height="232.6" fill="#EFE6D8"/><rect x="0" y="52.0" width="300" height="77.9" fill="#4A2A16"/><rect x="95" y="170" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="160" y="215" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="110" y="280" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="170" y="300" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/></g><polyline points="70,69.99999999999999 90,55.999999999999986 110,69.99999999999999 130,55.999999999999986 150,69.99999999999999 170,55.999999999999986 190,69.99999999999999 210,55.999999999999986 230,69.99999999999999" fill="none" stroke="#C98A3A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M175 330 L205 0" stroke="#2A1C14" stroke-width="10" stroke-linecap="round"/><path d="M50 40 L250 40 L222 400 L78 400 Z" fill="none" stroke="#2A1C14" stroke-width="6" stroke-linejoin="round"/></svg></span><span><svg viewBox="0 0 310 420" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="h2"><path d="M58 120 L242 120 L220 400 L80 400 Z"/></clipPath></defs><g clip-path="url(#h2)"><rect x="0" y="369.6" width="300" height="31.0" fill="#C98A3A"/><rect x="0" y="126.0" width="300" height="244.2" fill="#D7B48C"/></g><path d="M64 122 Q70 60 150 56 Q230 60 236 122 Z" fill="#FFFDF8" stroke="#2A1C14" stroke-width="4"/><rect x="44" y="112" width="212" height="16" rx="8" fill="#FFFFFF" fill-opacity=".6" stroke="#2A1C14" stroke-width="4"/><path d="M90 110 Q110 80 150 78 Q190 80 210 110" fill="none" stroke="#E8DCC8" stroke-width="5"/><polyline points="70,92 90,78 110,92 130,78 150,92 170,78 190,92 210,78 230,92" fill="none" stroke="#C98A3A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M168 70 L190 6" stroke="#2A1C14" stroke-width="10" stroke-linecap="round"/><path d="M58 120 L242 120 L220 400 L80 400 Z" fill="none" stroke="#2A1C14" stroke-width="6" stroke-linejoin="round"/></svg></span><span><svg viewBox="0 0 310 420" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="h3"><path d="M50 40 L250 40 L222 400 L78 400 Z"/></clipPath></defs><g clip-path="url(#h3)"><rect x="0" y="139.0" width="300" height="261.6" fill="#B5CF8A"/><rect x="0" y="52.0" width="300" height="87.6" fill="#6E9A3A"/><rect x="95" y="170" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="160" y="215" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="110" y="280" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="170" y="300" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/></g><path d="M175 330 L205 0" stroke="#2A1C14" stroke-width="10" stroke-linecap="round"/><path d="M50 40 L250 40 L222 400 L78 400 Z" fill="none" stroke="#2A1C14" stroke-width="6" stroke-linejoin="round"/></svg></span><span><svg viewBox="0 0 310 420" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="h4"><path d="M50 90 L250 90 L250 360 Q250 400 210 400 L90 400 Q50 400 50 360 Z"/></clipPath></defs><g clip-path="url(#h4)"><rect x="0" y="142.9" width="300" height="257.7" fill="#8A5A3B"/><rect x="0" y="100.0" width="300" height="43.5" fill="#FBF7EF"/></g><polyline points="70,117.99999999999997 90,103.99999999999997 110,117.99999999999997 130,103.99999999999997 150,117.99999999999997 170,103.99999999999997 190,117.99999999999997 210,103.99999999999997 230,117.99999999999997" fill="none" stroke="#3B2216" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><circle cx="80" cy="111.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="96" cy="116.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="112" cy="121.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="128" cy="111.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="144" cy="116.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="160" cy="121.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="176" cy="111.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="192" cy="116.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="208" cy="121.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="224" cy="111.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><path d="M50 90 L250 90 L250 360 Q250 400 210 400 L90 400 Q50 400 50 360 Z" fill="none" stroke="#2A1C14" stroke-width="6" stroke-linejoin="round"/><path d="M250 150 Q300 150 300 210 Q300 280 250 290" fill="none" stroke="#2A1C14" stroke-width="16" stroke-linecap="round"/><path d="M20 408 L280 408" stroke="#2A1C14" stroke-width="8" stroke-linecap="round"/></svg></span></div></div>
 <div class="cleanban" id="cleanban" hidden></div>
@@ -912,6 +958,7 @@ function drawCats() {
   }).join("");
   const r = $("rdy"), cat = CATS.find(c => c[0] === f);
   r.hidden = !cat;
+  if (window.CM) CM.paint();
   if (cat) r.innerHTML = `<button type="button" data-r="0" aria-pressed="${!rdy}">All ${esc(cat[1].toLowerCase())}</button><button type="button" data-r="1" aria-pressed="${rdy}">✓ Ready to make</button>`;
 }
 $("cgrid").addEventListener("click", e => { const b = e.target.closest(".ct"); if (!b) return; f = f === b.dataset.c ? "all" : b.dataset.c; save(); drawChips(); syncF(); q.value = ""; draw(); if (f !== "all") $("rdy").scrollIntoView({ block: "start", behavior: "smooth" }); });
@@ -2255,6 +2302,85 @@ const CLEAN = (() => {
   return { logDrink, open: openPanel };
 })();
 window.CLEAN = CLEAN;
+
+// ---- Counter mode: a full-screen launcher for a phone or tablet kept on or near the machine.
+// Big drink-type buttons open that type's recipes; a floating button brings the launcher back.
+// The mode is remembered on this device, keeps the screen awake while it's on, and can be opened with #counter or ?mode=counter.
+const CM = (() => {
+  const box = $("cm"), grid = $("cmg"), back = $("cmback"), note = $("cmnote"), item = $("cmitem");
+  const KEY = "cf-counter";
+  let on = false, lock = null, wentFull = false;
+  const SHORT = { "c-cold": ["Iced coffee", "& cold brew"], "c-trend": ["Matcha", "& Dubai chocolate"] };
+  const BREW_ICON = '<path d="M24 6h16M28 6v14L14 50a6 6 0 0 0 5 8h26a6 6 0 0 0 5-8L36 20V6"/><path d="M19 40h26"/><circle cx="29" cy="48" r="2"/><circle cx="37" cy="45" r="1.5"/>';
+  const svg = p => `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const hasBrews = () => !!(window.CB && $("cbx"));
+
+  function paint() {
+    if (!on) return;
+    grid.innerHTML = CATS.map(([key, name, k, tint, hue]) => {
+      const all = D.filter(d => d.k === k), ok = all.filter(d => !missing(d).length).length;
+      const [nm, sub] = SHORT[key] || [name, ""];
+      const need = k === "frap" && !have.has("blender") ? '<span class="need">Needs: blender</span>' : "";
+      return `<button type="button" class="cmk" data-c="${key}" style="--tint:${tint};--hue:${hue}" aria-label="${esc(name)}: ${all.length} drinks, ${ok} ready">${svg(CI[k])}<b>${esc(nm)}</b>${sub ? `<small class="cms">${esc(sub)}</small>` : ""}<small>${all.length} drinks · ${ok} ready</small>${need}</button>`;
+    }).join("") + (hasBrews()
+      ? `<button type="button" class="cmk cmc" data-c="brews">${svg(BREW_ICON)}<span class="cmct"><b>Community Brews</b><small>Recipes from other home baristas · suggest yours</small></span></button>`
+      : `<button type="button" class="cmk cmc" data-c="suggest">${svg('<path d="M10 12h44v30H30l-12 10V42h-8z"/><path d="M32 20v14M25 27h14"/>')}<span class="cmct"><b>Suggestion box</b><small>Missing a drink? Suggest it</small></span></button>`);
+  }
+  function syncItem() { if (!item) return; item.querySelector("small").textContent = on ? "On · tap to open the big buttons" : "Big buttons for a tablet or phone"; }
+
+  async function wake() {
+    if (!on || lock || !("wakeLock" in navigator) || document.visibilityState !== "visible") return;
+    try { lock = await navigator.wakeLock.request("screen"); lock.addEventListener("release", () => { lock = null; }); } catch (e) { lock = null; }
+  }
+  document.addEventListener("visibilitychange", wake);
+
+  function showLauncher() {
+    if (!on) return;
+    paint(); box.hidden = false; back.hidden = true; document.body.style.overflow = "hidden"; box.scrollTop = 0;
+    const first = grid.querySelector(".cmk"); if (first && !matchMedia("(hover:none)").matches) first.focus();
+  }
+  function hideLauncher(showBack = true) {
+    box.hidden = true; document.body.style.overflow = ""; back.hidden = !(on && showBack);
+    history.pushState({ cm: "list" }, "");
+  }
+  function go(key) {
+    if (key === "brews") { hideLauncher(); const s = $("cbx"); if (s) s.scrollIntoView({ block: "start" }); return; }
+    if (key === "suggest") { if (window.openSuggest) openSuggest(); return; }
+    hideLauncher();
+    f = key; save(); drawChips(); syncF(); q.value = ""; draw();
+    const r = $("rdy"); if (r) r.scrollIntoView({ block: "start" });
+  }
+  function enter(full = true) {
+    on = true; try { localStorage.setItem(KEY, "1"); } catch (e) {}
+    document.body.classList.add("cmon"); syncItem(); showLauncher(); wake();
+    const el = document.documentElement;
+    if (full && el.requestFullscreen && !document.fullscreenElement && !matchMedia("(display-mode: standalone)").matches) el.requestFullscreen({ navigationUI: "hide" }).then(() => { wentFull = true; }).catch(() => {});
+    note.textContent = "wakeLock" in navigator ? "☀️ The screen stays on while counter mode is on." : "Tip: set a longer screen timeout in your device settings so the screen stays on.";
+  }
+  function exit() {
+    on = false; try { localStorage.removeItem(KEY); } catch (e) {}
+    box.hidden = true; back.hidden = true; document.body.style.overflow = ""; document.body.classList.remove("cmon"); syncItem();
+    if (lock) { lock.release().catch(() => {}); lock = null; }
+    if (wentFull && document.fullscreenElement) document.exitFullscreen().catch(() => {}); wentFull = false;
+    scrollTo(0, 0); $("menubtn").focus();
+  }
+
+  grid.addEventListener("click", e => { const b = e.target.closest(".cmk"); if (b) go(b.dataset.c); });
+  $("cmx").addEventListener("click", exit);
+  $("cmsrch").addEventListener("click", () => { hideLauncher(); f = "all"; save(); drawChips(); syncF(); draw(); scrollTo(0, 0); q.focus(); });
+  back.addEventListener("click", () => { if (history.state && history.state.cm === "list") history.back(); else showLauncher(); });
+  addEventListener("popstate", () => { if (on && box.hidden && !document.querySelector(".sheet:not([hidden])")) showLauncher(); });
+  if (item) item.addEventListener("click", () => on ? showLauncher() : enter());
+
+  // Start in counter mode if it was left on, or if the link asks for it.
+  let want = false; try { want = localStorage.getItem(KEY) === "1"; } catch (e) {}
+  const u = new URL(location.href);
+  if (u.hash === "#counter" || u.searchParams.get("mode") === "counter") { want = true; u.hash = u.hash === "#counter" ? "" : u.hash; u.searchParams.delete("mode"); history.replaceState(null, "", u.pathname + u.search + u.hash); }
+  if (want) enter(false);
+  syncItem();
+  return { paint, enter, exit, show: showLauncher, get on() { return on; } };
+})();
+window.CM = CM;
 
 drawPantry(); drawMilk(); drawChips(); draw(); POUR.hero();
 }
