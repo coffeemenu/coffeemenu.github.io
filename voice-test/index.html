@@ -2534,6 +2534,17 @@ const SIM = (() => {
       pause: ["pause", "stop", "wait", "hold", "stopp", "halt", "warte", "anhalten", "arrete", "arreter", "attends", "attendez"]
     };
     const BY = {}; for (const c in WORDS) for (const w of WORDS[c]) BY[w] = c;
+    // what speech recognition often writes instead (short words get misheard)
+    for (const [c, ws] of Object.entries({ next: ["nex", "nexed", "nexts", "necks", "neck", "nest", "text", "nix"], back: ["bak", "bag", "black", "pack", "beck", "bach", "buck"], repeat: ["repeats", "repeated", "repeating", "rapid"], pause: ["paws", "pose", "pauses", "paused", "posed", "stopp", "stops"] })) for (const w of ws) if (!BY[w]) BY[w] = c;
+    const PAIRS = { "go back": "back", "go on": "next", "noch mal": "repeat", "say again": "repeat", "one more": "repeat", "next step": "next", "last step": "back", "step back": "back" };
+    // The command at word pos (two-word phrases first). While Atlas reads a step, words of that step don't count: they are its echo.
+    function cmdAt(w, pos, echo) {
+      const two = pos > 0 ? PAIRS[w[pos - 1] + " " + w[pos]] : null; if (two) return two;
+      const c = BY[w[pos]]; if (!c) return null;
+      // echo = the word sits next to the same neighbour as in the step Atlas is reading ("…portafilter back in storage")
+      if (echo && ((pos > 0 && echo.has(w[pos - 1] + " " + w[pos])) || (pos + 1 < w.length && echo.has(w[pos] + " " + w[pos + 1])))) return null;
+      return c;
+    }
     const norm = t => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ß/g, "ss").replace(/[^a-z\s]/g, " ").trim().split(/\s+/).filter(Boolean);
     // A command is a short phrase (at most 4 words), so Atlas reading a step aloud never counts as one.
     function parse(text) { const w = norm(text); if (!w.length || w.length > 4) return null; if (/noch ?mal|say (it )?again|one more time/.test(w.join(" "))) return "repeat"; for (let k = w.length - 1; k >= 0; k--) if (BY[w[k]]) return BY[w[k]]; return null; }
@@ -2602,7 +2613,7 @@ const SIM = (() => {
       const [b1, b2] = best;
       if (b1.sc >= .99 && (!b2 || b2.sc < .99)) openDrink(b1.n); else if (b1.sc >= .5) ask(b1.n);
     }
-    let rec = null, want = false, fails = 0, handled = new Set(), heardT = 0;
+    let rec = null, want = false, fails = 0, handled = new Set(), heardT = 0, lastC = "", lastT = 0;
     function show(html, heard) { hint.hidden = false; hint.innerHTML = html; hint.classList.remove("err"); hint.classList.toggle("heard", !!heard); clearTimeout(heardT); if (heard) heardT = setTimeout(() => { if (want) show(T().on); }, 1600); }
     function paint() { btn.setAttribute("aria-pressed", want); btn.textContent = want ? "🎤 Listening" : "🎤 Voice"; }
     function off(msg) { want = false; paint(); if (rec) { try { rec.abort(); } catch (e) {} rec = null; } if (msg) { show(msg); hint.classList.add("err"); if (hint.scrollIntoView) hint.scrollIntoView({ block: "nearest", behavior: "smooth" }); } else hint.hidden = true; }
@@ -2611,13 +2622,16 @@ const SIM = (() => {
       rec = new SR(); rec.lang = { en: "en-US", de: "de-DE", fr: "fr-FR" }[LANG()]; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 3;
       handled = new Set(); const t0 = Date.now();
       rec.onstart = () => { show(T().on); };
+      // Commands are picked out word by word as they arrive, even in the middle of a longer phrase or while Atlas talks,
+      // and acted on at once (no waiting for the end of the sentence). from[k] = first word of result k not looked at yet.
+      const from = {}, acted = new Set();
       rec.onresult = e => {
+        const sw = speaking && S[i] ? norm(`Step ${i + 1}. ${S[i].t}`) : null, echo = sw ? new Set(sw.slice(1).map((x, n) => sw[n] + " " + x)) : null;
         for (let k = e.resultIndex; k < e.results.length; k++) {
-          if (handled.has(k)) continue; const r = e.results[k];
-          let c = null; for (let a = 0; a < r.length && !c; a++) c = parse(r[a].transcript);
-          // act on a clear one or two word command at once, without waiting for the final result
-          if (c && (r.isFinal || norm(r[0].transcript).length <= 2)) { handled.add(k); fails = 0; if (pend && (c === "next" || c === "back")) clearPend(); run(c); continue; }
-          if (r.isFinal) { handled.add(k); fails = 0; heard([...r].map(x => x.transcript)); }
+          const r = e.results[k]; let c = null, at = -1;
+          for (let a = 0; a < r.length && !c; a++) { const w = norm(r[a].transcript); for (let p = from[k] || 0; p < w.length; p++) { c = cmdAt(w, p, echo); if (c) { at = p; break; } } }
+          if (c) { from[k] = at + 1; acted.add(k); fails = 0; const now = Date.now(); if (c === lastC && now - lastT < 900) continue; lastC = c; lastT = now; if (pend >= 0 && (c === "next" || c === "back")) clearPend(); run(c); continue; }
+          if (r.isFinal && !acted.has(k)) { fails = 0; heard([...r].map(x => x.transcript)); }
         }
       };
       rec.onerror = e => {
