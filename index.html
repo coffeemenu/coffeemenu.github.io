@@ -3103,4 +3103,4 @@ function animPts(p, t, f) { const a = p.geometry.attributes.position.array, sd =
 
 window.dispatchEvent(new Event("ninja3d-ready"));
 </script>
-</body></html>
+<script>(() => {if (!/github\.io$/.test(location.hostname)) return;const seen = new Set(), wait = [];const send = (n, d) => { const u = window.umami; u && u.track ? u.track(n, d) : wait.push([n, d]); };const s = document.createElement("script"); s.defer = true; s.src = "https://cloud.umami.is/script.js";s.dataset.websiteId = "879dd473-878a-4d5d-9881-a8d5b48bd51b"; s.dataset.domains = "coffeemenu.github.io";s.onload = () => { const u = window.umami; if (u && u.track) wait.splice(0).forEach(a => u.track(a[0], a[1])); };document.head.appendChild(s);document.addEventListener("toggle", e => { const el = e.target; if (!el.open || !el.matches || !el.matches("details.d")) return; const b = el.querySelector(".nm b"), name = b ? b.textContent.trim() : ""; if (!name || seen.has(name)) return; seen.add(name); send(("Drink: " + name).slice(0, 50), { drink: name });}, true);})();</script></body></html>
