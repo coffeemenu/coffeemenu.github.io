@@ -217,6 +217,54 @@ body .hfab:hover,body .hfab:focus-visible,body .hfab:active{background:linear-gr
  html:not(.qon) .ct .cprev{justify-content:flex-start}
  body .cpbody #list{grid-template-columns:minmax(340px,440px) minmax(0,1fr)}
 }
+/* desktop: the whole home (film, drink types, Now pouring + specials) fits on one screen; below it only "Write a review" and the reviews */
+@media(min-width:1024px){
+ html:not(.qon) header.reelhd{height:clamp(250px,26vh,300px)}
+ html:not(.qon) .cats{margin-bottom:14px}
+ body .pourband{margin:0 0 12px}
+ html body .pourband .pourhero{min-height:0;grid-template-columns:auto minmax(0,1fr) minmax(0,1.7fr);padding:14px clamp(18px,2vw,30px);gap:clamp(16px,2vw,32px);border-radius:22px}
+ html body .pourband .pourhero .pvw{width:clamp(90px,20vh,230px)}
+ html:not(.qon) main>.wrap{display:flex;flex-direction:column;min-height:calc(100dvh - clamp(250px,26vh,300px) - 28px)}
+ html:not(.qon) body .pourband{flex:1;display:flex;flex-direction:column}
+ html:not(.qon) body .pourband .pourhero{flex:1;width:100%;box-sizing:border-box}
+ html body .pourband .pourhero .pgo{font-size:clamp(22px,1.9vw,30px)}
+ .pourhero .pnext{gap:6px}
+ .pourhero .plist{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;flex:1;grid-auto-rows:minmax(44px,1fr);max-height:300px}
+ html:not(.qon) .pourhero .pnext{justify-content:center}
+ html body .pourband .pourhero .pmini{flex-direction:row;align-items:center;gap:8px;min-height:44px;padding:6px 12px 6px 8px;font-size:clamp(13px,1.6vh,15.5px);line-height:1.2;white-space:normal;background:rgb(255 253 249/.55)}
+ html body .pourband .pourhero .pmc{width:clamp(22px,3vh,32px)}
+ #reviews{margin-top:clamp(56px,9vh,110px)}
+ #reviews #srv-t,#reviews .srvnote,#reviews .rdtsub,#reviews #rdt h3,#comm{display:none!important}
+ /* one row: a big Write a review button on the left, the site rating and its 5-to-1 star bars on the right (no box) */
+ #reviews{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:clamp(32px,5vw,80px);align-items:center}
+ #reviews>*{grid-column:1/-1}
+ #reviews .srvrow{display:flex!important;grid-column:1;grid-row:1;margin:0}
+ #reviews .srvw{width:clamp(300px,24vw,420px);min-height:76px;padding:0 32px;margin:0;border-radius:18px;font-size:23px;box-shadow:0 8px 22px rgb(0 0 0/.25)}
+ #reviews .srvsum{display:flex!important;grid-column:2;grid-row:1;justify-self:end;background:none;border:0;padding:0;border-radius:0;gap:28px;flex-wrap:nowrap}
+ #reviews .srvbig{min-width:0}
+ #reviews .srvbig b{font-size:clamp(72px,6vw,96px)}
+ #reviews .srvst{font-size:30px}
+ #reviews .srvbars{flex:0 1 480px;width:480px;gap:8px}
+ #reviews .srvlist,#reviews #rdt{margin-top:28px}
+ #reviews #rdtmore,#reviews #srvmore,#reviews .srvr:not(.latest){display:none!important}
+ #reviews .srvbar{grid-template-columns:38px 1fr 34px;font-size:17px;color:#F3E6D6}
+ #reviews .srvbar i{height:15px;background:rgb(255 245 232/.18)}
+ #reviews .srvbig b{color:#FFF5E8}
+ #reviews .srvbig small{color:#F3E6D6;font-size:17px;margin-top:8px}
+ #reviews .srvst{color:rgb(255 245 232/.25)}
+ body footer{display:none}
+}
+@media(min-width:1200px){
+ html:not(.qon) .cgrid{grid-template-columns:repeat(6,minmax(0,1fr))}
+ html:not(.qon) .ct{grid-template-columns:44px minmax(0,1fr);column-gap:10px;padding:12px}
+ html:not(.qon) .ct .cw{width:44px;height:44px;border-radius:13px}
+ html:not(.qon) .ct b{font-size:16px;line-height:1.2}
+ html:not(.qon) .ct small{font-size:12.5px}
+ html:not(.qon) .ct .cprev em{display:none}
+}
+@media(min-width:1024px) and (max-height:960px){
+ html:not(.qon) .ct .cprev{display:none}
+}
 </style></head><body><canvas id="bgfx" aria-hidden="true"></canvas>
 <style>
 header{background:linear-gradient(160deg,#3A2416,#1E130C);color:#F3DDB5;padding:28px 16px 24px}
@@ -405,9 +453,9 @@ main{padding:16px}
 .d{transition:transform .15s,box-shadow .15s}.d:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgb(42 28 20/.12)}
 .d[open]{box-shadow:0 8px 24px rgb(42 28 20/.16)}
 .big{float:right;width:120px;height:160px;margin:0 0 8px 12px;border-radius:18px;padding:10px}
-.g3d{position:relative;height:clamp(300px,44vh,440px);margin:0 0 14px;border-radius:18px;overflow:hidden;background:#f0e1cf}.g3d .g3c{display:block;width:100%;height:100%;cursor:grab}.g3d .g3c:active{cursor:grabbing}
-.g3h{position:absolute;right:12px;bottom:10px;z-index:1;font-size:13px;color:#6e5b4c;background:rgba(246,231,212,.85);border-radius:999px;padding:4px 10px;pointer-events:none}
-.g3d.on~.big{display:none}.g3d:not(.on){display:none}.g3full{position:fixed;inset:0;z-index:9000;background:#f6e7d4;display:flex;flex-direction:column}.g3fh{display:flex;align-items:center;gap:10px;padding:12px 14px;padding-top:max(12px,env(safe-area-inset-top))}.g3fh b{flex:1;font:700 18px Rubik,sans-serif;color:#2a1a10}.g3fr{min-height:44px;padding:0 16px;border:1.5px solid #9A5414;border-radius:999px;background:transparent;color:#5a3210;font:600 15px Rubik,sans-serif;cursor:pointer}.g3fx{width:44px;height:44px;border-radius:50%;border:1.5px solid #9A5414;background:#fffaf2;color:#5a3210;font-size:20px;cursor:pointer}.g3fb{position:relative;flex:1;min-height:0}.g3fb .g3c{display:block;width:100%;height:100%;cursor:grab}
+.g3d{position:relative;height:clamp(300px,44vh,440px);margin:0 0 14px;border-radius:18px;overflow:hidden;background:#2e2520}.g3d .g3c{display:block;width:100%;height:100%;cursor:grab}.g3d .g3c:active{cursor:grabbing}
+.g3h{position:absolute;right:12px;bottom:10px;z-index:1;font-size:13px;color:#F3E6D6;background:rgb(0 0 0/.35);border-radius:999px;padding:4px 10px;pointer-events:none}
+.g3d.on~.big{display:none}.g3d:not(.on){display:none}.g3full{position:fixed;inset:0;z-index:9000;background:#2e2520;display:flex;flex-direction:column}.g3fh{display:flex;align-items:center;gap:10px;padding:12px 14px;padding-top:max(12px,env(safe-area-inset-top))}.g3fh b{flex:1;font:700 18px Rubik,sans-serif;color:#FFF5E8}.g3fr{min-height:44px;padding:0 16px;border:1.5px solid #E3B26B;border-radius:999px;background:transparent;color:#F3D9B1;font:600 15px Rubik,sans-serif;cursor:pointer}.g3fx{width:44px;height:44px;border-radius:50%;border:1.5px solid #9A5414;background:#fffaf2;color:#5a3210;font-size:20px;cursor:pointer}.g3fb{position:relative;flex:1;min-height:0}.g3fb .g3c{display:block;width:100%;height:100%;cursor:grab}
 .big span{display:block;height:100%;aspect-ratio:310/420;margin:auto}
 @media(max-width:520px){.big{width:96px;height:128px}}
 .nm{flex:1}.nm b{font-family:Rubik,sans-serif;font-size:18px;display:block}
@@ -2038,9 +2086,10 @@ const SR = (() => {
     const top = Math.max(1, ...S.h);
     $("srvbars").innerHTML = [5, 4, 3, 2, 1].map(k => `<div class="srvbar"><span>${k}★</span><i><span style="width:${(S.h[k - 1] / top * 100).toFixed(1)}%"></span></i><span>${S.h[k - 1]}</span></div>`).join("");
     const L = S.list.slice(0, shown);
-    $("srvlist").innerHTML = L.length ? L.map(r => `<figure class="srvr">${starRow(r.s)}<blockquote>“${esc(r.t)}”</blockquote><figcaption><b>${esc(r.by || "A home barista")}</b>${r.at ? " · " + esc(when(r.at)) : ""}${r.lk ? `<span class="lk">Liked: ${esc(r.lk)}</span>` : ""}</figcaption></figure>`).join("")
+    $("srvlist").innerHTML = L.length ? L.map(r => `<figure class="srvr" data-at="${esc(r.at || "")}">${starRow(r.s)}<blockquote>“${esc(r.t)}”</blockquote><figcaption><b>${esc(r.by || "A home barista")}</b>${r.at ? " · " + esc(when(r.at)) : ""}${r.lk ? `<span class="lk">Liked: ${esc(r.lk)}</span>` : ""}</figcaption></figure>`).join("")
       : `<p class="srvempty">${S.c ? "No written reviews yet." : "No reviews yet. Be the first to tell others what you think!"}</p>`;
     $("srvmore").hidden = S.list.length <= shown;
+    if (window.latestReview) latestReview();
   }
   $("srvmore").addEventListener("click", () => { shown = 1e9; paint(); });
 
@@ -2106,7 +2155,7 @@ window.SR = SR;
 // Owner controls in reddit.json: "hide" lists comment ids that must never show (spam, off-topic, rude).
 const RD = (() => {
   const CFG = {"_note": "Snapshot from Sam's screenshots, 16 Dec 2026 (dates approximate). Shown only if Reddit can't be reached; visitors' browsers load the live comments for post.id. reddit_snapshot.py refreshes this from the post's .json.", "post": {"id": "1yl6rao", "url": "https://www.reddit.com/r/NinjaLuxeCafe/comments/1yl6rao/i_made_a_free_recipe_site_for_the_luxe_caf%C3%A9_with/", "title": "I made a free recipe site for the Luxe Caf\u00e9"}, "hide": [], "comments": [{"id": "", "by": "melnick7", "t": "This is fantastic!!!", "at": "2026-12-16", "ts": 1797440052, "link": "", "replies": []}, {"id": "", "by": "Strwbrymilkk", "t": "I hope your pillow is cooled on both sides and u get tucked in and a kiss on the forehead every night, THANK YOUUU!!!", "at": "2026-12-16", "ts": 1797439980, "link": "", "replies": [{"by": "Sumanthg990", "t": "Haha this made my day! \ud83d\ude04 Right back at you: may your coffee always be the perfect temperature, your socks never get wet, and your Wi-Fi never drop mid-scroll. THANK YOUUU for the love!!! \ud83d\ude4c\u2615", "at": "2026-12-16", "op": true}]}, {"id": "", "by": "jalarab", "t": "That\u2019s brilliant. I\u2019d like to suggest the option of automatic translation into other languages; at home we speak Spanish.", "at": "2026-12-16", "ts": 1797437100, "link": "", "replies": [{"by": "Sumanthg990", "t": "Thank you so much! That's a great idea. I'll be adding automatic translation soon Spanish included so stay tuned! \ud83d\ude4c", "at": "2026-12-16", "op": true}]}, {"id": "", "by": "RealNYCPrincess", "t": "This is the most amazing thing I\u2019ve ever seen!!", "at": "2026-12-16", "ts": 1797419100, "link": "", "replies": []}, {"id": "", "by": "crooke86", "t": "This looks incredible. I just bought a Luxe Cafe Premier would it be better to select Mini or Pro in the site?", "at": "2026-12-16", "ts": 1797411900, "link": "", "replies": []}, {"id": "", "by": "MKrutke58", "t": "Getting a ninja this week! Thank you so much this is amazing!! Can\u2019t wait to try it out", "at": "2026-12-16", "ts": 1797397500, "link": "", "replies": []}, {"id": "", "by": "Lanky_Appearance2716", "t": "Thanks so much! Looks amazing!", "at": "2026-12-16", "ts": 1797386700, "link": "", "replies": []}, {"id": "", "by": "Instinct121", "t": "I think being able to filter by brewing features would help in filtering out machines for people that have a different model but can still make a majority of the drinks.  For instance, I don't have cold foam as an option on my machine.\n\nThat should keep you from having to update based on specific released models or distinguish if they ever double up on naming different models.", "at": "2026-12-16", "ts": 1797383100, "link": "", "replies": []}, {"id": "", "by": "Late-Walrus4332", "t": "Brilliant!!!", "at": "2026-12-16", "ts": 1797383100, "link": "", "replies": []}, {"id": "", "by": "geenfield007", "t": "This is amazing. THANK YOU!!", "at": "2026-12-16", "ts": 1797379500, "link": "", "replies": []}, {"id": "", "by": "sadstate_", "t": "This is awesome!", "at": "2026-12-16", "ts": 1797379500, "link": "", "replies": []}, {"id": "", "by": "GailOlm", "t": "This is awesome! Thank you for creating and sharing this. \u2728\u2615", "at": "2026-12-15", "ts": 1797375900, "link": "", "replies": []}, {"id": "", "by": "PheonixLegend", "t": "This is dope. Gonna check it out! Thanks for the assist", "at": "2026-12-15", "ts": 1797372300, "link": "", "replies": []}, {"id": "", "by": "young_nate30", "t": "I have the mini luxe caf\u00e9\u2026 will this work with that?", "at": "2026-12-15", "ts": 1797368700, "link": "", "replies": [{"by": "Sumanthg990", "t": "Honestly, I started building this site just for my own machine, to make things easier for myself. I posted it here so others could use it too, and since then I've been updating it to be more user-friendly based on everyone's comments and emails. A lot of people have asked about the Mini Luxe Caf\u00e9, so it's definitely on the list! I'll need to look into it and design that part first, so it'll take some time, but I'll add it. Thanks for your patience! \ud83d\ude4c stay tuned", "at": "2026-12-15", "op": true}]}, {"id": "", "by": "Teecee33", "t": "You are a legend!", "at": "2026-12-15", "ts": 1797368700, "link": "", "replies": []}, {"id": "", "by": "bluh1sdblood", "t": "Youre awesome!!!!", "at": "2026-12-15", "ts": 1797365100, "link": "", "replies": []}, {"id": "", "by": "Muted-Plant-6249", "t": "Genius. Thank you", "at": "2026-12-15", "ts": 1797365100, "link": "", "replies": []}, {"id": "", "by": "jooojik", "t": "Kudos!", "at": "2026-12-15", "ts": 1797361500, "link": "", "replies": []}, {"id": "", "by": "Ok_Possession9631", "t": "R U SERIOUSSS TYSM! Do they have a brown sugar shaken espresso?", "at": "2026-12-15", "ts": 1797357900, "link": "", "replies": [{"by": "Sumanthg990", "t": "Not on the menu yet, but you can add it! If you have a recipe that isn't on the list, drop it in the suggestion box. We'll add it to the suggestions list as soon as possible so people can try it, and the top-rated suggestions move up the list. \ud83d\ude4c", "at": "2026-12-15", "op": true}]}, {"id": "", "by": "Kevington1982", "t": "This is FANTASTIC.  Bravo!", "at": "2026-12-15", "ts": 1797357900, "link": "", "replies": []}, {"id": "", "by": "Centauriprimal", "t": "Nice project I'm sharing your github page so others can contribute https://github.com/coffeemenu/coffeemenu.github.io", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": [{"by": "Sumanthg990", "t": "Thanks so much for sharing it! \ud83d\ude4c Contributions are very welcome, whether it's new drink recipes, translations or bug fixes. Feel free to open an issue or a PR anytime \u2615", "at": "2026-12-15", "op": true}]}, {"id": "", "by": "crazyfamily321", "t": "This is amazing I am a huge fan and just got a ninja from a nespresso so recent convert.  Now just need to be an adult and ration my coffee intake.....", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "kobekinz", "t": "I literally have been scouring tiktok for Starbucks recipes, so this is amazing!! Thank you!! \ud83d\udc4f\ud83c\udffc", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "Final-Veterinarian78", "t": "I need a white chocolate lavender recipe", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "Western_Document_176", "t": "Pretty Impressive, Maybe in the future have a sign for each user , if those glasses images are intuitive like we click on ice lattes and those are filtered rhat will be cool", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "EmergencyMongoose166", "t": "Very impressive, well done! \u2615\ud83d\udc4c\ud83c\udffb", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "SaiyenGoku", "t": "Thank you so much! This is mega useful great website", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "Mantis350", "t": "Damn you deserve all the awards for this one. My morning just got soooo much better!!! Kudos to you dude!", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "Dull_Emergency4140", "t": "Oh wow this is really great! Saved it on my Home Screen on my phone! Thank you!", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "ZestycloseRace3202", "t": "Very well done! An (automatic) translation of the language would be cool and helpful! Thumbs up \ud83d\udc4d\ud83c\udffc", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "Almostfallenangel", "t": "This is incredible. Thank you!", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "FlashyDevelopment", "t": "I'm genuinely impressed by this. Great work!", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "raq0818", "t": "Wow! It\u2019s not only useful beyond but so aesthetically pleasing", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "Conscious_Weight5606", "t": "Coool buddy", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "TheITguy37", "t": "This is great! Thanks!", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": [{"by": "Sumanthg990", "t": "Thank-you", "at": "2026-12-15", "op": true}]}, {"id": "", "by": "Ether310", "t": "This was incredibly well done, I have the 3-in-1 instead of the 4-in-1 but everything translates from each step. I primarily just have to manually tamp the portafilter.", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "ReactionDisastrous15", "t": "Very very cool. Gonn try this out", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "chivas39", "t": "This is amazing , thank you!", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "ShojkaRapko", "t": "Pretty cool! Thank you!", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "sabrasaver", "t": "This looks really nice and useful!", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "Anxious_Present_4151", "t": "Woaaahhh \u2763\ufe0f", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "spicyboi221", "t": "This is amazing! Will definitely be trying this out. Thank you", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "Anu_yousef", "t": "Thanks bro \ud83d\udc4c\ud83c\udffc", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "West_Gate3076", "t": "Kudos to you!", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "Aggressive_Track9890", "t": "Very nice!", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "Intruder6", "t": "That\u2019s a nice project! Could you maybe implement other languages? (Like German?)", "at": "2026-12-15", "ts": 1797329100, "link": "", "replies": [{"by": "Sumanthg990", "t": "Thank you! \ud83d\ude0a Great idea, and you're not the only one who's asked for German. I'm working on adding more languages and will post an update here within 24\u201348 hours. Stay tuned! \u2615", "at": "2026-12-15", "op": true}]}, {"id": "", "by": "linxlove", "t": "I just saved it to my browser because if I look right before bed I\u2019m going to be even more excited for coffee tomorrow morning! Thanks for developing and sharing!", "at": "2026-12-15", "ts": 1797329100, "link": "", "replies": [{"by": "Sumanthg990", "t": "This made my night! \u2615 Enjoy that first sip tomorrow, and thanks for the kind words!", "at": "2026-12-15", "op": true}]}, {"id": "", "by": "Mailynn393", "t": "I don\u2019t have the machine yet but I\u2019m sure I will use it everyday since I love trying every day once I do, thank you so much !", "at": "2026-12-15", "ts": 1797329100, "link": "", "replies": [{"by": "Sumanthg990", "t": "Thank you so much! I'd been eyeing this machine for months and finally grabbed it on Cyber Monday. Once I started experimenting, I couldn't keep all the settings straight, so I built this for myself and figured others might like it too. Hope you get yours soon, you'll love it! \u2615", "at": "2026-12-15", "op": true}]}, {"id": "", "by": "SirPooleyX", "t": "My word, the video animations and voice over are amazing, but I'd have to imagine that if you can't add ice to a glass without a video showing a demonstration of doing that, you probably shouldn't be allowed around hot drinks.", "at": "2026-12-15", "ts": 1797325500, "link": "", "replies": [{"by": "Sumanthg990", "t": "Haha, fair point! \ud83d\ude02 Thanks for catching that. I've trimmed out the \"how to put ice in a glass\" style steps, so the videos now focus on the parts that actually matter. Glad you liked the animations and voiceover!", "at": "2026-12-15", "op": true}, {"by": "SirPooleyX", "t": "Great. And really great app, by the way.", "at": "2026-12-15", "op": false}]}, {"id": "", "by": "Just_Some_Guy_3", "t": "Very cool. The request/ suggestions button doesn't work.  I wanted to suggest a Starbucks Cortado. Tyvm for your efforts!", "at": "2026-12-15", "ts": 1797321900, "link": "", "replies": [{"by": "Sumanthg990", "t": "Thank you so much! \ud83d\ude4f You're right, there was a glitch with the suggestions form early on, so your request never came through. It's fixed now. I've added the Starbucks Cortado to my list, so keep an eye out for it soon!\nFeel free to try the button again if you think of anything else \u2615", "at": "2026-12-15", "op": true}]}, {"id": "", "by": "realityguy1", "t": "Excellent. However you should let the machine purge before returning the milk jug. You don\u2019t want it purging inside the jug. The purge is designed to flow into the tray container below.", "at": "2026-12-15", "ts": 1797321900, "link": "", "replies": []}, {"id": "", "by": "danbt", "t": "I like this but a few things\n- Make it a PWA so we can install it to our devices\n- Have a locale setting (changes measurements and milk etc. \"semi skimmed\" in UK Vs 2 percent is)\n- All the buttons on each recipe card kinda stack in a messy way. Maybe better flex?\nLove it though, it's fun :)", "at": "2026-12-15", "ts": 1797318300, "link": "", "replies": [{"by": "Sumanthg990", "t": "Thanks so much, really glad you're enjoying it! \ud83d\ude04 I took your suggestions and they're all live now:\nIt's a PWA, so you can install it to your home screen or desktop\nThere's a locale setting that switches measurements and ingredient names (semi-skimmed vs 2% and so on)\nThe recipe card buttons have been reworked with a cleaner flex layout, so no more messy stacking\nGive it a refresh and let me know what you think. Feedback like this really helps!", "at": "2026-12-15", "op": true}]}, {"id": "", "by": "iDissociated", "t": "This is genuinely incredible. I've not been more satisfied with a website in... I can't remember. Two times for you!", "at": "2026-12-15", "ts": 1797314700, "link": "", "replies": [{"by": "Sumanthg990", "t": "Thank you, that honestly made my night! Really glad you're enjoying it \ud83d\ude4c", "at": "2026-12-15", "op": true}]}, {"id": "", "by": "mihonohim", "t": "Am I blind or can I not change to cl/ml?\nOtherwise that would be a nice way to improve, let me change what i want to use for measurement", "at": "2026-12-15", "ts": 1797314700, "link": "", "replies": [{"by": "Sumanthg990", "t": "Not blind at all, it wasn't there before! \ud83d\ude04 I've just added a locale/units setting, so you can switch to metric now and get ml/cl instead of cups and oz. Give it a refresh and it should be in the settings.\nThanks for the suggestion, let me know if anything looks off!", "at": "2026-12-15", "op": true}]}]};
-  const CACHE = "cf-reddit", TTL = 15 * 60 * 1000, PAGE = 1;
+  const CACHE = "cf-reddit", TTL = 5 * 60 * 1000, PAGE = 1;
   const box = $("rdt"), list = $("rdtlist"), more = $("rdtmore");
   if (!box || !CFG || !CFG.post) return {};
   // "hide" takes comment ids or "u/username" to hide everything from one account.
@@ -2142,10 +2191,11 @@ const RD = (() => {
   function paint() {
     const V = C.filter(c => !hidden(c));
     box.hidden = !V.length;
-    list.innerHTML = V.slice(0, shown).map(c => `<figure class="srvr rdc"><figcaption class="rdby"><span class="rdi" aria-hidden="true">💬</span> ${user(c.by)}${c.at ? " · " + esc(when(c.at)) : ""}</figcaption>
+    list.innerHTML = V.slice(0, shown).map(c => `<figure class="srvr rdc" data-at="${esc(c.at || "")}"><figcaption class="rdby"><span class="rdi" aria-hidden="true">💬</span> ${user(c.by)}${c.at ? " · " + esc(when(c.at)) : ""}</figcaption>
 <blockquote>${plain(c.t)}</blockquote>${c.replies.map(r => `<div class="rdre${r.op ? "" : " rdfu"}"><figcaption class="rdby">${r.op ? "<b>Reply from Home Coffee Bar</b> · " : ""}${user(r.by)}${r.at ? " · " + esc(when(r.at)) : ""}</figcaption><p>${plain(r.t)}</p></div>`).join("")}
 <a class="rdlk" href="${esc(c.link || CFG.post.url)}" target="_blank" rel="noopener nofollow">View on Reddit ›</a></figure>`).join("");
     more.hidden = V.length <= shown;
+    if (window.latestReview) latestReview();
   }
   more.addEventListener("click", () => { shown = 1e9; paint(); });
 
@@ -4619,6 +4669,8 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const G = { ok: false };
+// backdrop: a dark warm café counter, so the clear glass edges and highlights stand out (on cream they vanished)
+const BG = { sky: "#2e2520", floor: "#4a3d35" };
 window.GLASS3D = G;
 
 // ---------- the look of each iced drink, worked out from its name and type ----------
@@ -4838,19 +4890,20 @@ function init() {
   R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.CustomToneMapping; R.toneMappingExposure = 1.05;
   R.localClippingEnabled = true; R.shadowMap.enabled = true; R.shadowMap.type = THREE.VSMShadowMap;
   R.domElement.className = "g3c"; R.domElement.setAttribute("aria-hidden", "true");
-  scene = new THREE.Scene(); scene.background = new THREE.Color("#d3cbc1");
+  scene = new THREE.Scene(); scene.background = new THREE.Color(BG.sky);
   scene.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), .035).texture;
   cam = new THREE.PerspectiveCamera(19, 1, .1, 100);
   { // backdrop: floor curving up into a wall, so the glass base refracts a real surface
     const g = new THREE.PlaneGeometry(60, 1, 1, 60), p = g.attributes.position;
     for (let i = 0; i < p.count; i++) { const L = (p.getY(i) + .5) * 30, r = 6; let y, z; if (L < 14) { y = 0; z = 14 - L } else if (L < 14 + Math.PI * r / 2) { const a = (L - 14) / r; y = r - Math.cos(a) * r; z = -Math.sin(a) * r } else { y = r + (L - 14 - Math.PI * r / 2); z = -r } p.setY(i, y); p.setZ(i, z - 2) }
-    g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: "#b4aa9e", roughness: 1 })); m.receiveShadow = true; scene.add(m);
+    g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: BG.floor, roughness: .9 })); m.receiveShadow = true; scene.add(m);
   }
   const key = new THREE.DirectionalLight("#fff6ea", 2.8); key.position.set(-3.5, 6, 4.5); key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 12; key.shadow.blurSamples = 24; key.shadow.bias = -.0004;
   Object.assign(key.shadow.camera, { left: -3, right: 3, top: 5, bottom: -1, near: 1, far: 20 }); scene.add(key);
   const fill = new THREE.DirectionalLight("#ffffff", .6); fill.position.set(4, 3, 5); scene.add(fill);
   scene.add(new THREE.HemisphereLight("#fffaf2", "#c4bab0", .35));
+  const rim = new THREE.DirectionalLight("#fff1dc", 1.6); rim.position.set(1.5, 5, -7); scene.add(rim); // back light: outlines the glass against the dark backdrop
   drink = new THREE.Group(); scene.add(drink);
   glassG = makeVessel(false); mugG = makeVessel(true); setV(GLASS_V); mugG.visible = false; drink.add(glassG, mugG);
   steamTex = steamTexture(); marbleL = marbleTex(false); marbleD = marbleTex(true);
@@ -4950,11 +5003,19 @@ function build(d) {
   causticMat.color.copy(colAt(d.liq, .5)).lerp(new THREE.Color("#ffd9a8"), .45);
 }
 
+// the camera frames the vessel that is showing (glass or mug, plus straw), so a short mug fills the view like a tall glass
+let FR = { cy: 1.98, h: 4.4, w: 2.6 };
+function frameView() {
+  const v = mugG && mugG.visible ? mugG : glassG; if (!v) return;
+  drink.updateMatrixWorld(true); const bx = new THREE.Box3().setFromObject(v), top = bx.max.y + (P && P.straw ? .75 : .12);
+  FR = { cy: (bx.min.y + top) / 2, h: top - bx.min.y, w: Math.max(bx.max.x - bx.min.x, bx.max.z - bx.min.z) };
+}
 function size() {
   if (!host) return; const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
   const c = R.domElement; if (c.width !== Math.round(w * R.getPixelRatio()) || c.height !== Math.round(h * R.getPixelRatio())) { R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.setSize(w, h, false) }
   cam.aspect = w / h; cam.fov = w / h > .8 ? 18 : 22; cam.clearViewOffset(); cam.updateProjectionMatrix();
-  cam.position.set(0, 4.4, 13.4); cam.lookAt(0, 1.98, 0);
+  const t = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)), dist = Math.max(FR.h * 1.22 / 2 / t, FR.w * 1.5 / 2 / (t * cam.aspect));
+  cam.position.set(0, FR.cy + dist * .18, dist); cam.lookAt(0, FR.cy, 0);
 }
 // the pour: drink fills the glass, cold foam lands and cascades in, toppings drop, then the straw goes in
 const prog = (a, b) => THREE.MathUtils.clamp((it - a) / (b - a), 0, 1), eo = x => 1 - (1 - x) ** 3;
@@ -4995,7 +5056,7 @@ G.show = (el, d) => {
   if (!d) return false;
   try { if (!R) init() } catch (e) { return false }
   if (host !== el) { if (host) io.unobserve(host); host = el; el.appendChild(R.domElement); io.observe(el) }
-  G.curD = d; if (G.cur !== d.n) { G.cur = d.n; rot = .4; build(look(d)); it = reduce ? 99 : 0 }
+  G.curD = d; if (G.cur !== d.n) { G.cur = d.n; rot = .4; build(look(d)); frameView(); it = reduce ? 99 : 0 }
   last = 0; visible = true; if (!raf) raf = requestAnimationFrame(tick); return true;
 };
 // full-screen glass (the ✨ Glass view button on iced drinks): moves the shared canvas into an overlay and replays the pour
@@ -5223,4 +5284,14 @@ document.dispatchEvent(new Event("glass3d-ready"));
   const b = document.getElementById("rdtbtn"), r = document.getElementById("rdt"); if (!b || !r) return;
   b.addEventListener("click", () => { const o = !r.classList.contains("open"); r.classList.toggle("open", o); b.setAttribute("aria-expanded", o); if (o) r.scrollIntoView({ behavior: "smooth", block: "start" }); });
 })();
+
+// Reviews on desktop show one card: the newest comment, whether it is an approved site review or a Reddit comment.
+// Both lists call this after they redraw (Reddit refreshes every 5 minutes), so a new comment takes the spot on its own.
+window.latestReview = () => {
+  const all = [...document.querySelectorAll("#srvlist .srvr, #rdtlist .srvr")];
+  all.forEach(e => e.classList.remove("latest")); if (!all.length) return;
+  let best = all[0]; all.forEach(e => { if ((e.dataset.at || "") > (best.dataset.at || "")) best = e; });
+  best.classList.add("latest");
+};
+latestReview();
 </script><script>(() => {if (!/github\.io$/.test(location.hostname)) return;const seen = new Set(), wait = [];const send = (n, d) => { const u = window.umami; u && u.track ? u.track(n, d) : wait.push([n, d]); };const s = document.createElement("script"); s.defer = true; s.src = "https://cloud.umami.is/script.js";s.dataset.websiteId = "879dd473-878a-4d5d-9881-a8d5b48bd51b"; s.dataset.domains = "coffeemenu.github.io";s.onload = () => { const u = window.umami; if (u && u.track) wait.splice(0).forEach(a => u.track(a[0], a[1])); };document.head.appendChild(s);document.addEventListener("toggle", e => { const el = e.target; if (!el.open || !el.matches || !el.matches("details.d")) return; const b = el.querySelector(".nm b"), name = b ? b.textContent.trim() : ""; if (!name || seen.has(name)) return; seen.add(name); send(("Drink: " + name).slice(0, 50), { drink: name });}, true);})();</script></body></html>
