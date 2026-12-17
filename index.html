@@ -438,7 +438,7 @@ body.cmon main{padding-bottom:96px}
 <button type="button" class="cmback" id="cmback" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z" fill="currentColor"/></svg>All drink types</button>
 
 <header class="reelhd"><div class="reel" aria-hidden="true"><video class="reelv" muted playsinline preload="none" poster="media/reel-poster.jpg"></video></div><div class="wrap">
-<div class="hero"><div class="ht"><p class="kick" id="hkick">Home Coffee Bar</p><h1 id="hhello">What are we brewing today?</h1><button type="button" class="mchip" data-sheet="sh-mach" aria-label="Change your machine"><span aria-hidden="true">☕</span> Your Ninja: <b id="mname">Luxe Café Pro</b> <u>Change</u></button><a class="srpill" id="srpill" href="#reviews" hidden></a></div></div>
+<div class="hero"><div class="ht"><p class="kick" id="hkick">Home Coffee Bar</p><h1 id="hhello">What are we brewing today?</h1><button type="button" class="mchip" data-sheet="sh-mach" aria-label="Change your machine"><span aria-hidden="true">☕</span> Your Ninja: <b id="mname">Luxe Café Pro</b> <small class="mmodel" id="mmodel">ES701</small> <u>Change</u></button><a class="srpill" id="srpill" href="#reviews" hidden></a></div></div>
 <div class="cleanban" id="cleanban" hidden></div>
 </div></header>
 <style>
@@ -495,10 +495,13 @@ main{padding:16px}
 .go{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;font-weight:700;color:var(--acc)}
 .none{color:var(--soft);padding:24px 0;text-align:center}
 .note{font-size:13px;color:var(--soft);margin:8px 0 0}
+.mreg{margin-top:6px}.mreg .linkb{border:0;background:none;padding:0 2px;font:inherit;font-weight:700;color:light-dark(#8A3D12,#E3B26B);text-decoration:underline;cursor:pointer}
+.mchip .mmodel{font-size:.82em;font-weight:600;opacity:.75}
+@media (max-width:399px){.mchip .mmodel{display:none}}
 </style>
 <main><div class="wrap">
 <div class="sheet" id="sh-pantry" role="dialog" aria-modal="true" aria-labelledby="shp-t" hidden><div class="shw"><div class="shh"><h2 id="shp-t">🧺 My ingredients &amp; milk</h2><button type="button" class="shx">Done</button></div><p class="dsec pstep">1 · Your milk</p><div class="msw"><label for="mk">We use it in every recipe</label><select id="mk"></select><p id="mtip"></p></div><p class="dsec pstep">2 · What else you have</p><p class="shsub" id="have"></p><div class="homebox" id="homebox"></div><div class="pin" id="pin"></div></div></div>
-<div class="sheet" id="sh-mach" role="dialog" aria-modal="true" aria-labelledby="shma-t" hidden><div class="mbeans" id="mbeans" aria-hidden="true"></div><div class="shw"><div class="shh"><h2 id="shma-t">☕ Which Ninja do you have?</h2><button type="button" class="shx">Done</button></div><p class="shsub">Pick your machine. Every recipe, button name and tip changes to match it. You can switch any time from ☰ → My machine.</p><div class="mpick" id="mpick"></div><p class="note">Not sure? The Pro Series has a <b>HOT WATER</b> button and a tamping lever on the left. The Premier Series looks similar but has no <b>HOT WATER</b> button. The Mini is smaller and has a steam wand on the right. The model number is also on the box: ES701 for the Pro, ES601 for the Premier, ES301 for the Mini.</p></div></div>
+<div class="sheet" id="sh-mach" role="dialog" aria-modal="true" aria-labelledby="shma-t" hidden><div class="mbeans" id="mbeans" aria-hidden="true"></div><div class="shw"><div class="shh"><h2 id="shma-t">☕ Which Ninja do you have?</h2><button type="button" class="shx">Done</button></div><p class="shsub">Pick your machine. Every recipe, button name and tip changes to match it. You can switch any time from ☰ → My machine.</p><div class="mpick" id="mpick"></div><p class="note" id="mnote" data-noloc>Not sure? The Pro Series has a <b>HOT WATER</b> button and a tamping lever on the left. The Premier Series looks similar but has no <b>HOT WATER</b> button. The Mini is smaller and has a steam wand on the right. The model number is also on the box: ES701 for the Pro, ES601 for the Premier, ES301 for the Mini.</p><p class="note mreg" id="mreg" data-noloc></p></div></div>
 <div class="sheet" id="sh-qr" role="dialog" aria-modal="true" aria-labelledby="shq-t" hidden><div class="shw"><div class="shh"><h2 id="shq-t">📱 QR code</h2><button type="button" class="shx">Close</button></div>
 <p class="shsub qrhide">Print it and stick it on the coffee machine. Anyone who scans it with their phone camera opens this coffee menu.</p>
 <div class="qrmode qrhide" role="radiogroup" aria-label="Which QR code"><button type="button" role="radio" data-m="kitchen" aria-checked="true">🏠 My kitchen<small>Shows what you have at home</small></button><button type="button" role="radio" data-m="plain" aria-checked="false">🌐 Plain link<small>Fresh menu for anyone</small></button></div>
@@ -1214,7 +1217,20 @@ let MACH = ""; try { MACH = localStorage.getItem("cf-machine") || ""; } catch (e
 // machines that aren't released yet: kept out of the picker, and a saved choice falls back to the Pro
 const HIDDEN_MACH = new Set([]);
 if (!MACHINES[MACH] || HIDDEN_MACH.has(MACH)) MACH = "";
-const MC = () => MACHINES[MACH || "pro"];
+// Ninja sells the same machines under other names and model numbers outside the US. The picker, the chip and every
+// "your machine" line use the name and number sold in the reader's region (☰ → Units & region). From Ninja's own sites:
+// sharkninja.co.uk (ES701UK, ES601UK, ES301UK), sharkninja.fr (ES701EU, ES601EU, ES301EU), sharkninja.ca (ES701C, ES601C, ES301)
+// and sharkninja.com.au (ES601, sold in stores as ES601ANZ; the Pro only as the ES701GD Limited Edition; no Mini yet).
+const EU_MODELS = { pro: { name: "Ninja Luxe Café Pro", model: "ES701EU" }, premier: { name: "Ninja Luxe Café Premier", model: "ES601EU" }, mini: { model: "ES301EU" } };
+const MREG = {
+  uk: { pro: { name: "Ninja Luxe Café Pro", model: "ES701UK" }, premier: { name: "Ninja Luxe Café Premier", model: "ES601UK" }, mini: { model: "ES301UK" } },
+  de: EU_MODELS, eu: EU_MODELS, nl: EU_MODELS, fr: EU_MODELS,  // "latam" and any other region keep the US names
+  ca: { pro: { model: "ES701C" }, premier: { model: "ES601C" } },
+  au: { pro: { name: "Ninja Luxe Café Pro", model: "ES701GD", modelNote: "Limited Edition" }, premier: { name: "Ninja Luxe Café Premier", model: "ES601ANZ" }, mini: { modelNote: "not sold in Australia yet" } }
+};
+const MR = k => ({ ...MACHINES[k], ...((MREG[LOC.region()] || {})[k] || {}) });
+const MC = () => MR(MACH || "pro");
+const MMODEL = m => m.model + (m.modelNote ? " (" + m.modelNote + ")" : "");
 // saved sizes and shots are kept per machine, since each machine has its own drink list
 const MSUF = MACH && MACH !== "pro" ? "-" + MACH : "";
 function forMachine(list) {
@@ -3778,10 +3794,15 @@ window.CM = CM;
   const bean = '<svg viewBox="0 0 40 54"><ellipse cx="20" cy="27" rx="18" ry="25" fill="currentColor"/><path d="M20 3c-7 10 7 18 0 27s6 15 0 21" stroke="var(--crease)" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
   $("mbeans").innerHTML = Array.from({ length: 22 }, () => { const r = Math.random; return `<span class="mbean" style="left:${(r() * 95).toFixed(1)}%;--s:${(24 + r() * 36) | 0}px;--d:${(26 + r() * 24) | 0}s;--dl:-${(r() * 40) | 0}s;--r:${(r() * 400 - 200) | 0}deg;--y:${(r() * 100) | 0}vh">${bean}</span>`; }).join("");
   const paint = () => {
-    box.innerHTML = Object.entries(MACHINES).filter(([k]) => !HIDDEN_MACH.has(k)).map(([k, m], i) => `<button type="button" class="mcard" data-m="${k}" aria-pressed="${k === MACH}" style="--i:${i}"><span class="mon">✓ Your machine</span><span class="mtxt"><b>${esc(m.name)}</b><small>${esc(m.model)} · ${esc(m.tag)}</small></span><span class="mimg" aria-hidden="true"><span class="spin" style="background-image:url(machines/${k}-spin.webp)"></span><span class="mhint">↔ drag to turn</span></span><ul>${m.pts.map(t => `<li>${esc(t)}</li>`).join("")}</ul></button>`).join("");
+    box.innerHTML = Object.keys(MACHINES).filter(k => !HIDDEN_MACH.has(k)).map(k => [k, MR(k)]).map(([k, m], i) => `<button type="button" class="mcard" data-m="${k}" aria-pressed="${k === MACH}" style="--i:${i}"><span class="mon">✓ Your machine</span><span class="mtxt"><b>${esc(m.name)}</b><small>${esc(MMODEL(m))} · ${esc(m.tag)}</small></span><span class="mimg" aria-hidden="true"><span class="spin" style="background-image:url(machines/${k}-spin.webp)"></span><span class="mhint">↔ drag to turn</span></span><ul>${m.pts.map(t => `<li>${esc(t)}</li>`).join("")}</ul></button>`).join("");
     box.querySelectorAll(".mcard").forEach(spinCard);
     if ($("mname")) $("mname").textContent = MC().short;
-    $("dmach").textContent = MACH ? MC().name : "Pick your Ninja";
+    if ($("mmodel")) $("mmodel").textContent = MC().model;
+    $("dmach").textContent = MACH ? MC().name + " · " + MC().model : "Pick your Ninja";
+    // the "Not sure?" note names the models sold in the reader's region
+    const P = MR("pro"), R = MR("premier"), M = MR("mini"), rn = LOC.REG[LOC.region()].name;
+    $("mnote").innerHTML = `Not sure? The ${esc(P.short)} has a <b>HOT WATER</b> button and a tamping lever on the left. The ${esc(R.short)} looks similar but has no <b>HOT WATER</b> button. The Mini is smaller and has a steam wand on the right. The model number is also on the box: ${esc(P.model)} for the Pro, ${esc(R.model)} for the Premier, ${esc(M.model)} for the Mini.`;
+    $("mreg").innerHTML = `🌍 Names and model numbers as sold in <b>${esc(rn)}</b>. <button type="button" class="linkb" data-sheet="sh-units">Change region</button>`;
   };
   const done = () => { const q2 = WAIT.splice(0); q2.forEach(fn => fn()); };
   const pick = k => { const was = MACH; MACH = k; try { localStorage.setItem("cf-machine", k); } catch (e) {} if (was !== k && (was || k !== "pro")) { location.reload(); return; } paint(); };
@@ -3796,6 +3817,9 @@ window.CM = CM;
   });
   // closing without a pick keeps the Pro, the machine the recipes were written for
   new MutationObserver(() => { if (!sh.hidden) return; if (!MACH) pick("pro"); done(); }).observe(sh, { attributes: true, attributeFilter: ["hidden"] });
+  // a new region renames the machines straight away (no reload needed)
+  document.addEventListener("cf-locale", paint);
+  $("mreg").addEventListener("click", e => { if (!e.target.closest("button")) return; sh.querySelector(".shx").click(); const u = document.querySelector('.ditem[data-sheet="sh-units"]'); if (u) setTimeout(() => u.click(), 50); });
   paint();
   // nothing opens on arrival ("drinks first"): a new visitor starts on the Pro, the machine the recipes were written for,
   // and changes it from the "Your Ninja" chip under the title. The Pro isn't saved until they pick it.
