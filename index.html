@@ -2325,12 +2325,16 @@ const POUR = (() => {
       host.classList.remove("fade");
       if (RM.matches) return;
       const ms = play(vw.querySelector(".pv"));
-      timer = setTimeout(() => { host.classList.add("fade"); timer = setTimeout(() => { k++; if (seen && !document.hidden) show(); else timer = 0; }, 400); }, ms + 2600);
+      timer = setTimeout(() => { host.classList.add("fade"); timer = setTimeout(() => { k++; if (seen && !document.hidden) show(); else { timer = 0; host.classList.remove("fade"); } }, 400); }, ms + 2600);
     };
     pl.onclick = e => { const b = e.target.closest(".pmini"); if (!b) return; k = +b.dataset.k; show(); };
     go.onclick = () => { const i = +go.dataset.n, d = D[i]; if (!pass(d)) { f = "all"; save(); drawChips(); syncF(); } q.value = ""; OPEN.add(i); draw(); const el = list.querySelector(`details.d[data-n="${i}"]`); if (el) { el.scrollIntoView({ block: "start", behavior: "smooth" }); el.querySelector("summary").focus({ preventScroll: true }); } };
-    new IntersectionObserver(es => { seen = es[0].isIntersecting; if (seen && !timer) show(); }).observe(host);
-    document.addEventListener("visibilitychange", () => { if (!document.hidden && seen && !timer) show(); });
+    // the last entry is the current one; when the screen comes back (app switch, lock screen) start a fresh pour
+    // so a timer the phone froze can't leave the card faded
+    new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; if (seen && !timer) show(); }).observe(host);
+    const back = () => { if (!document.hidden && seen) show(); };
+    document.addEventListener("visibilitychange", back);
+    addEventListener("pageshow", back);
     show();
   };
   return { box, hero, svg, what };
@@ -5010,12 +5014,23 @@ document.dispatchEvent(new Event("glass3d-ready"));
   const size = Math.max(innerWidth, innerHeight) * Math.min(devicePixelRatio || 1, 2) > 1400 && innerWidth >= 700 ? 1280 : 854;
   let n = 0, on = false;
   const load = () => { v.poster = "media/" + FILMS[n] + "-poster.jpg"; v.src = "media/" + FILMS[n] + "-" + size + ".mp4"; };
-  const go = () => { if (on && !document.hidden) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } else v.pause(); };
+  v.muted = v.defaultMuted = true; v.setAttribute("webkit-playsinline", ""); // iPhone only autoplays muted, inline films
+  let blocked = false; // iPhone Low Power Mode refuses autoplay until the visitor touches the page
+  const go = () => {
+    if (on && !document.hidden) { const p = v.play(); if (p && p.catch) p.catch(() => { blocked = true; }); }
+    else v.pause();
+  };
+  const nudge = () => { if (v.paused) go(); };
+  ["touchstart", "pointerdown", "keydown", "scroll"].forEach(t => addEventListener(t, () => { if (blocked) { blocked = false; nudge(); } }, { passive: true }));
   v.addEventListener("ended", () => { n = (n + 1) % FILMS.length; load(); go(); });
   v.addEventListener("error", () => { if (n) { n = 0; load(); go(); } });
+  // a film that stalls mid-way (weak signal) gets another push a few seconds later
+  let wd = 0; v.addEventListener("timeupdate", () => { clearTimeout(wd); wd = setTimeout(nudge, 4000); });
   load();
-  new IntersectionObserver(es => { on = es[0].isIntersecting; go(); }).observe(v);
+  // several entries can arrive at once (e.g. Safari's toolbar sliding away); the last one is current
+  new IntersectionObserver(es => { on = es[es.length - 1].isIntersecting; go(); }).observe(v);
   document.addEventListener("visibilitychange", go);
+  addEventListener("pageshow", go); // back/forward cache and returning to the app
 })();
 // search icon opens the field; top bar is see-through while it sits over the film
 (function () {
