@@ -22,7 +22,134 @@ h1,h2,h3{font-family:Rubik,system-ui,sans-serif;margin:0;line-height:1.05}
 .hm p{margin:8px 0 2px}.hm p:first-child{margin-top:0}.hctx{margin-top:10px!important;padding-top:8px;border-top:1px dashed var(--line)}.hact:disabled{opacity:.5}
 .acts .nosim,.acts .fbbtn{grid-column:1/-1}.acts .start,.acts .gbtn{margin:0;justify-content:center;width:100%;padding:0 12px;min-height:52px}
 @media(max-width:380px){.acts{grid-template-columns:1fr}}.szb{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 15px Rubik,sans-serif;cursor:pointer}.szb[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
-</style></head><body>
+
+html{background:var(--bg)}body{background:transparent}
+#bgfx{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.garland{position:absolute;left:0;right:0;top:-2px;height:56px;pointer-events:none;overflow:hidden}.garland svg{display:block;width:100%;height:100%}
+.garland .gb{animation:gtw 2.4s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes gtw{0%,100%{opacity:1}50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.garland .gb{animation:none}}
+/* "Now pouring" cup, now its own band between the drink types and the reviews */
+.pourband{margin:20px 0 28px}.pourband .pourhero{max-width:760px;margin:0 auto;justify-content:center;padding:16px 24px 16px 12px;gap:20px;box-shadow:0 8px 24px rgb(42 28 20/.08)}
+html.qon .pourband{display:none}
+/* hero: full-width bean-to-cup film behind the headline */
+header.reelhd{position:relative;overflow:hidden;background:#1b120c center/cover url(media/reel-poster.jpg);color:#FFF5E8;min-height:clamp(360px,58vh,600px);display:flex;align-items:flex-end;padding-top:56px}
+header.reelhd>.wrap{position:relative;z-index:2;width:100%}
+.reel{position:absolute;inset:0;z-index:0}
+.reelv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.reel::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(15 9 5/.82),rgb(15 9 5/.5) 42%,rgb(15 9 5/.08) 78%),linear-gradient(0deg,rgb(15 9 5/.7),rgb(15 9 5/0) 45%)}
+header.reelhd h1{color:#FFF5E8;text-shadow:0 2px 18px rgb(0 0 0/.35)}
+header.reelhd .kick{color:#E3B26B!important;font-size:clamp(19px,1.7vw,24px);letter-spacing:.01em}
+
+header.reelhd .garland{z-index:3}
+@media(max-width:700px){header.reelhd{min-height:54vh}.reel::after{background:linear-gradient(0deg,rgb(15 9 5/.88),rgb(15 9 5/.35) 55%,rgb(15 9 5/.15))}}
+.catsh{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap}.catsh h2{margin-right:auto}.catsh .mchip{margin:0 0 4px;min-height:40px;font-size:14px}
+/* top bar: search folds into a magnifier; over the film the bar turns see-through */
+#qbtn{position:relative;flex:none;width:48px;height:48px;border-radius:14px;border:2px solid light-dark(#C98A3D,#E3B26B);background:transparent;color:light-dark(#5B3A26,#F3DDB5);display:grid;place-items:center;cursor:pointer;margin-left:auto}
+.topbar:not(.qopen) #q{display:none}
+.topbar.qopen #qbtn{display:none}
+.topbar{transition:background-color .35s,border-color .35s,box-shadow .35s}
+:root[data-bgfx] header.reelhd{margin-top:calc(-1 * var(--tbh,69px));padding-top:calc(var(--tbh,69px) + 40px)}
+.topbar.clear:not(.qopen){background:transparent!important;border-bottom-color:transparent!important;box-shadow:none!important}
+.topbar.clear:not(.qopen) #menubtn,.topbar.clear:not(.qopen) #qbtn,.topbar.clear:not(.qopen) #filtbtn{background:rgb(20 12 7/.28);border-color:rgb(255 245 232/.45);color:#FFF5E8;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.topbar.clear:not(.qopen) #filtbtn[aria-expanded=true]{background:#E3B26B;color:#2A1C14}
+/* "Now pouring": a wide showcase card: big cup, the drink's machine settings, and the other drinks to tap */
+body .pourband .pourhero{max-width:1180px;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(250px,320px);align-items:center;gap:clamp(20px,3vw,44px);padding:26px clamp(20px,3vw,40px);background:linear-gradient(120deg,#F6EDE1,#EFE1CF);box-shadow:0 14px 40px rgb(42 28 20/.12)}
+body .pourband .pourhero .pvw{width:clamp(170px,17vw,250px)}
+.pourhero .pinfo{display:flex;flex-direction:column;align-items:flex-start;min-width:0;transition:opacity .35s}.pourhero.fade .pinfo{opacity:0}
+body .pourband .pourhero .pgo{font-size:clamp(24px,2.6vw,34px);max-width:none}
+.pourhero .pset{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.pourhero .pset span{background:#FFFDF9;border:1.5px solid #E6D2BA;border-radius:12px;padding:6px 12px;line-height:1.2}
+.pourhero .pset small{display:block;font:700 10.5px Rubik,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#9A7A5E}
+.pourhero .pset b{font:800 15px Rubik,sans-serif;color:#2A1C14}
+body .pourhero .pmake{margin-top:18px;min-height:46px;padding:0 22px;border-radius:999px;background:#9A5414;color:#fff;font:800 15px Rubik,sans-serif;max-width:none}
+body .pourhero .pmake::after{content:" ›";color:#fff}
+.pourhero .pnext{align-self:stretch;display:flex;flex-direction:column;gap:8px;border-left:1.5px solid #E3D0B8;padding-left:clamp(16px,2.4vw,32px)}
+.pourhero .plist{display:grid;gap:6px}
+body .pourhero .pmini{display:flex;align-items:center;gap:10px;width:100%;max-width:none;min-height:48px;padding:4px 10px 4px 4px;border-radius:14px;border:1.5px solid transparent;background:transparent;font:700 14px/1.25 "Nunito Sans",sans-serif;color:#4A3426;cursor:pointer}
+body .pourhero .pmini::after{content:none}
+.pourhero .pmini:hover{background:rgb(255 253 249/.7)}
+.pourhero .pmini[aria-pressed=true]{background:#FFFDF9;border-color:#C98A3D;color:#2A1C14}
+.pourhero .pmc{flex:none;width:30px;aspect-ratio:330/500}.pourhero .pmc svg{display:block;width:100%;height:100%}
+@media(max-width:860px){body .pourband .pourhero{grid-template-columns:auto minmax(0,1fr);padding:18px 16px}
+ body .pourband .pourhero .pvw{width:clamp(120px,34vw,170px)}
+ .pourhero .pnext{grid-column:1/-1;border-left:0;padding-left:0;border-top:1.5px solid #E3D0B8;padding-top:12px}
+ .pourhero .plist{display:flex;overflow-x:auto;gap:8px;scrollbar-width:none;margin:0 -4px;padding:0 4px}
+ body .pourhero .pmini{flex:none;width:auto;background:rgb(255 253 249/.6);white-space:nowrap}
+ .pourhero .pset span{padding:5px 10px}.pourhero .pset b{font-size:14px}}
+body .pourband .pourhero .pmini{font:700 14.5px/1.25 "Nunito Sans",sans-serif;text-align:left}
+body .pourband .pourhero .pnames{max-width:none;font-size:15px}
+.pourhero .pnext small{font-size:12px}
+@media(max-width:860px){.pourhero .pset{gap:6px}.pourhero .pset span{padding:4px 9px}.pourhero .pset small{font-size:9.5px}.pourhero .pset b{font-size:13px}body .pourhero .pmake{min-height:44px;font-size:14px;padding:0 18px}body .pourband .pourhero .pmini{font-size:13.5px}}
+/* bigger showcase: fills the band */
+body .pourband .pourhero{grid-template-columns:auto minmax(0,1fr) minmax(340px,440px);min-height:440px;padding:34px clamp(24px,3.4vw,48px)}
+body .pourband .pourhero .pvw{width:clamp(200px,19vw,290px)}
+body .pourband .pourhero .pgo{font-size:clamp(26px,3vw,40px)}
+.pourhero .plist{grid-template-columns:1fr 1fr;gap:8px}
+body .pourband .pourhero .pmini{flex-direction:column;align-items:flex-start;gap:6px;min-height:0;padding:10px 12px;background:rgb(255 253 249/.55);border-color:#EAD9C4;font-size:13.5px}
+.pourhero .pmc{width:26px}
+@media(max-width:860px){body .pourband .pourhero{grid-template-columns:auto minmax(0,1fr);min-height:0;padding:20px 16px}body .pourband .pourhero .pvw{width:clamp(120px,36vw,180px)}.pourhero .plist{grid-template-columns:none}body .pourband .pourhero .pmini{flex-direction:row;align-items:center;padding:6px 12px 6px 6px}}
+body .pourband .pourhero .pgo{font-size:clamp(22px,2.1vw,30px)}
+body .pourband .pourhero .pvw{width:clamp(140px,12vw,185px)}
+body .pourband .pourhero{min-height:380px}
+@media(max-width:860px){body .pourband .pourhero .pvw{width:clamp(120px,36vw,180px)}body .pourband .pourhero{min-height:0}}
+body .pourband{margin-bottom:clamp(56px,7vw,104px)}
+/* reviews: just the button, the reviews and one Reddit comment ("Show more" opens the rest) */
+#reviews .srvsum,#reviews .srvnote,#reviews .srvempty{display:none}
+/* phone: the whole home screen fits on one screen, no scrolling needed */
+@media(max-width:700px){
+ html:not(.qon) header.reelhd{min-height:0;height:min(31dvh,280px);padding-top:calc(var(--tbh,69px) + 8px)}
+ html:not(.qon) header.reelhd>.wrap{padding-bottom:4px}
+ html:not(.qon) header.reelhd .kick{font-size:15px}
+ html:not(.qon) body header.reelhd h1{font-size:23px;margin:2px 0 6px}
+ html:not(.qon) main{padding-top:8px;padding-bottom:8px}
+ html:not(.qon) .cats{margin:0 0 8px}
+ html:not(.qon) .cats h2{font-size:16px;margin:0 0 6px}
+ html:not(.qon) .cgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ html:not(.qon) .ct{min-height:0;padding:8px 6px;gap:2px;border-radius:14px;align-items:center;text-align:center}
+ html:not(.qon) .ct .cw{width:34px;height:34px;border-radius:10px}.ct .cw svg{width:24px;height:24px}
+ html:not(.qon) .ct b{font-size:12.5px;line-height:1.15}
+ html:not(.qon) .ct small{font-size:10.5px}
+ html:not(.qon) .ct .need,html:not(.qon) .ct .cprev{display:none}
+ html:not(.qon) body .pourband{margin:0 0 8px}
+ html:not(.qon) body .pourband .pourhero{padding:8px 12px;gap:4px 12px;border-radius:16px}
+ html:not(.qon) body .pourband .pourhero .pvw{width:58px}
+ html:not(.qon) body .pourband .pourhero .pgo{font-size:16px}
+ html:not(.qon) .pourhero small{font-size:10px}
+ html:not(.qon) body .pourband .pourhero .pnames{font-size:12px;margin-top:2px}
+ html:not(.qon) .pourhero .pnext{padding-top:6px;gap:4px}
+ html:not(.qon) .pourhero .pnext small{font-size:10px}
+ html:not(.qon) body .pourband .pourhero .pmini{min-height:34px;padding:3px 10px 3px 4px;font-size:12px}
+ html:not(.qon) .pourhero .pmc{width:18px}
+ html:not(.qon) #reviews{margin-top:0}
+ html:not(.qon) #reviews h2{font-size:16px;margin:0 0 6px}
+ html:not(.qon) #reviews .srvrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ html:not(.qon) #reviews .srvw{margin:0;min-height:44px;font-size:14px}
+ html:not(.qon) #reviews .srvlist#srvlist,html:not(.qon) #reviews #srvmore{display:none}
+ html:not(.qon) #rdt:not(.open){display:none!important}
+ .rdtbtn{min-height:44px;border-radius:999px;border:1.5px solid var(--acc);background:transparent;color:var(--ink);font:800 14px Rubik,sans-serif;cursor:pointer}
+}
+@media(min-width:701px){.rdtbtn{display:none}#reviews .srvrow{display:contents}}
+@media(max-width:700px){
+ html:not(.qon) header.reelhd{height:min(27dvh,250px)}
+ html:not(.qon) #reviews .srvrow{margin-right:58px}
+ .hfab{min-height:48px;width:48px;padding:0;justify-content:center;right:12px}.hfab span{display:none}
+}
+@media(max-width:700px){.hfab svg{width:24px;height:24px;flex:none}}
+/* phone: reviews live in the ☰ menu ("Write a review"); the home screen fills one screen */
+@media(max-width:700px){
+ html:not(.qon) #reviews{display:none}
+ html:not(.qon) header.reelhd{height:min(31dvh,300px)}
+ html:not(.qon) .cgrid{gap:9px}
+ html:not(.qon) .ct{padding:12px 6px;gap:3px}
+ html:not(.qon) .ct .cw{width:40px;height:40px}
+ html:not(.qon) .ct b{font-size:13.5px}
+ html:not(.qon) .cats{margin-bottom:12px}
+ html:not(.qon) body .pourband .pourhero{padding:12px 14px}
+ html:not(.qon) body .pourband .pourhero .pvw{width:72px}
+ html:not(.qon) body .pourband .pourhero .pgo{font-size:18px}
+}
+</style></head><body><canvas id="bgfx" aria-hidden="true"></canvas>
 <style>
 header{background:linear-gradient(160deg,#3A2416,#1E130C);color:#F3DDB5;padding:28px 16px 24px}
 .hero{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
@@ -99,7 +226,7 @@ a.ditem{text-decoration:none}
 .chips button{font:600 15px "Nunito Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #E3B26B;background:transparent;color:#F3DDB5;cursor:pointer}
 .chips button[aria-pressed=true]{background:#E3B26B;color:#2A1C14}
 </style>
-<div class="topbar"><button type="button" id="menubtn" aria-label="Menu" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span class="mdot" id="mdot" hidden></span></button><input id="q" type="search" placeholder="Search drinks or ingredients" aria-label="Search drinks or ingredients" autocomplete="off"><button type="button" id="filtbtn" aria-label="Filter drinks" aria-expanded="false" aria-controls="filtpop"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 5h16l-6.2 7.4V19l-3.6-1.8v-4.8z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span class="fdot" id="fdot" hidden></span></button></div>
+<div class="topbar"><button type="button" id="menubtn" aria-label="Menu" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span class="mdot" id="mdot" hidden></span></button><input id="q" type="search" placeholder="Search drinks or ingredients" aria-label="Search drinks or ingredients" autocomplete="off"><button type="button" id="qbtn" aria-label="Search drinks" aria-expanded="false" aria-controls="q"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.3"/><path d="M15.5 15.5 20 20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><button type="button" id="filtbtn" aria-label="Filter drinks" aria-expanded="false" aria-controls="filtpop"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 5h16l-6.2 7.4V19l-3.6-1.8v-4.8z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span class="fdot" id="fdot" hidden></span></button></div>
 <div class="filtpop" id="filtpop" hidden><div class="fph"><b>Filter</b><span id="fcur"></span></div><div class="chips" id="chips"></div></div>
 <div class="scrim" id="scrim" hidden></div>
 <nav class="drawer" id="drawer" aria-label="Menu" hidden>
@@ -109,6 +236,7 @@ a.ditem{text-decoration:none}
 <button type="button" class="ditem" data-sheet="sh-mach"><span class="di">☕</span><span class="dt"><b>My machine</b><small id="dmach">Pick your Ninja</small></span><span class="chev" aria-hidden="true">›</span></button>
 <button type="button" class="ditem" data-sheet="sh-pantry"><span class="di">🧺</span><span class="dt"><b>My ingredients &amp; milk</b><small id="dhave">Your milk and what you have at home</small></span><span class="chev" aria-hidden="true">›</span></button>
 <button type="button" class="ditem" data-sheet="sh-guide"><span class="di">📖</span><span class="dt"><b>Machine guide</b><small>Steps, buttons, milk &amp; sweetener</small></span><span class="chev" aria-hidden="true">›</span></button><button type="button" class="ditem" id="cleanbtn"><span class="di">🧽</span><span class="dt"><b>Cleaning &amp; care</b><small id="cleansub">Schedule and how-to guides</small></span><span class="dbadge" id="dbadge" hidden>Due</span><span class="chev" aria-hidden="true">›</span></button>
+<button type="button" class="ditem" data-sheet="sh-rate"><span class="di">⭐</span><span class="dt"><b>Write a review</b><small>Stars, what you liked and your words</small></span><span class="chev" aria-hidden="true">›</span></button>
 </div>
 <div class="dlist">
 <button type="button" class="ditem dgo" id="dsetbtn" aria-controls="dset"><span class="di">⚙️</span><span class="dt"><b>Settings</b><small>Units, look, app &amp; more</small></span><span class="chev" aria-hidden="true">›</span></button>
@@ -175,8 +303,8 @@ body.cmon main{padding-bottom:96px}
 </div>
 <button type="button" class="cmback" id="cmback" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z" fill="currentColor"/></svg>All drink types</button>
 
-<header><div class="wrap">
-<div class="hero"><div class="ht"><p class="kick">Home Coffee Bar</p><h1>What are we brewing today?</h1><button type="button" class="mchip" id="mchip" data-sheet="sh-mach" aria-label="Change your machine">☕ <span id="mname">Ninja Luxe Café</span> · <u>Change</u></button><a class="srpill" id="srpill" href="#reviews" hidden></a></div><div class="cups" aria-hidden="true"><span><svg viewBox="0 0 310 420" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="h0"><path d="M50 90 L250 90 L250 360 Q250 400 210 400 L90 400 Q50 400 50 360 Z"/></clipPath></defs><g clip-path="url(#h0)"><rect x="0" y="362.5" width="300" height="38.1" fill="#4A2A16"/><rect x="0" y="137.5" width="300" height="225.6" fill="#C9A27A"/><rect x="0" y="100.0" width="300" height="38.1" fill="#FBF7EF"/></g><path d="M50 90 L250 90 L250 360 Q250 400 210 400 L90 400 Q50 400 50 360 Z" fill="none" stroke="#2A1C14" stroke-width="6" stroke-linejoin="round"/><path d="M250 150 Q300 150 300 210 Q300 280 250 290" fill="none" stroke="#2A1C14" stroke-width="16" stroke-linecap="round"/><path d="M20 408 L280 408" stroke="#2A1C14" stroke-width="8" stroke-linecap="round"/></svg></span><span><svg viewBox="0 0 310 420" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="h1"><path d="M50 40 L250 40 L222 400 L78 400 Z"/></clipPath></defs><g clip-path="url(#h1)"><rect x="0" y="361.3" width="300" height="39.3" fill="#EEDCB0"/><rect x="0" y="129.3" width="300" height="232.6" fill="#EFE6D8"/><rect x="0" y="52.0" width="300" height="77.9" fill="#4A2A16"/><rect x="95" y="170" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="160" y="215" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="110" y="280" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="170" y="300" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/></g><polyline points="70,69.99999999999999 90,55.999999999999986 110,69.99999999999999 130,55.999999999999986 150,69.99999999999999 170,55.999999999999986 190,69.99999999999999 210,55.999999999999986 230,69.99999999999999" fill="none" stroke="#C98A3A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M175 330 L205 0" stroke="#2A1C14" stroke-width="10" stroke-linecap="round"/><path d="M50 40 L250 40 L222 400 L78 400 Z" fill="none" stroke="#2A1C14" stroke-width="6" stroke-linejoin="round"/></svg></span><span><svg viewBox="0 0 310 420" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="h2"><path d="M58 120 L242 120 L220 400 L80 400 Z"/></clipPath></defs><g clip-path="url(#h2)"><rect x="0" y="369.6" width="300" height="31.0" fill="#C98A3A"/><rect x="0" y="126.0" width="300" height="244.2" fill="#D7B48C"/></g><path d="M64 122 Q70 60 150 56 Q230 60 236 122 Z" fill="#FFFDF8" stroke="#2A1C14" stroke-width="4"/><rect x="44" y="112" width="212" height="16" rx="8" fill="#FFFFFF" fill-opacity=".6" stroke="#2A1C14" stroke-width="4"/><path d="M90 110 Q110 80 150 78 Q190 80 210 110" fill="none" stroke="#E8DCC8" stroke-width="5"/><polyline points="70,92 90,78 110,92 130,78 150,92 170,78 190,92 210,78 230,92" fill="none" stroke="#C98A3A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M168 70 L190 6" stroke="#2A1C14" stroke-width="10" stroke-linecap="round"/><path d="M58 120 L242 120 L220 400 L80 400 Z" fill="none" stroke="#2A1C14" stroke-width="6" stroke-linejoin="round"/></svg></span><span><svg viewBox="0 0 310 420" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="h3"><path d="M50 40 L250 40 L222 400 L78 400 Z"/></clipPath></defs><g clip-path="url(#h3)"><rect x="0" y="139.0" width="300" height="261.6" fill="#B5CF8A"/><rect x="0" y="52.0" width="300" height="87.6" fill="#6E9A3A"/><rect x="95" y="170" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="160" y="215" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="110" y="280" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="170" y="300" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/></g><path d="M175 330 L205 0" stroke="#2A1C14" stroke-width="10" stroke-linecap="round"/><path d="M50 40 L250 40 L222 400 L78 400 Z" fill="none" stroke="#2A1C14" stroke-width="6" stroke-linejoin="round"/></svg></span><span><svg viewBox="0 0 310 420" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="h4"><path d="M50 90 L250 90 L250 360 Q250 400 210 400 L90 400 Q50 400 50 360 Z"/></clipPath></defs><g clip-path="url(#h4)"><rect x="0" y="142.9" width="300" height="257.7" fill="#8A5A3B"/><rect x="0" y="100.0" width="300" height="43.5" fill="#FBF7EF"/></g><polyline points="70,117.99999999999997 90,103.99999999999997 110,117.99999999999997 130,103.99999999999997 150,117.99999999999997 170,103.99999999999997 190,117.99999999999997 210,103.99999999999997 230,117.99999999999997" fill="none" stroke="#3B2216" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><circle cx="80" cy="111.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="96" cy="116.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="112" cy="121.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="128" cy="111.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="144" cy="116.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="160" cy="121.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="176" cy="111.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="192" cy="116.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="208" cy="121.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="224" cy="111.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><path d="M50 90 L250 90 L250 360 Q250 400 210 400 L90 400 Q50 400 50 360 Z" fill="none" stroke="#2A1C14" stroke-width="6" stroke-linejoin="round"/><path d="M250 150 Q300 150 300 210 Q300 280 250 290" fill="none" stroke="#2A1C14" stroke-width="16" stroke-linecap="round"/><path d="M20 408 L280 408" stroke="#2A1C14" stroke-width="8" stroke-linecap="round"/></svg></span></div></div>
+<header class="reelhd"><div class="reel" aria-hidden="true"><video class="reelv" muted playsinline preload="none" poster="media/reel-poster.jpg"></video></div><div class="wrap">
+<div class="hero"><div class="ht"><p class="kick">Home Coffee Bar</p><h1>What are we brewing today?</h1><a class="srpill" id="srpill" href="#reviews" hidden></a></div></div>
 <div class="cleanban" id="cleanban" hidden></div>
 </div></header>
 <style>
@@ -538,12 +666,12 @@ html:not(.qon) #catpage ~ #rdy,html:not(.qon) #catpage ~ #count,html:not(.qon) #
 @media(min-width:1024px){
   .hero h1{font-size:clamp(44px,4.2vw,60px)}
   .cats h2{font-size:24px}
-  .hero .pourhero{padding:16px 28px 16px 14px;gap:22px}
-  .hero .pourhero .pvw{width:clamp(140px,12vw,190px)}
+  .pourband .pourhero{padding:16px 28px 16px 14px;gap:22px}
+  .pourband .pourhero .pvw{width:clamp(140px,12vw,190px)}
   body .topbar{padding-left:max(16px,calc((100vw - 1180px)/2));padding-right:max(16px,calc((100vw - 1180px)/2))}
-  .hero .pourhero button{font-size:24px}
-  .hero .pourhero small{font-size:13px}
-  .hero .pourhero .pnames{font-size:15px}
+  .pourband .pourhero button{font-size:24px}
+  .pourband .pourhero small{font-size:13px}
+  .pourband .pourhero .pnames{font-size:15px}
   .cgrid{gap:18px}
   .ct{min-height:210px;padding:20px;gap:8px;transition:transform .2s,box-shadow .2s}
   .ct:hover{transform:translateY(-3px);box-shadow:0 10px 26px light-dark(rgb(43 29 20/.14),rgb(0 0 0/.35))}
@@ -581,7 +709,8 @@ html:not(.qon) #catpage ~ #rdy,html:not(.qon) #catpage ~ #count,html:not(.qon) #
 }
 @media(min-width:1400px){ .cpbody #list{grid-template-columns:420px minmax(0,1fr)} }
 </style>
-<section class="cats" aria-labelledby="cats-t"><h2 id="cats-t">Browse by type</h2><div class="cgrid" id="cgrid"></div></section>
+<section class="cats" aria-labelledby="cats-t"><div class="catsh"><h2 id="cats-t">Browse by type</h2></div><div class="cgrid" id="cgrid"></div></section>
+<section class="pourband" aria-label="Now pouring"><div class="cups" aria-hidden="true"><span><svg viewBox="0 0 310 420" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="h0"><path d="M50 90 L250 90 L250 360 Q250 400 210 400 L90 400 Q50 400 50 360 Z"/></clipPath></defs><g clip-path="url(#h0)"><rect x="0" y="362.5" width="300" height="38.1" fill="#4A2A16"/><rect x="0" y="137.5" width="300" height="225.6" fill="#C9A27A"/><rect x="0" y="100.0" width="300" height="38.1" fill="#FBF7EF"/></g><path d="M50 90 L250 90 L250 360 Q250 400 210 400 L90 400 Q50 400 50 360 Z" fill="none" stroke="#2A1C14" stroke-width="6" stroke-linejoin="round"/><path d="M250 150 Q300 150 300 210 Q300 280 250 290" fill="none" stroke="#2A1C14" stroke-width="16" stroke-linecap="round"/><path d="M20 408 L280 408" stroke="#2A1C14" stroke-width="8" stroke-linecap="round"/></svg></span><span><svg viewBox="0 0 310 420" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="h1"><path d="M50 40 L250 40 L222 400 L78 400 Z"/></clipPath></defs><g clip-path="url(#h1)"><rect x="0" y="361.3" width="300" height="39.3" fill="#EEDCB0"/><rect x="0" y="129.3" width="300" height="232.6" fill="#EFE6D8"/><rect x="0" y="52.0" width="300" height="77.9" fill="#4A2A16"/><rect x="95" y="170" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="160" y="215" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="110" y="280" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="170" y="300" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/></g><polyline points="70,69.99999999999999 90,55.999999999999986 110,69.99999999999999 130,55.999999999999986 150,69.99999999999999 170,55.999999999999986 190,69.99999999999999 210,55.999999999999986 230,69.99999999999999" fill="none" stroke="#C98A3A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M175 330 L205 0" stroke="#2A1C14" stroke-width="10" stroke-linecap="round"/><path d="M50 40 L250 40 L222 400 L78 400 Z" fill="none" stroke="#2A1C14" stroke-width="6" stroke-linejoin="round"/></svg></span><span><svg viewBox="0 0 310 420" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="h2"><path d="M58 120 L242 120 L220 400 L80 400 Z"/></clipPath></defs><g clip-path="url(#h2)"><rect x="0" y="369.6" width="300" height="31.0" fill="#C98A3A"/><rect x="0" y="126.0" width="300" height="244.2" fill="#D7B48C"/></g><path d="M64 122 Q70 60 150 56 Q230 60 236 122 Z" fill="#FFFDF8" stroke="#2A1C14" stroke-width="4"/><rect x="44" y="112" width="212" height="16" rx="8" fill="#FFFFFF" fill-opacity=".6" stroke="#2A1C14" stroke-width="4"/><path d="M90 110 Q110 80 150 78 Q190 80 210 110" fill="none" stroke="#E8DCC8" stroke-width="5"/><polyline points="70,92 90,78 110,92 130,78 150,92 170,78 190,92 210,78 230,92" fill="none" stroke="#C98A3A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M168 70 L190 6" stroke="#2A1C14" stroke-width="10" stroke-linecap="round"/><path d="M58 120 L242 120 L220 400 L80 400 Z" fill="none" stroke="#2A1C14" stroke-width="6" stroke-linejoin="round"/></svg></span><span><svg viewBox="0 0 310 420" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="h3"><path d="M50 40 L250 40 L222 400 L78 400 Z"/></clipPath></defs><g clip-path="url(#h3)"><rect x="0" y="139.0" width="300" height="261.6" fill="#B5CF8A"/><rect x="0" y="52.0" width="300" height="87.6" fill="#6E9A3A"/><rect x="95" y="170" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="160" y="215" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="110" y="280" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="170" y="300" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/></g><path d="M175 330 L205 0" stroke="#2A1C14" stroke-width="10" stroke-linecap="round"/><path d="M50 40 L250 40 L222 400 L78 400 Z" fill="none" stroke="#2A1C14" stroke-width="6" stroke-linejoin="round"/></svg></span><span><svg viewBox="0 0 310 420" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="h4"><path d="M50 90 L250 90 L250 360 Q250 400 210 400 L90 400 Q50 400 50 360 Z"/></clipPath></defs><g clip-path="url(#h4)"><rect x="0" y="142.9" width="300" height="257.7" fill="#8A5A3B"/><rect x="0" y="100.0" width="300" height="43.5" fill="#FBF7EF"/></g><polyline points="70,117.99999999999997 90,103.99999999999997 110,117.99999999999997 130,103.99999999999997 150,117.99999999999997 170,103.99999999999997 190,117.99999999999997 210,103.99999999999997 230,117.99999999999997" fill="none" stroke="#3B2216" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><circle cx="80" cy="111.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="96" cy="116.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="112" cy="121.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="128" cy="111.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="144" cy="116.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="160" cy="121.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="176" cy="111.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="192" cy="116.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="208" cy="121.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="224" cy="111.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><path d="M50 90 L250 90 L250 360 Q250 400 210 400 L90 400 Q50 400 50 360 Z" fill="none" stroke="#2A1C14" stroke-width="6" stroke-linejoin="round"/><path d="M250 150 Q300 150 300 210 Q300 280 250 290" fill="none" stroke="#2A1C14" stroke-width="16" stroke-linecap="round"/><path d="M20 408 L280 408" stroke="#2A1C14" stroke-width="8" stroke-linecap="round"/></svg></span></div></section>
 <div class="catpage" id="catpage" role="dialog" aria-modal="true" aria-labelledby="catpage-t" hidden><div class="cphead"><span class="cpico" id="cpico"></span><h2 id="catpage-t"></h2><button type="button" class="cpx" id="cpx" aria-label="Close and go back to the menu">✕</button></div><div class="cpbody" id="cpbody"></div></div>
 <div class="rdy" id="rdy" hidden></div><p id="count" aria-live="polite"></p><div id="list"></div>
 
@@ -628,7 +757,7 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:24px 16px 40px
 <div id="revs"><div class="wrap"><section class="comm" id="comm" hidden aria-labelledby="comm-t"><h2 id="comm-t">💬 What people are saying</h2><p class="cs">Swipe to read more. Brewed a drink? Rate it at the end of barista mode.</p><div class="commtrack" id="commtrack" tabindex="0" aria-label="Comments, scroll sideways"></div></section>
 <section class="srv" id="reviews" aria-labelledby="srv-t"><h2 id="srv-t">⭐ Reviews of Home Coffee Bar</h2>
 <div class="srvsum"><div class="srvbig"><b id="srvavg">–</b><span class="srvst" id="srvst" aria-hidden="true"></span><small id="srvcnt">No reviews yet</small></div><div class="srvbars" id="srvbars" aria-label="How many people gave each star rating"></div></div>
-<button type="button" class="srvw" data-sheet="sh-rate">✍️ Write a review</button>
+<div class="srvrow"><button type="button" class="srvw" data-sheet="sh-rate">✍️ Write a review</button><button type="button" class="rdtbtn" id="rdtbtn" aria-controls="rdt" aria-expanded="false">💬 On Reddit</button></div>
 <div class="srvlist" id="srvlist"></div><button type="button" class="srvmore" id="srvmore" hidden>Show more reviews</button>
 <p class="srvnote">Every review is checked before it shows here, so it can take up to a day to appear.</p>
 <div class="rdt" id="rdt" hidden><h3>💬 What people said on Reddit</h3><p class="rdtsub">Comments on <a href="https://www.reddit.com/r/NinjaLuxeCafe/comments/1yl6rao/i_made_a_free_recipe_site_for_the_luxe_caf%C3%A9_with/" target="_blank" rel="noopener">our post in r/NinjaLuxeCafe</a>, with the Reddit usernames. New comments show up here on their own.</p>
@@ -1341,7 +1470,7 @@ q.addEventListener("input", draw);
   const S = [
     { t: "Welcome to Home Coffee Bar", x: "Here's a quick tour so you know where everything is. It takes about 30 seconds." },
     { el: () => $("menubtn"), t: "The ☰ menu", x: "Tick your ingredients, pick one milk for every drink, open the Machine guide or see the cleaning schedule." },
-    { el: () => $("q"), t: "Search", x: "Type a drink or an ingredient, like latte, caramel or oat milk." },
+    { el: () => $("q").offsetWidth ? $("q") : $("qbtn"), t: "Search", x: "Tap the magnifier, then type a drink or an ingredient, like latte, caramel or oat milk." },
     { el: () => $("filtbtn"), t: "Filter", x: "Show only what you can make right now, or just hot, iced, frappés, or matcha & Dubai drinks." },
     { el: () => $("cgrid").querySelector(".ct"), t: "Browse by type", x: "Tap a type, like Hot coffee or Iced coffee & cold brew. Its drinks open on their own page. Tap ✕ to come back to the menu." },
     { t: "Make it step by step", x: "Pick a size and shots, then tap ▶ Start. The 3D Ninja walks you through it in order: fit the basket, grind, tamp twice, lock into the brew head, set the SIZE and brew, then froth the milk. Voice is optional. ✨ Glass view shows how the drink should look." },
@@ -1745,7 +1874,7 @@ if (fromQR >= 0) { const can = DM().filter(d => !missing(d).length).length, t = 
 // The owner also gets an email for each new review (FormSubmit, same inbox as suggestions) as a nudge to check the queue.
 const SR = (() => {
   const BASE = `https://firestore.googleapis.com/v1/projects/${FB.project}/databases/(default)/documents`, KEY = FB.key;
-  const CACHE = "cf-sitecache", MINE = "cf-sitereview", WEEK = 7 * 24 * 3600 * 1000, PAGE = 4;
+  const CACHE = "cf-sitecache", MINE = "cf-sitereview", WEEK = 7 * 24 * 3600 * 1000, PAGE = 1;
   const f = $("ratef"), st = [...f.querySelectorAll(".stars button")], lab = $("rlab"), msg = $("rmsg"), btn = $("rsend");
   const txt = $("rtext"), nm = $("rname"), priv = $("rpriv"), hp = $("rweb"), cnt = $("rcount");
   const WORDS = ["Tap a star", "Not good", "Could be better", "Okay", "Really good", "Love it!"];
@@ -1789,7 +1918,7 @@ const SR = (() => {
       : `<p class="srvempty">${S.c ? "No written reviews yet." : "No reviews yet. Be the first to tell others what you think!"}</p>`;
     $("srvmore").hidden = S.list.length <= shown;
   }
-  $("srvmore").addEventListener("click", () => { shown += 6; paint(); });
+  $("srvmore").addEventListener("click", () => { shown = 1e9; paint(); });
 
   // ---- the form
   const setStars = v => { st.forEach((b, i) => { b.classList.toggle("on", i < v); b.setAttribute("aria-checked", String(i + 1 === v)); }); lab.textContent = WORDS[v]; btn.disabled = !v; };
@@ -1853,7 +1982,7 @@ window.SR = SR;
 // Owner controls in reddit.json: "hide" lists comment ids that must never show (spam, off-topic, rude).
 const RD = (() => {
   const CFG = {"_note": "Snapshot from Sam's screenshots, 16 Dec 2026 (dates approximate). Shown only if Reddit can't be reached; visitors' browsers load the live comments for post.id. reddit_snapshot.py refreshes this from the post's .json.", "post": {"id": "1yl6rao", "url": "https://www.reddit.com/r/NinjaLuxeCafe/comments/1yl6rao/i_made_a_free_recipe_site_for_the_luxe_caf%C3%A9_with/", "title": "I made a free recipe site for the Luxe Caf\u00e9"}, "hide": [], "comments": [{"id": "", "by": "melnick7", "t": "This is fantastic!!!", "at": "2026-12-16", "ts": 1797440052, "link": "", "replies": []}, {"id": "", "by": "Strwbrymilkk", "t": "I hope your pillow is cooled on both sides and u get tucked in and a kiss on the forehead every night, THANK YOUUU!!!", "at": "2026-12-16", "ts": 1797439980, "link": "", "replies": [{"by": "Sumanthg990", "t": "Haha this made my day! \ud83d\ude04 Right back at you: may your coffee always be the perfect temperature, your socks never get wet, and your Wi-Fi never drop mid-scroll. THANK YOUUU for the love!!! \ud83d\ude4c\u2615", "at": "2026-12-16", "op": true}]}, {"id": "", "by": "jalarab", "t": "That\u2019s brilliant. I\u2019d like to suggest the option of automatic translation into other languages; at home we speak Spanish.", "at": "2026-12-16", "ts": 1797437100, "link": "", "replies": [{"by": "Sumanthg990", "t": "Thank you so much! That's a great idea. I'll be adding automatic translation soon Spanish included so stay tuned! \ud83d\ude4c", "at": "2026-12-16", "op": true}]}, {"id": "", "by": "RealNYCPrincess", "t": "This is the most amazing thing I\u2019ve ever seen!!", "at": "2026-12-16", "ts": 1797419100, "link": "", "replies": []}, {"id": "", "by": "crooke86", "t": "This looks incredible. I just bought a Luxe Cafe Premier would it be better to select Mini or Pro in the site?", "at": "2026-12-16", "ts": 1797411900, "link": "", "replies": []}, {"id": "", "by": "MKrutke58", "t": "Getting a ninja this week! Thank you so much this is amazing!! Can\u2019t wait to try it out", "at": "2026-12-16", "ts": 1797397500, "link": "", "replies": []}, {"id": "", "by": "Lanky_Appearance2716", "t": "Thanks so much! Looks amazing!", "at": "2026-12-16", "ts": 1797386700, "link": "", "replies": []}, {"id": "", "by": "Instinct121", "t": "I think being able to filter by brewing features would help in filtering out machines for people that have a different model but can still make a majority of the drinks.  For instance, I don't have cold foam as an option on my machine.\n\nThat should keep you from having to update based on specific released models or distinguish if they ever double up on naming different models.", "at": "2026-12-16", "ts": 1797383100, "link": "", "replies": []}, {"id": "", "by": "Late-Walrus4332", "t": "Brilliant!!!", "at": "2026-12-16", "ts": 1797383100, "link": "", "replies": []}, {"id": "", "by": "geenfield007", "t": "This is amazing. THANK YOU!!", "at": "2026-12-16", "ts": 1797379500, "link": "", "replies": []}, {"id": "", "by": "sadstate_", "t": "This is awesome!", "at": "2026-12-16", "ts": 1797379500, "link": "", "replies": []}, {"id": "", "by": "GailOlm", "t": "This is awesome! Thank you for creating and sharing this. \u2728\u2615", "at": "2026-12-15", "ts": 1797375900, "link": "", "replies": []}, {"id": "", "by": "PheonixLegend", "t": "This is dope. Gonna check it out! Thanks for the assist", "at": "2026-12-15", "ts": 1797372300, "link": "", "replies": []}, {"id": "", "by": "young_nate30", "t": "I have the mini luxe caf\u00e9\u2026 will this work with that?", "at": "2026-12-15", "ts": 1797368700, "link": "", "replies": [{"by": "Sumanthg990", "t": "Honestly, I started building this site just for my own machine, to make things easier for myself. I posted it here so others could use it too, and since then I've been updating it to be more user-friendly based on everyone's comments and emails. A lot of people have asked about the Mini Luxe Caf\u00e9, so it's definitely on the list! I'll need to look into it and design that part first, so it'll take some time, but I'll add it. Thanks for your patience! \ud83d\ude4c stay tuned", "at": "2026-12-15", "op": true}]}, {"id": "", "by": "Teecee33", "t": "You are a legend!", "at": "2026-12-15", "ts": 1797368700, "link": "", "replies": []}, {"id": "", "by": "bluh1sdblood", "t": "Youre awesome!!!!", "at": "2026-12-15", "ts": 1797365100, "link": "", "replies": []}, {"id": "", "by": "Muted-Plant-6249", "t": "Genius. Thank you", "at": "2026-12-15", "ts": 1797365100, "link": "", "replies": []}, {"id": "", "by": "jooojik", "t": "Kudos!", "at": "2026-12-15", "ts": 1797361500, "link": "", "replies": []}, {"id": "", "by": "Ok_Possession9631", "t": "R U SERIOUSSS TYSM! Do they have a brown sugar shaken espresso?", "at": "2026-12-15", "ts": 1797357900, "link": "", "replies": [{"by": "Sumanthg990", "t": "Not on the menu yet, but you can add it! If you have a recipe that isn't on the list, drop it in the suggestion box. We'll add it to the suggestions list as soon as possible so people can try it, and the top-rated suggestions move up the list. \ud83d\ude4c", "at": "2026-12-15", "op": true}]}, {"id": "", "by": "Kevington1982", "t": "This is FANTASTIC.  Bravo!", "at": "2026-12-15", "ts": 1797357900, "link": "", "replies": []}, {"id": "", "by": "Centauriprimal", "t": "Nice project I'm sharing your github page so others can contribute https://github.com/coffeemenu/coffeemenu.github.io", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": [{"by": "Sumanthg990", "t": "Thanks so much for sharing it! \ud83d\ude4c Contributions are very welcome, whether it's new drink recipes, translations or bug fixes. Feel free to open an issue or a PR anytime \u2615", "at": "2026-12-15", "op": true}]}, {"id": "", "by": "crazyfamily321", "t": "This is amazing I am a huge fan and just got a ninja from a nespresso so recent convert.  Now just need to be an adult and ration my coffee intake.....", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "kobekinz", "t": "I literally have been scouring tiktok for Starbucks recipes, so this is amazing!! Thank you!! \ud83d\udc4f\ud83c\udffc", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "Final-Veterinarian78", "t": "I need a white chocolate lavender recipe", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "Western_Document_176", "t": "Pretty Impressive, Maybe in the future have a sign for each user , if those glasses images are intuitive like we click on ice lattes and those are filtered rhat will be cool", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "EmergencyMongoose166", "t": "Very impressive, well done! \u2615\ud83d\udc4c\ud83c\udffb", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "SaiyenGoku", "t": "Thank you so much! This is mega useful great website", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "Mantis350", "t": "Damn you deserve all the awards for this one. My morning just got soooo much better!!! Kudos to you dude!", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "Dull_Emergency4140", "t": "Oh wow this is really great! Saved it on my Home Screen on my phone! Thank you!", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "ZestycloseRace3202", "t": "Very well done! An (automatic) translation of the language would be cool and helpful! Thumbs up \ud83d\udc4d\ud83c\udffc", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "Almostfallenangel", "t": "This is incredible. Thank you!", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "FlashyDevelopment", "t": "I'm genuinely impressed by this. Great work!", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "raq0818", "t": "Wow! It\u2019s not only useful beyond but so aesthetically pleasing", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "Conscious_Weight5606", "t": "Coool buddy", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "TheITguy37", "t": "This is great! Thanks!", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": [{"by": "Sumanthg990", "t": "Thank-you", "at": "2026-12-15", "op": true}]}, {"id": "", "by": "Ether310", "t": "This was incredibly well done, I have the 3-in-1 instead of the 4-in-1 but everything translates from each step. I primarily just have to manually tamp the portafilter.", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "ReactionDisastrous15", "t": "Very very cool. Gonn try this out", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "chivas39", "t": "This is amazing , thank you!", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "ShojkaRapko", "t": "Pretty cool! Thank you!", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "sabrasaver", "t": "This looks really nice and useful!", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "Anxious_Present_4151", "t": "Woaaahhh \u2763\ufe0f", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "spicyboi221", "t": "This is amazing! Will definitely be trying this out. Thank you", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "Anu_yousef", "t": "Thanks bro \ud83d\udc4c\ud83c\udffc", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "West_Gate3076", "t": "Kudos to you!", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "Aggressive_Track9890", "t": "Very nice!", "at": "2026-12-15", "ts": 1797332700, "link": "", "replies": []}, {"id": "", "by": "Intruder6", "t": "That\u2019s a nice project! Could you maybe implement other languages? (Like German?)", "at": "2026-12-15", "ts": 1797329100, "link": "", "replies": [{"by": "Sumanthg990", "t": "Thank you! \ud83d\ude0a Great idea, and you're not the only one who's asked for German. I'm working on adding more languages and will post an update here within 24\u201348 hours. Stay tuned! \u2615", "at": "2026-12-15", "op": true}]}, {"id": "", "by": "linxlove", "t": "I just saved it to my browser because if I look right before bed I\u2019m going to be even more excited for coffee tomorrow morning! Thanks for developing and sharing!", "at": "2026-12-15", "ts": 1797329100, "link": "", "replies": [{"by": "Sumanthg990", "t": "This made my night! \u2615 Enjoy that first sip tomorrow, and thanks for the kind words!", "at": "2026-12-15", "op": true}]}, {"id": "", "by": "Mailynn393", "t": "I don\u2019t have the machine yet but I\u2019m sure I will use it everyday since I love trying every day once I do, thank you so much !", "at": "2026-12-15", "ts": 1797329100, "link": "", "replies": [{"by": "Sumanthg990", "t": "Thank you so much! I'd been eyeing this machine for months and finally grabbed it on Cyber Monday. Once I started experimenting, I couldn't keep all the settings straight, so I built this for myself and figured others might like it too. Hope you get yours soon, you'll love it! \u2615", "at": "2026-12-15", "op": true}]}, {"id": "", "by": "SirPooleyX", "t": "My word, the video animations and voice over are amazing, but I'd have to imagine that if you can't add ice to a glass without a video showing a demonstration of doing that, you probably shouldn't be allowed around hot drinks.", "at": "2026-12-15", "ts": 1797325500, "link": "", "replies": [{"by": "Sumanthg990", "t": "Haha, fair point! \ud83d\ude02 Thanks for catching that. I've trimmed out the \"how to put ice in a glass\" style steps, so the videos now focus on the parts that actually matter. Glad you liked the animations and voiceover!", "at": "2026-12-15", "op": true}, {"by": "SirPooleyX", "t": "Great. And really great app, by the way.", "at": "2026-12-15", "op": false}]}, {"id": "", "by": "Just_Some_Guy_3", "t": "Very cool. The request/ suggestions button doesn't work.  I wanted to suggest a Starbucks Cortado. Tyvm for your efforts!", "at": "2026-12-15", "ts": 1797321900, "link": "", "replies": [{"by": "Sumanthg990", "t": "Thank you so much! \ud83d\ude4f You're right, there was a glitch with the suggestions form early on, so your request never came through. It's fixed now. I've added the Starbucks Cortado to my list, so keep an eye out for it soon!\nFeel free to try the button again if you think of anything else \u2615", "at": "2026-12-15", "op": true}]}, {"id": "", "by": "realityguy1", "t": "Excellent. However you should let the machine purge before returning the milk jug. You don\u2019t want it purging inside the jug. The purge is designed to flow into the tray container below.", "at": "2026-12-15", "ts": 1797321900, "link": "", "replies": []}, {"id": "", "by": "danbt", "t": "I like this but a few things\n- Make it a PWA so we can install it to our devices\n- Have a locale setting (changes measurements and milk etc. \"semi skimmed\" in UK Vs 2 percent is)\n- All the buttons on each recipe card kinda stack in a messy way. Maybe better flex?\nLove it though, it's fun :)", "at": "2026-12-15", "ts": 1797318300, "link": "", "replies": [{"by": "Sumanthg990", "t": "Thanks so much, really glad you're enjoying it! \ud83d\ude04 I took your suggestions and they're all live now:\nIt's a PWA, so you can install it to your home screen or desktop\nThere's a locale setting that switches measurements and ingredient names (semi-skimmed vs 2% and so on)\nThe recipe card buttons have been reworked with a cleaner flex layout, so no more messy stacking\nGive it a refresh and let me know what you think. Feedback like this really helps!", "at": "2026-12-15", "op": true}]}, {"id": "", "by": "iDissociated", "t": "This is genuinely incredible. I've not been more satisfied with a website in... I can't remember. Two times for you!", "at": "2026-12-15", "ts": 1797314700, "link": "", "replies": [{"by": "Sumanthg990", "t": "Thank you, that honestly made my night! Really glad you're enjoying it \ud83d\ude4c", "at": "2026-12-15", "op": true}]}, {"id": "", "by": "mihonohim", "t": "Am I blind or can I not change to cl/ml?\nOtherwise that would be a nice way to improve, let me change what i want to use for measurement", "at": "2026-12-15", "ts": 1797314700, "link": "", "replies": [{"by": "Sumanthg990", "t": "Not blind at all, it wasn't there before! \ud83d\ude04 I've just added a locale/units setting, so you can switch to metric now and get ml/cl instead of cups and oz. Give it a refresh and it should be in the settings.\nThanks for the suggestion, let me know if anything looks off!", "at": "2026-12-15", "op": true}]}]};
-  const CACHE = "cf-reddit", TTL = 15 * 60 * 1000, PAGE = 4;
+  const CACHE = "cf-reddit", TTL = 15 * 60 * 1000, PAGE = 1;
   const box = $("rdt"), list = $("rdtlist"), more = $("rdtmore");
   if (!box || !CFG || !CFG.post) return {};
   // "hide" takes comment ids or "u/username" to hide everything from one account.
@@ -1894,7 +2023,7 @@ const RD = (() => {
 <a class="rdlk" href="${esc(c.link || CFG.post.url)}" target="_blank" rel="noopener nofollow">View on Reddit ›</a></figure>`).join("");
     more.hidden = V.length <= shown;
   }
-  more.addEventListener("click", () => { shown += 6; paint(); });
+  more.addEventListener("click", () => { shown = 1e9; paint(); });
 
   async function load() {
     let c = null; try { c = JSON.parse(localStorage.getItem(CACHE) || "null"); } catch (e) {}
@@ -2175,23 +2304,30 @@ const POUR = (() => {
 
   // Home screen: one big cup that pours a different drink each time.
   const HERO = ["Caffè Latte", "Iced Caramel Macchiato", "Raspberry Sugar Cookie Cold Foam Latte", "Iced Matcha Latte", "Caramel Frappé", "Cappuccino"];
+  // Holiday menu: shown Dec 1 to Jan 5, otherwise the everyday favourites above.
+  const HOLIDAY = ["Peppermint Mocha", "Sugar Cookie Latte", "Toasted White Chocolate Latte", "Iced Marshmallow Snow Mocha", "Raspberry Sugar Cookie Cold Foam Latte", "Frozen Peppermint Mocha Coffee", "Sugar Cookie Matcha", "Peppermint Mocha Cold Foam Latte"];
+  const holiday = (t => { const m = t.getMonth() + 1, d = t.getDate(); return m === 12 || (m === 1 && d <= 5); })(new Date());
   const hero = () => {
-    const host = document.querySelector(".hero .cups"); if (!host) return;
-    const picks = HERO.map(nm => D.findIndex(x => x.n === nm)).filter(i => i >= 0); if (!picks.length) return;
+    const host = document.querySelector(".pourband .cups"); if (!host) return;
+    const picks = (holiday ? HOLIDAY : HERO).map(nm => D.findIndex(x => x.n === nm)).filter(i => i >= 0); if (!picks.length) return;
     host.className = "pourhero";
     host.removeAttribute("aria-hidden");
-    host.innerHTML = `<span class="pvw" aria-hidden="true"></span><span><small>Now pouring</small><button type="button" class="pgo"></button><span class="pnames"></span></span>`;
-    const vw = host.querySelector(".pvw"), go = host.querySelector(".pgo"), nm = host.querySelector(".pnames");
+    host.innerHTML = `<span class="pvw" aria-hidden="true"></span><span class="pinfo"><small>Now pouring</small><button type="button" class="pgo"></button><span class="pnames"></span></span><span class="pnext"><small>${holiday ? "❄ Holiday specials" : "On the menu"}</small><span class="plist"></span></span>`;
+    const vw = host.querySelector(".pvw"), go = host.querySelector(".pgo"), nm = host.querySelector(".pnames"), pl = host.querySelector(".plist");
+    pl.innerHTML = picks.map((i, j) => `<button type="button" class="pmini" data-k="${j}"><span class="pmc" aria-hidden="true">${svg(D[i], false)}</span><span>${D[i].n}</span></button>`).join("");
     let k = 0, timer = 0, seen = true;
     const show = () => {
+      clearTimeout(timer); timer = 0;
       const i = picks[k % picks.length], d = D[i];
       vw.innerHTML = svg(d, false); go.textContent = d.n; go.dataset.n = i;
       nm.textContent = what(d).slice().reverse().join(" · ");
+      pl.querySelectorAll(".pmini").forEach(b => b.setAttribute("aria-pressed", +b.dataset.k === k % picks.length));
       host.classList.remove("fade");
       if (RM.matches) return;
       const ms = play(vw.querySelector(".pv"));
       timer = setTimeout(() => { host.classList.add("fade"); timer = setTimeout(() => { k++; if (seen && !document.hidden) show(); else timer = 0; }, 400); }, ms + 2600);
     };
+    pl.onclick = e => { const b = e.target.closest(".pmini"); if (!b) return; k = +b.dataset.k; show(); };
     go.onclick = () => { const i = +go.dataset.n, d = D[i]; if (!pass(d)) { f = "all"; save(); drawChips(); syncF(); } q.value = ""; OPEN.add(i); draw(); const el = list.querySelector(`details.d[data-n="${i}"]`); if (el) { el.scrollIntoView({ block: "start", behavior: "smooth" }); el.querySelector("summary").focus({ preventScroll: true }); } };
     new IntersectionObserver(es => { seen = es[0].isIntersecting; if (seen && !timer) show(); }).observe(host);
     document.addEventListener("visibilitychange", () => { if (!document.hidden && seen && !timer) show(); });
@@ -3301,7 +3437,7 @@ window.CM = CM;
   const paint = () => {
     box.innerHTML = Object.entries(MACHINES).filter(([k]) => !HIDDEN_MACH.has(k)).map(([k, m], i) => `<button type="button" class="mcard" data-m="${k}" aria-pressed="${k === MACH}" style="--i:${i}"><span class="mon">✓ Your machine</span><span class="mtxt"><b>${esc(m.name)}</b><small>${esc(m.model)} · ${esc(m.tag)}</small></span><span class="mimg" aria-hidden="true"><span class="spin" style="background-image:url(machines/${k}-spin.webp)"></span><span class="mhint">↔ drag to turn</span></span><ul>${m.pts.map(t => `<li>${esc(t)}</li>`).join("")}</ul></button>`).join("");
     box.querySelectorAll(".mcard").forEach(spinCard);
-    $("mname").textContent = MACH ? "Ninja " + MC().short : "Pick your Ninja";
+    if ($("mname")) $("mname").textContent = MACH ? "Ninja " + MC().short : "Pick your Ninja";
     $("dmach").textContent = MACH ? MC().name : "Pick your Ninja";
   };
   const done = () => { const q2 = WAIT.splice(0); q2.forEach(fn => fn()); };
@@ -4711,4 +4847,194 @@ G.replay = () => { it = 0 };
 G.look = look;
 document.dispatchEvent(new Event("glass3d-ready"));
 </script>
-<script>(() => {if (!/github\.io$/.test(location.hostname)) return;const seen = new Set(), wait = [];const send = (n, d) => { const u = window.umami; u && u.track ? u.track(n, d) : wait.push([n, d]); };const s = document.createElement("script"); s.defer = true; s.src = "https://cloud.umami.is/script.js";s.dataset.websiteId = "879dd473-878a-4d5d-9881-a8d5b48bd51b"; s.dataset.domains = "coffeemenu.github.io";s.onload = () => { const u = window.umami; if (u && u.track) wait.splice(0).forEach(a => u.track(a[0], a[1])); };document.head.appendChild(s);document.addEventListener("toggle", e => { const el = e.target; if (!el.open || !el.matches || !el.matches("details.d")) return; const b = el.querySelector(".nm b"), name = b ? b.textContent.trim() : ""; if (!name || seen.has(name)) return; seen.add(name); send(("Drink: " + name).slice(0, 50), { drink: name });}, true);})();</script></body></html>
+<script>// Animated home-page background with seasonal themes (canvas, behind the page).
+// Season picks itself by the visitor's local date: Christmas Dec 19–31, New Year Jan 1–5, otherwise everyday (crema swirl).
+// Visitors can't change it. Only the dates below (set by the owner) decide the theme.
+// Light on phones: 30 fps cap, fewer particles, DPR ≤ 1.5, pauses when the tab is hidden or a full-screen sheet is open.
+// Reduced motion / Save-Data: draws one still frame, no loop.
+(function () {
+  const cv = document.getElementById("bgfx"); if (!cv || !cv.getContext) return;
+  const ctx = cv.getContext("2d"), R = Math.random, TAU = Math.PI * 2, root = document.documentElement;
+  // seasons: add new ones here (m = month 1–12). The first match wins.
+  const SEASONS = [
+    { id: "christmas", from: [12, 19], to: [12, 31] }, // until 11:59 PM Dec 31
+    { id: "newyear", from: [1, 1], to: [1, 5] },       // from 12 AM Jan 1
+  ];
+  const md = d => (d.getMonth() + 1) * 100 + d.getDate();
+  function seasonFor(d) {
+    const v = md(d);
+    for (const s of SEASONS) { const a = s.from[0] * 100 + s.from[1], b = s.to[0] * 100 + s.to[1]; if (a <= b ? v >= a && v <= b : v >= a || v <= b) return s.id; }
+    return "everyday";
+  }
+  let season = seasonFor(new Date()), style = "crema";
+  const still = matchMedia("(prefers-reduced-motion: reduce)"), save = navigator.connection && navigator.connection.saveData;
+  let W = 0, H = 0, dpr = 1, phone = false, dark = false, P = [], FX = [], S = {}, t0 = performance.now(), raf = 0, last = 0, nextBurst = 0;
+  const isDark = () => { const t = root.dataset.theme; return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
+  function sprite(w, h, draw) { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); return c; }
+  function glow(col, a) { return sprite(128, 128, (g, w) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, `rgba(${col},${a})`); r.addColorStop(.45, `rgba(${col},${a * .45})`); r.addColorStop(1, `rgba(${col},0)`); g.fillStyle = r; g.fillRect(0, 0, w, w); }); }
+  function makeSprites() {
+    const bean = dark ? "192,138,85" : "122,74,40", crease = dark ? "#2a1a10" : "#f4e6d4";
+    S.bean = sprite(80, 108, g => { g.fillStyle = `rgb(${bean})`; g.beginPath(); g.ellipse(40, 54, 36, 50, 0, 0, TAU); g.fill(); g.strokeStyle = crease; g.lineWidth = 6; g.lineCap = "round"; g.beginPath(); g.moveTo(40, 6); g.bezierCurveTo(26, 26, 54, 40, 40, 60); g.bezierCurveTo(28, 76, 52, 88, 40, 102); g.stroke(); });
+    S.warm = glow(dark ? "227,160,90" : "226,170,110", dark ? .55 : .6);
+    S.cream = glow(dark ? "250,225,190" : "255,240,220", dark ? .35 : .9);
+    S.gold = glow("255,200,90", .9); S.red = glow("230,60,60", .85); S.green = glow("70,175,95", .8); S.white = glow("255,255,255", .95);
+    S.flake = sprite(64, 64, g => { g.translate(32, 32); g.strokeStyle = dark ? "#fff" : "#9fb8cc"; g.lineWidth = 3.2; g.lineCap = "round"; for (let i = 0; i < 6; i++) { g.rotate(TAU / 6); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -27); g.moveTo(0, -15); g.lineTo(-7, -22); g.moveTo(0, -15); g.lineTo(7, -22); g.stroke(); } });
+    S.dot = sprite(32, 32, g => { const r = g.createRadialGradient(16, 16, 0, 16, 16, 16); r.addColorStop(0, dark ? "rgba(255,255,255,.95)" : "rgba(170,195,215,.95)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 32, 32); });
+    S.spark = sprite(64, 64, g => { g.translate(32, 32); const r = g.createRadialGradient(0, 0, 0, 0, 0, 30); r.addColorStop(0, "rgba(255,236,180,1)"); r.addColorStop(.25, "rgba(240,190,80,.9)"); r.addColorStop(1, "rgba(240,190,80,0)"); g.fillStyle = r; g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * TAU / 8, rr = i % 2 ? 6 : 30; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.fill(); });
+    S.bubble = sprite(48, 48, g => { g.strokeStyle = dark ? "rgba(255,225,160,.8)" : "rgba(200,150,60,.7)"; g.lineWidth = 2.5; g.beginPath(); g.arc(24, 24, 20, 0, TAU); g.stroke(); g.fillStyle = "rgba(255,255,255,.7)"; g.beginPath(); g.arc(17, 17, 5, 0, TAU); g.fill(); });
+    S.steam = sprite(160, 420, g => { g.filter = "blur(10px)"; g.strokeStyle = dark ? "rgba(255,235,210,.55)" : "rgba(190,140,95,.45)"; g.lineWidth = 22; g.lineCap = "round"; g.beginPath(); g.moveTo(80, 400); g.bezierCurveTo(20, 320, 140, 250, 80, 180); g.bezierCurveTo(30, 120, 120, 70, 90, 20); g.stroke(); });
+    S.crema = sprite(640, 640, g => { // a cup of crema seen from above: dark rim, caramel body, thick cream spiral, glossy sheen
+      g.translate(320, 320); const L = dark ? .75 : 1;
+      const body = g.createRadialGradient(0, 0, 20, 0, 0, 320);
+      body.addColorStop(0, `rgba(214,160,100,${.55 * L})`); body.addColorStop(.55, `rgba(176,110,55,${.5 * L})`); body.addColorStop(.86, `rgba(110,60,28,${.5 * L})`); body.addColorStop(.95, `rgba(70,36,16,${.38 * L})`); body.addColorStop(1, "rgba(70,36,16,0)");
+      g.fillStyle = body; g.beginPath(); g.arc(0, 0, 320, 0, TAU); g.fill();
+      g.save(); g.filter = "blur(3px)"; g.globalAlpha = .18 * L; g.strokeStyle = "#5a2e12"; g.lineWidth = 3; // tiger-stripe flecks in the crema
+      for (let i = 0; i < 70; i++) { const a = R() * TAU, r1 = 120 + R() * 170; g.beginPath(); g.arc(0, 0, r1, a, a + .12 + R() * .3); g.stroke(); } g.restore();
+      g.save(); g.lineCap = "round"; g.lineJoin = "round"; // thick cream spiral, shadow first for depth
+      const spiral = (w, off, col, blur) => { g.filter = `blur(${blur}px)`; g.strokeStyle = col; g.lineWidth = w; g.beginPath(); for (let a = 0; a < TAU * 2.6; a += .04) { const rr = 18 + a * 17.5; g.lineTo(Math.cos(a) * rr + off, Math.sin(a) * rr + off); } g.stroke(); };
+      spiral(46, 6, `rgba(70,35,14,${.35 * L})`, 10);
+      spiral(40, 0, dark ? "rgba(245,225,195,.62)" : "rgba(255,248,236,.97)", 3);
+      spiral(14, -5, dark ? "rgba(255,245,225,.45)" : "rgba(255,255,255,.9)", 4);
+      g.restore();
+      const sh = g.createRadialGradient(-110, -130, 0, -110, -130, 230); sh.addColorStop(0, `rgba(255,255,255,${dark ? .22 : .5})`); sh.addColorStop(1, "rgba(255,255,255,0)"); // glossy sheen
+      g.fillStyle = sh; g.beginPath(); g.arc(0, 0, 310, 0, TAU); g.fill();
+      g.strokeStyle = `rgba(255,236,200,${dark ? .2 : .45})`; g.lineWidth = 5; g.beginPath(); g.arc(0, 0, 300, Math.PI * 1.05, Math.PI * 1.55); g.stroke(); });
+  }
+  const n = base => Math.round(base * Math.min(1.6, Math.max(.45, W * H / (1280 * 800))));
+  function build() {
+    P = []; FX = [];
+    const add = (k, o) => P.push(Object.assign({ k, x: R() * W, y: R() * H, s: 1, a: 1, r: 0, vr: 0, vx: 0, vy: 0, ph: R() * TAU }, o));
+    // a few big warm glows in every theme: slow, gives the page depth
+    for (let i = 0; i < (phone ? 2 : 3); i++) add("glow", { img: S.warm, s: (phone ? 2.6 : 4) + R() * 2, a: .7, vx: (R() - .5) * 6, vy: (R() - .5) * 5 });
+    if (season === "christmas") {
+      for (let i = 0; i < n(phone ? 7 : 9); i++) add("bokeh", { img: [S.red, S.green, S.gold, S.gold][i % 4], s: .35 + R() * .55, a: .35 + R() * .25, vy: -3 - R() * 4, vx: (R() - .5) * 4 });
+      for (let i = 0; i < n(46); i++) { const z = R(); add("snow", { img: z > .55 ? S.flake : S.dot, s: z > .55 ? .22 + z * .32 : .25 + z * .4, a: .45 + z * .5, vy: 18 + z * 40, vx: (R() - .5) * 8, vr: (R() - .5) * .8, sw: 8 + R() * 18 }); }
+      for (let i = 0; i < n(5); i++) add("bean", { img: S.bean, s: .22 + R() * .15, a: .16, vy: -10 - R() * 8, vr: (R() - .5) * .6 });
+    } else if (season === "newyear") {
+      for (let i = 0; i < n(phone ? 6 : 9); i++) add("bokeh", { img: S.gold, s: .35 + R() * .6, a: .3 + R() * .3, vy: -4 - R() * 4, vx: (R() - .5) * 4 });
+      for (let i = 0; i < n(24); i++) add("bubble", { img: S.bubble, s: .18 + R() * .3, a: .35 + R() * .35, vy: -22 - R() * 30, sw: 5 + R() * 10 });
+      for (let i = 0; i < n(28); i++) add("spark", { img: S.spark, s: .15 + R() * .3, a: .5 + R() * .4, vy: 10 + R() * 18, vx: (R() - .5) * 8, vr: (R() - .5) * 1.5, sw: 6 + R() * 14 });
+    } else if (style === "bokeh") {
+      for (let i = 0; i < n(12); i++) add("bokeh", { img: R() < .6 ? S.warm : S.cream, s: .5 + R() * 1, a: .35 + R() * .35, vy: -4 - R() * 6, vx: (R() - .5) * 5 });
+      for (let i = 0; i < (phone ? 3 : 5); i++) add("steam", { img: S.steam, x: W * (.1 + .8 * i / Math.max(1, (phone ? 2 : 4))), s: .7 + R() * .5, a: .5, vy: -26 - R() * 12, life: R() });
+    } else if (style === "crema") {
+      const big = Math.max(W, H);
+      add("crema", { img: S.crema, x: W * (phone ? .9 : .82), y: H * .24, s: big / (phone ? 560 : 820), a: .95, vr: .03, br: .03 });
+      add("crema", { img: S.crema, x: W * (phone ? .05 : .08), y: H * .88, s: big / (phone ? 900 : 1050), a: .85, vr: -.04, br: .04 });
+      if (!phone) add("crema", { img: S.crema, x: W * .42, y: H * 1.02, s: big / 1900, a: .6, vr: .05, br: .05 });
+      for (let i = 0; i < n(12); i++) add("bean", { img: S.bean, s: .14 + R() * .14, a: .16 + R() * .12, vy: -8 - R() * 10, vr: (R() - .5) * .5 });
+    } else { // beans: builds on the machine picker's drifting beans
+      for (let i = 0; i < n(18); i++) { const z = R(); add("bean", { img: S.bean, s: .16 + z * .32, a: .1 + z * .22, vy: -14 - z * 26, vx: (R() - .5) * 6, vr: (R() - .5) * 1.2, sw: 6 + R() * 10 }); }
+      for (let i = 0; i < n(8); i++) add("bokeh", { img: S.cream, s: .25 + R() * .4, a: .5, vy: -6 - R() * 5 });
+    }
+  }
+  function burst(t) {
+    const x = W * (.15 + R() * .7), y = H * (.12 + R() * .3), cols = [S.gold, S.gold, S.white, S.red], img = cols[(R() * cols.length) | 0], k = phone ? 16 : 26;
+    for (let i = 0; i < k; i++) { const a = i / k * TAU, v = 70 + R() * 60; FX.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, born: t, img }); }
+  }
+  function draw(now) {
+    const t = (now - t0) / 1000, dt = Math.min(.1, (now - (last || now)) / 1000); last = now;
+    ctx.clearRect(0, 0, W, H);
+    for (const p of P) {
+      p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt;
+      let x = p.x + (p.sw ? Math.sin(t * .8 + p.ph) * p.sw : 0), a = p.a;
+      const bs = p.br ? 1 + Math.sin(t * .35 + p.ph) * p.br : 1, iw = p.img.width * p.s * bs, ih = p.img.height * p.s * bs;
+      if (p.k === "glow") { if (p.x < -iw / 3 || p.x > W + iw / 3) p.vx *= -1; if (p.y < -ih / 3 || p.y > H + ih / 3) p.vy *= -1; }
+      else if (p.k === "steam") { p.life += dt / 9; if (p.life > 1) { p.life = 0; p.y = H + ih * .2; } a = p.a * Math.sin(p.life * Math.PI); p.y = H + ih * .2 - p.life * (H * .9); }
+      else if (p.k !== "crema") {
+        if (p.vy < 0 && p.y < -ih) { p.y = H + ih; p.x = R() * W; } else if (p.vy > 0 && p.y > H + ih) { p.y = -ih; p.x = R() * W; }
+        if (p.x < -iw) p.x = W + iw; else if (p.x > W + iw) p.x = -iw;
+        if (p.k === "bokeh" || p.k === "spark") a *= .65 + .35 * Math.sin(t * 1.4 + p.ph);
+      }
+      ctx.globalAlpha = a;
+      if (p.r) { ctx.save(); ctx.translate(x, p.y); ctx.rotate(p.r); ctx.drawImage(p.img, -iw / 2, -ih / 2, iw, ih); ctx.restore(); }
+      else ctx.drawImage(p.img, x - iw / 2, p.y - ih / 2, iw, ih);
+    }
+    if (season === "newyear" && !still.matches) {
+      if (t > nextBurst) { burst(t); nextBurst = t + (phone ? 4.5 : 3) + R() * 2.5; }
+      FX = FX.filter(f => t - f.born < 1.8);
+      for (const f of FX) { const age = t - f.born; f.vx *= .97; f.vy = f.vy * .97 + 30 * dt; f.x += f.vx * dt; f.y += f.vy * dt; ctx.globalAlpha = Math.max(0, 1 - age / 1.8) * .8; const z = 14; ctx.drawImage(f.img, f.x - z / 2, f.y - z / 2, z, z); }
+    }
+    ctx.globalAlpha = 1;
+  }
+  // pause while a full-screen page (type page, drink page, sheet, tour) covers the home page; checked twice a second
+  let cov = false, covAt = 0;
+  const covered = now => { if (now - covAt > 500) { covAt = now; cov = [...document.querySelectorAll('.sheet,.catpage,.tour,[aria-modal="true"]')].some(e => !e.closest("[hidden]") && e.offsetWidth >= innerWidth * .9 && e.offsetHeight >= innerHeight * .9); } return cov; };
+  function loop(now) {
+    raf = requestAnimationFrame(loop);
+    if (document.hidden || covered(now)) { last = 0; return; }
+    if (phone && now - last < 32) return; // ~30 fps on phones
+    draw(now);
+  }
+  function setup() {
+    phone = Math.min(innerWidth, innerHeight) < 700; dpr = Math.min(devicePixelRatio || 1, phone ? 1.5 : 2);
+    W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const d = isDark(); if (d !== dark || !S.bean) { dark = d; makeSprites(); }
+    build(); root.dataset.bgfx = season; garland();
+    cancelAnimationFrame(raf); last = 0;
+    if (still.matches || save) { draw(performance.now() + 4000); return; } // one calm still frame
+    raf = requestAnimationFrame(loop);
+  }
+  let rt = 0, lw = 0; addEventListener("resize", () => { if (innerWidth === lw) return; clearTimeout(rt); rt = setTimeout(() => { lw = innerWidth; setup(); }, 200); }); // ignore phone URL-bar height changes
+  still.addEventListener && still.addEventListener("change", setup);
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", setup);
+  new MutationObserver(() => { if (isDark() !== dark) setup(); }).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+  // a hanging garland across the top of the hero: coloured bulbs for Christmas, gold stars for New Year
+  function garland() {
+    const hd = document.querySelector("header"); if (!hd) return;
+    let g = hd.querySelector(".garland"); if (g) g.remove();
+    if (season !== "christmas" && season !== "newyear") return;
+    const xmas = season === "christmas", w = hd.clientWidth || innerWidth, k = Math.max(6, Math.round(w / (xmas ? 80 : 90))), sp = w / k, cols = xmas ? ["#e2483d", "#f2b33d", "#3fa45b", "#4a8fe0"] : ["#f4c65a", "#fff3c4", "#e8a93a"];
+    let wire = "M0 4", bulbs = "";
+    for (let i = 0; i < k; i++) { const x0 = i * sp, x1 = x0 + sp, xm = x0 + sp / 2, c = cols[i % cols.length]; wire += ` Q${xm} 24 ${x1} 4`;
+      bulbs += xmas ? `<g class="gb" style="--d:${(i % 4) * .6}s"><circle cx="${xm}" cy="24" r="11" fill="${c}" opacity=".22"/><rect x="${xm - 2.5}" y="12" width="5" height="5" rx="1" fill="#5b4a3a"/><ellipse cx="${xm}" cy="23" rx="4.2" ry="6.5" fill="${c}"/><ellipse cx="${xm - 1.4}" cy="21" rx="1.2" ry="2.2" fill="#fff" opacity=".6"/></g>`
+        : `<g class="gb" style="--d:${(i % 3) * .8}s"><line x1="${xm}" y1="14" x2="${xm}" y2="${22 + (i % 3) * 6}" stroke="${c}" stroke-width="1"/><circle cx="${xm}" cy="${28 + (i % 3) * 6}" r="9" fill="${c}" opacity=".2"/><path d="M${xm} ${21 + (i % 3) * 6}l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="${c}"/></g>`; }
+    g = document.createElement("div"); g.className = "garland"; g.setAttribute("aria-hidden", "true");
+    g.innerHTML = `<svg viewBox="0 0 ${w} 56" width="${w}" height="56"><path d="${wire}" fill="none" stroke="${dark ? "#8a6a4a" : "#6b5444"}" stroke-width="1.2"/>${bulbs}</svg>`;
+    hd.prepend(g);
+  }
+  window.bgfx = { set(o) { if (o.season) season = o.season; if (o.style) style = o.style; setup(); }, get season() { return season; }, get style() { return style; }, seasonFor };
+  setInterval(() => { const now = seasonFor(new Date()); if (now !== season) { season = now; setup(); } }, 60000); // e.g. flips to New Year at midnight while the page is open
+  lw = innerWidth; setup();
+})();
+
+// hero films: five short films that play one after another, then start over.
+// 1 bean to cup, 2 latte art, 3 iced coffee, 4 matcha, 5 cafe moments.
+// Small files on phones; each film loads only when its turn comes; plays only while on screen;
+// poster only for reduced motion / Save-Data.
+(function () {
+  const v = document.querySelector(".reelv"); if (!v) return;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches || (navigator.connection && navigator.connection.saveData);
+  if (still) return;
+  const FILMS = ["reel", "reel2", "reel3", "reel4", "reel5"];
+  const size = Math.max(innerWidth, innerHeight) * Math.min(devicePixelRatio || 1, 2) > 1400 && innerWidth >= 700 ? 1280 : 854;
+  let n = 0, on = false;
+  const load = () => { v.poster = "media/" + FILMS[n] + "-poster.jpg"; v.src = "media/" + FILMS[n] + "-" + size + ".mp4"; };
+  const go = () => { if (on && !document.hidden) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } else v.pause(); };
+  v.addEventListener("ended", () => { n = (n + 1) % FILMS.length; load(); go(); });
+  v.addEventListener("error", () => { if (n) { n = 0; load(); go(); } });
+  load();
+  new IntersectionObserver(es => { on = es[0].isIntersecting; go(); }).observe(v);
+  document.addEventListener("visibilitychange", go);
+})();
+// search icon opens the field; top bar is see-through while it sits over the film
+(function () {
+  const tb = document.querySelector(".topbar"), q = document.getElementById("q"), qb = document.getElementById("qbtn"), hd = document.querySelector("header.reelhd");
+  if (!tb || !q || !qb) return;
+  const open = v => { tb.classList.toggle("qopen", v); qb.setAttribute("aria-expanded", v); };
+  qb.addEventListener("click", () => { open(true); q.focus(); });
+  q.addEventListener("blur", () => setTimeout(() => { if (!q.value.trim() && document.activeElement !== q) open(false); }, 150));
+  q.addEventListener("keydown", e => { if (e.key === "Escape" && !q.value) { open(false); qb.focus(); } });
+  if (q.value.trim()) open(true);
+  if (!hd) return;
+  const size = () => document.documentElement.style.setProperty("--tbh", tb.offsetHeight + "px");
+  const upd = () => tb.classList.toggle("clear", scrollY < hd.offsetHeight - tb.offsetHeight - 8 && !document.documentElement.classList.contains("qon"));
+  size(); upd(); addEventListener("resize", () => { size(); upd(); }); addEventListener("scroll", upd, { passive: true });
+  new MutationObserver(upd).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+})();
+// phone: Reddit comments sit behind one button so the home screen fits without scrolling
+(function () {
+  const b = document.getElementById("rdtbtn"), r = document.getElementById("rdt"); if (!b || !r) return;
+  b.addEventListener("click", () => { const o = !r.classList.contains("open"); r.classList.toggle("open", o); b.setAttribute("aria-expanded", o); if (o) r.scrollIntoView({ behavior: "smooth", block: "start" }); });
+})();
+</script><script>(() => {if (!/github\.io$/.test(location.hostname)) return;const seen = new Set(), wait = [];const send = (n, d) => { const u = window.umami; u && u.track ? u.track(n, d) : wait.push([n, d]); };const s = document.createElement("script"); s.defer = true; s.src = "https://cloud.umami.is/script.js";s.dataset.websiteId = "879dd473-878a-4d5d-9881-a8d5b48bd51b"; s.dataset.domains = "coffeemenu.github.io";s.onload = () => { const u = window.umami; if (u && u.track) wait.splice(0).forEach(a => u.track(a[0], a[1])); };document.head.appendChild(s);document.addEventListener("toggle", e => { const el = e.target; if (!el.open || !el.matches || !el.matches("details.d")) return; const b = el.querySelector(".nm b"), name = b ? b.textContent.trim() : ""; if (!name || seen.has(name)) return; seen.add(name); send(("Drink: " + name).slice(0, 50), { drink: name });}, true);})();</script></body></html>
