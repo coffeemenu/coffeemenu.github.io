@@ -331,7 +331,7 @@ body.cmon main{padding-bottom:96px}
 <button type="button" class="cmback" id="cmback" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z" fill="currentColor"/></svg>All drink types</button>
 
 <header class="reelhd"><div class="reel" aria-hidden="true"><video class="reelv" muted playsinline preload="none" poster="media/reel-poster.jpg"></video></div><div class="wrap">
-<div class="hero"><div class="ht"><p class="kick">Home Coffee Bar</p><h1>What are we brewing today?</h1><a class="srpill" id="srpill" href="#reviews" hidden></a></div></div>
+<div class="hero"><div class="ht"><p class="kick">Home Coffee Bar</p><h1>What are we brewing today?</h1><button type="button" class="mchip" data-sheet="sh-mach" aria-label="Change your machine"><span aria-hidden="true">☕</span> Your Ninja: <b id="mname">Luxe Café Pro</b> <u>Change</u></button><a class="srpill" id="srpill" href="#reviews" hidden></a></div></div>
 <div class="cleanban" id="cleanban" hidden></div>
 </div></header>
 <style>
@@ -610,7 +610,7 @@ main{padding:16px}
 <form class="hform" id="hform"><input id="hin" type="text" autocomplete="off" placeholder="Ask about a drink, milk, grind, taste…" aria-label="Ask a question"><button type="button" class="hmic" id="hmic" aria-label="Speak your question" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button><button type="submit" aria-label="Send">➤</button></form>
 </div></div>
 <button type="button" class="hfab" id="hfab" aria-label="Help: chat, ask a question or report a problem"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg><span>Help</span></button>
-<div class="tour" id="tour" hidden><div class="thole" id="thole"></div><div class="tcard" id="tcard" role="dialog" aria-modal="true" aria-labelledby="tt"><p class="tstep" id="tstep"></p><h3 id="tt"></h3><p id="tx"></p><div class="tbtns"><button type="button" id="tskip">Skip</button><span></span><button type="button" id="tback">Back</button><button type="button" id="tnext">Next</button></div></div></div>
+<div class="tour" id="tour" hidden><div class="thole" id="thole"></div><div class="tcard" id="tcard" role="dialog" aria-modal="true" aria-labelledby="tt"><div class="ttop"><span class="tdots" id="tdots" aria-hidden="true"></span><button type="button" id="tskip">Skip</button></div><p class="tstep" id="tstep"></p><h3 id="tt"></h3><div id="tx"></div><div class="tbtns"><button type="button" id="tback">Back</button><span></span><button type="button" id="tnext">Next</button></div></div></div>
 <style>
 .hw .shh{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0}
 .hw{display:flex;flex-direction:column;min-height:100%;box-sizing:border-box}
@@ -626,14 +626,30 @@ main{padding:16px}
 .hform input{flex:1;min-height:50px;border-radius:999px;border:2px solid var(--line);padding:0 18px;font:16px "Nunito Sans",sans-serif;background:var(--card);color:var(--ink)}
 .hform input:focus{outline:3px solid var(--acc);outline-offset:1px}
 .hform button{width:50px;height:50px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:20px;cursor:pointer}
+.hero .mchip{margin:10px 0 0;min-height:38px;padding:0 14px;font-size:14px;color:#FFF3E2;background:rgb(20 12 8/.35);border-color:#E3B26B}.hero .mchip u{color:#E3B26B;text-decoration:underline}
+.tourchip{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--acc);background:light-dark(#FFF1DC,#3A2618);color:var(--ink);font:700 14px "Nunito Sans",sans-serif;cursor:pointer;white-space:nowrap}.tourchip[hidden]{display:none}
+@media(max-width:700px){.hero .mchip{margin-top:6px;min-height:34px;font-size:13px}.tourchip{min-height:36px;font-size:13px;padding:0 12px}}
 .tour{position:fixed;inset:0;z-index:60}.tour[hidden]{display:none}
 .thole{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgb(10 6 3/.72);transition:all .3s ease;pointer-events:none;outline:3px solid #E3B26B}
-.tcard{position:fixed;left:12px;right:12px;max-width:380px;margin:0 auto;background:#FFF8EE;color:#2A1C14;border-radius:18px;padding:16px 16px 12px;box-shadow:0 12px 40px rgb(0 0 0/.4);transition:top .3s ease}
-.tcard h3{margin:2px 0 6px;font:800 20px Rubik,sans-serif}.tcard p{margin:0;font-size:16px;line-height:1.45}
+.tcard{position:fixed;left:12px;right:12px;max-width:400px;max-height:calc(100dvh - 24px);overflow:auto;margin:0 auto;background:#FFF8EE;color:#2A1C14;border-radius:20px;padding:14px 18px 12px;box-shadow:0 12px 40px rgb(0 0 0/.4);transition:top .3s ease}
+.tcard.tbot{top:auto!important;bottom:calc(12px + env(safe-area-inset-bottom))}.tcard.ttopd{top:calc(12px + env(safe-area-inset-top))!important}
+.ttop{display:flex;align-items:center;gap:8px;margin-bottom:6px}.tdots{display:flex;gap:5px;flex:1}
+.tdots i{width:8px;height:8px;border-radius:99px;background:#E7D3BA;transition:all .25s}.tdots i.d{background:#C98A3D}.tdots i.on{width:22px;background:#B5651D}
+.tcard h3{margin:2px 0 6px;font:800 21px/1.2 Rubik,sans-serif}.tcard p{margin:0 0 6px;font-size:16px;line-height:1.45}
 .tstep{font:700 12px "Nunito Sans",sans-serif!important;letter-spacing:.08em;text-transform:uppercase;color:#9A5B1E}
-.tbtns{display:flex;gap:8px;align-items:center;margin-top:14px}.tbtns span{flex:1}
-.tbtns button{min-height:44px;padding:0 16px;border-radius:999px;font:700 15px Rubik,sans-serif;cursor:pointer;border:2px solid #C98A3D;background:transparent;color:#7A4513}
-.tbtns #tnext{background:#B5651D;border-color:#B5651D;color:#fff}.tbtns #tskip{border:0;padding:0 6px;color:#7A6A5C}
+.tlist{margin:4px 0 6px;padding:0;list-style:none;font-size:15.5px;line-height:1.4}.tlist li{padding:6px 0;border-top:1px solid #F0E0CB}.tlist li:first-child{border-top:0}
+.tlink{background:none;border:0;padding:6px 0;min-height:36px;color:#9A5414;font:700 14px "Nunito Sans",sans-serif;text-decoration:underline;cursor:pointer}
+.tart{margin:8px 0 4px;border:1px solid #EAD6BD;border-radius:14px;background:#fff;padding:10px 12px}
+.trh{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:8px}.trh b{font:800 16px Rubik,sans-serif}
+.tart .set{grid-template-columns:repeat(2,minmax(0,1fr));margin:0;gap:6px}.tart .set div{border-color:#2A1C14;padding:5px 8px}.tart .set small{color:#7A6A5C}
+.tcard .tag{background:#DCEAD7;color:#1F4D27;font-size:12.5px;padding:3px 9px;border-radius:999px;font-weight:700;white-space:nowrap}.tcard .tag.n{background:#F6DFC6;color:#74390A}
+.tbar{background:#2A1C14;color:#FFF3E2;border:0}.tbs{font:700 15px Rubik,sans-serif!important}.tbs span{display:block;font:700 11px "Nunito Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#E3B26B;margin-bottom:2px}
+.tvoice{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0!important}.tvoice span{font:600 13px "Nunito Sans",sans-serif;padding:4px 10px;border-radius:999px;background:rgb(227 178 107/.18);color:#FFE2B8}
+.tbtns{display:flex;gap:8px;align-items:center;margin-top:12px}.tbtns span{flex:1}
+.tbtns button,#tskip{min-height:44px;padding:0 16px;border-radius:999px;font:700 15px Rubik,sans-serif;cursor:pointer;border:2px solid #C98A3D;background:transparent;color:#7A4513}
+.tbtns #tnext{background:#B5651D;border-color:#B5651D;color:#fff}#tskip{border:0;padding:0 6px;color:#7A6A5C;min-height:36px}
+.kqtoast.tnew{background:#2A1C14;border:1px solid #E3B26B}.tnew .tnb{display:block;margin-top:8px}.tnew .tgo{position:static;width:auto;height:40px;padding:0 16px;border-radius:999px;background:#E3B26B;color:#2A1C14;font:800 14px Rubik,sans-serif}
+@media (prefers-reduced-motion:reduce){.thole,.tcard,.tdots i{transition:none}}
 .tbtns #tback[hidden]{display:none}
 </style>
 
@@ -675,7 +691,7 @@ html.cpon,html.cpon body{overflow:hidden}
 .hfab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:43;display:flex;align-items:center;gap:8px;min-height:52px;padding:0 18px 0 14px;border-radius:999px;border:1.5px solid rgb(255 255 255/.35);background:light-dark(rgb(154 84 20/.55),rgb(227 178 107/.5));color:light-dark(#FFFFFF,#1C1411);font:800 16px Rubik,sans-serif;cursor:pointer;box-shadow:0 6px 20px rgb(43 29 20/.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:background .2s,transform .2s,box-shadow .2s}
 .hfab:hover,.hfab:focus-visible,.hfab:active{background:var(--acc);box-shadow:0 8px 26px rgb(43 29 20/.4);transform:translateY(-1px)}
 .hfab:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
-body:has(.sheet:not([hidden]),#sim.on,#gl.on,#cl.on,.tour:not([hidden]),#drawer:not([hidden]),.rnotice) .hfab{display:none}
+body:has(.sheet:not([hidden]),#sim.on,#gl.on,#cl.on,.tour:not([hidden]):not(.thf),#drawer:not([hidden]),.rnotice) .hfab{display:none}
 @media print{.hfab{display:none}}
 .hform .hmic{background:transparent;border:2px solid var(--acc);color:var(--acc)}.hform .hmic[hidden]{display:none}
 .hform .hmic.on{background:#C62828;border-color:#C62828;color:#fff;animation:hmicp 1.2s ease-in-out infinite}
@@ -736,7 +752,7 @@ html:not(.qon) #catpage ~ #rdy,html:not(.qon) #catpage ~ #count,html:not(.qon) #
 }
 @media(min-width:1400px){ .cpbody #list{grid-template-columns:420px minmax(0,1fr)} }
 </style>
-<section class="cats" aria-labelledby="cats-t"><div class="catsh"><h2 id="cats-t">Browse by type</h2></div><div class="cgrid" id="cgrid"></div></section>
+<section class="cats" aria-labelledby="cats-t"><div class="catsh"><h2 id="cats-t">Browse by type</h2><button type="button" class="tourchip" id="tourchip" hidden>▶ New here? 1-minute tour</button></div><div class="cgrid" id="cgrid"></div></section>
 <section class="pourband" aria-label="Now pouring"><div class="cups" aria-hidden="true"><span><svg viewBox="0 0 310 420" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="h0"><path d="M50 90 L250 90 L250 360 Q250 400 210 400 L90 400 Q50 400 50 360 Z"/></clipPath></defs><g clip-path="url(#h0)"><rect x="0" y="362.5" width="300" height="38.1" fill="#4A2A16"/><rect x="0" y="137.5" width="300" height="225.6" fill="#C9A27A"/><rect x="0" y="100.0" width="300" height="38.1" fill="#FBF7EF"/></g><path d="M50 90 L250 90 L250 360 Q250 400 210 400 L90 400 Q50 400 50 360 Z" fill="none" stroke="#2A1C14" stroke-width="6" stroke-linejoin="round"/><path d="M250 150 Q300 150 300 210 Q300 280 250 290" fill="none" stroke="#2A1C14" stroke-width="16" stroke-linecap="round"/><path d="M20 408 L280 408" stroke="#2A1C14" stroke-width="8" stroke-linecap="round"/></svg></span><span><svg viewBox="0 0 310 420" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="h1"><path d="M50 40 L250 40 L222 400 L78 400 Z"/></clipPath></defs><g clip-path="url(#h1)"><rect x="0" y="361.3" width="300" height="39.3" fill="#EEDCB0"/><rect x="0" y="129.3" width="300" height="232.6" fill="#EFE6D8"/><rect x="0" y="52.0" width="300" height="77.9" fill="#4A2A16"/><rect x="95" y="170" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="160" y="215" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="110" y="280" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="170" y="300" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/></g><polyline points="70,69.99999999999999 90,55.999999999999986 110,69.99999999999999 130,55.999999999999986 150,69.99999999999999 170,55.999999999999986 190,69.99999999999999 210,55.999999999999986 230,69.99999999999999" fill="none" stroke="#C98A3A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M175 330 L205 0" stroke="#2A1C14" stroke-width="10" stroke-linecap="round"/><path d="M50 40 L250 40 L222 400 L78 400 Z" fill="none" stroke="#2A1C14" stroke-width="6" stroke-linejoin="round"/></svg></span><span><svg viewBox="0 0 310 420" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="h2"><path d="M58 120 L242 120 L220 400 L80 400 Z"/></clipPath></defs><g clip-path="url(#h2)"><rect x="0" y="369.6" width="300" height="31.0" fill="#C98A3A"/><rect x="0" y="126.0" width="300" height="244.2" fill="#D7B48C"/></g><path d="M64 122 Q70 60 150 56 Q230 60 236 122 Z" fill="#FFFDF8" stroke="#2A1C14" stroke-width="4"/><rect x="44" y="112" width="212" height="16" rx="8" fill="#FFFFFF" fill-opacity=".6" stroke="#2A1C14" stroke-width="4"/><path d="M90 110 Q110 80 150 78 Q190 80 210 110" fill="none" stroke="#E8DCC8" stroke-width="5"/><polyline points="70,92 90,78 110,92 130,78 150,92 170,78 190,92 210,78 230,92" fill="none" stroke="#C98A3A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M168 70 L190 6" stroke="#2A1C14" stroke-width="10" stroke-linecap="round"/><path d="M58 120 L242 120 L220 400 L80 400 Z" fill="none" stroke="#2A1C14" stroke-width="6" stroke-linejoin="round"/></svg></span><span><svg viewBox="0 0 310 420" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="h3"><path d="M50 40 L250 40 L222 400 L78 400 Z"/></clipPath></defs><g clip-path="url(#h3)"><rect x="0" y="139.0" width="300" height="261.6" fill="#B5CF8A"/><rect x="0" y="52.0" width="300" height="87.6" fill="#6E9A3A"/><rect x="95" y="170" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="160" y="215" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="110" y="280" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="170" y="300" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/></g><path d="M175 330 L205 0" stroke="#2A1C14" stroke-width="10" stroke-linecap="round"/><path d="M50 40 L250 40 L222 400 L78 400 Z" fill="none" stroke="#2A1C14" stroke-width="6" stroke-linejoin="round"/></svg></span><span><svg viewBox="0 0 310 420" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="h4"><path d="M50 90 L250 90 L250 360 Q250 400 210 400 L90 400 Q50 400 50 360 Z"/></clipPath></defs><g clip-path="url(#h4)"><rect x="0" y="142.9" width="300" height="257.7" fill="#8A5A3B"/><rect x="0" y="100.0" width="300" height="43.5" fill="#FBF7EF"/></g><polyline points="70,117.99999999999997 90,103.99999999999997 110,117.99999999999997 130,103.99999999999997 150,117.99999999999997 170,103.99999999999997 190,117.99999999999997 210,103.99999999999997 230,117.99999999999997" fill="none" stroke="#3B2216" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><circle cx="80" cy="111.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="96" cy="116.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="112" cy="121.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="128" cy="111.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="144" cy="116.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="160" cy="121.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="176" cy="111.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="192" cy="116.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="208" cy="121.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="224" cy="111.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><path d="M50 90 L250 90 L250 360 Q250 400 210 400 L90 400 Q50 400 50 360 Z" fill="none" stroke="#2A1C14" stroke-width="6" stroke-linejoin="round"/><path d="M250 150 Q300 150 300 210 Q300 280 250 290" fill="none" stroke="#2A1C14" stroke-width="16" stroke-linecap="round"/><path d="M20 408 L280 408" stroke="#2A1C14" stroke-width="8" stroke-linecap="round"/></svg></span></div></section>
 <div class="catpage" id="catpage" role="dialog" aria-modal="true" aria-labelledby="catpage-t" hidden><div class="cphead"><span class="cpico" id="cpico"></span><h2 id="catpage-t"></h2><button type="button" class="cpx" id="cpx" aria-label="Close and go back to the menu">✕</button></div><div class="cpbody" id="cpbody"></div></div>
 <div class="rdy" id="rdy" hidden></div><p id="count" aria-live="polite"></p><div id="list"></div>
@@ -1493,40 +1509,80 @@ q.addEventListener("input", draw);
   dr.addEventListener("click", e => { const it = e.target.closest(".ditem"); if (it && !it.classList.contains("dgo")) closeM(); });
 })();
 (() => {
+  // First-visit tour. New visitors pick their machine first (the picker sheet), then this short tour opens:
+  // getting the machine ready, then the main features. Steps whose feature isn't on the page are left out.
   const T = $("tour"), hole = $("thole"), card = $("tcard");
+  const vis = e => e && e.getClientRects().length ? e : null;
+  const voiceSearch = () => document.querySelector('.topbar [aria-label*="voice" i], .topbar [aria-label*="speak" i], .topbar [aria-label*="microphone" i]');
+  const langOn = () => !!(document.getElementById("ulang") || document.querySelector("[data-sheet='sh-lang']"));
+  const li = a => `<ul class="tlist">${a.map(x => `<li>${x}</li>`).join("")}</ul>`;
+  // a small preview of a real recipe on the visitor's own machine, so the settings boxes are correct for it
+  const recipeArt = () => {
+    const d0 = D.find(d => /^Caramel Macchiato/.test(d.n)) || D.find(d => d.r.length) || D[0]; if (!d0) return "";
+    const d = sized(d0), m = missing(d0);
+    const need = m.length ? `<span class="tag n">Needs: ${esc(m.slice(0, 2).map(x => x === "milk" && mk ? MK[mk][0] : NAME[x]).join(", "))}${m.length > 2 ? " +" + (m.length - 2) : ""}</span>` : `<span class="tag">Can make</span>`;
+    const box = (l, v, k) => `<div><small>${l}</small><span class="vi">${k ? ico(k) : ""}<b>${esc(v)}</b></span></div>`;
+    return `<div class="tart trec"><div class="trh"><b>${esc(d0.n)}</b>${need}</div><div class="set">${box("Button", d.m[0], d.m[0])}${box("Style", d.m[1])}${box("Size", d.m[2])}${box("Froth", d.f || "none", d.f ? fk(d.f) : "")}</div></div>`;
+  };
+  const baristaArt = () => `<div class="tart tbar"><p class="tbs"><span>Step 3 of 8</span>Tamp twice, then lock the portafilter in.</p><p class="tvoice"><span>🔊 Atlas reads it out loud</span><span>🎤 Say: “next”, “repeat”, “how much sugar?”</span></p></div>`;
   const S = [
-    { t: "Welcome to Home Coffee Bar", x: "Here's a quick tour so you know where everything is. It takes about 30 seconds." },
-    { el: () => $("menubtn"), t: "The ☰ menu", x: "Tick your ingredients, pick one milk for every drink, open the Machine guide or see the cleaning schedule." },
-    { el: () => $("q").offsetWidth ? $("q") : $("qbtn"), t: "Search", x: "Tap the magnifier, then type a drink or an ingredient, like latte, caramel or oat milk." },
-    { el: () => $("filtbtn"), t: "Filter", x: "Show only what you can make right now, or just hot, iced, frappés, or matcha & Dubai drinks." },
-    { el: () => $("cgrid").querySelector(".ct"), t: "Browse by type", x: "Tap a type, like Hot coffee or Iced coffee & cold brew. Its drinks open on their own page. Tap ✕ to come back to the menu." },
-    { t: "Make it step by step", x: "Pick a size and shots, then tap ▶ Start. The 3D Ninja walks you through it in order: fit the basket, grind, tamp twice, lock into the brew head, set the SIZE and brew, then froth the milk. Voice is optional. ✨ Glass view shows how the drink should look." },
-    { t: "Ask about a drink", x: "Not sure about a step? Tap ❓ Ask about this drink, or the ? next to Style and Froth. Help answers beginner questions, like why an iced drink uses a hot shot." },
-    { t: "📲 Use it like an app", x: "Add Home Coffee Bar to your home screen from ☰ → Settings → Install app. It opens full screen and works even without internet." },
-    { t: "You're all set ☕", x: "Need anything? Tap the 💬 Help button in the corner to ask a question, report a problem or replay this tour." }
+    { k: "Set up", t: () => `Set for your ${MC().short}`, x: () => `<p>Every recipe uses the buttons, dials and sizes of the <b>${esc(MC().name)}</b>. Before your first drink:</p>` + li([
+        "💧 Fill the water tank and add fresh beans to the hopper, then press power.",
+        "🧺 Tell us your milk and what's in your kitchen: ☰ → <b>My ingredients &amp; milk</b>.",
+        MC().autoFroth ? "🥛 Frothing is hands-free: the recipe tells you the jug line and froth setting." : "🥛 You'll steam milk with the wand. The steps show you how, one move at a time."]) +
+        `<button type="button" class="tlink" id="tmach">Not your machine? Change it</button>` },
+    { k: "Explore", el: () => vis($("cgrid") && $("cgrid").querySelector(".ct")), t: () => "Pick a drink type", x: () => `<p>Tap a tile, like Hot coffee or Iced coffee, to see its drinks. Each tile shows how many you can make right now.</p><p>A <span class="tag n">Needs</span> tag means you're missing something, like a blender or a syrup.</p>` },
+    { k: "Recipes", t: () => "Every recipe, set for your Ninja", x: () => `<p>Open a drink to see exactly what to turn and press, then the ingredients, steps, how much sugar and which milk works.</p>` + recipeArt() },
+    { k: "Barista mode", t: () => "Make it step by step", x: () => `<p>On any recipe, tap <b>▶ Start</b>. A 3D Ninja shows each step in order, from grinding to the milk. Hands busy? Let the voice guide you.</p>` + baristaArt() },
+    { k: "Search", el: () => vis($("q")) || vis($("qbtn")), t: () => "Find a drink fast", x: () => `<p>Type a drink or an ingredient, like <b>latte</b>, <b>caramel</b> or <b>oat milk</b>.${voiceSearch() ? " Or tap 🎤 and just say it." : ""}</p><p>The filter next to it shows only the drinks you can make now.</p>` },
+    { k: "Your settings", el: () => vis($("menubtn")), t: () => "Make it yours", x: () => `<p>Everything lives in the ☰ menu:</p>` + li([
+        "🧺 Your milk and ingredients", `🌍 Units (oz or ml)${langOn() ? " and language" : ""}`, "🧽 Cleaning reminders for your machine", "🌗 Light or dark look, and 📲 Install as an app"]) },
+    { k: "Community", el: () => vis($("reviews")) || vis($("menubtn")), t: () => $("qa") ? "Reviews and questions" : "Reviews", x: () => `<p>See what other Ninja owners think and write your own review${vis($("reviews")) ? "" : " from ☰ → <b>Write a review</b>"}.${$("qa") ? " Got a question? Ask it in <b>Questions &amp; answers</b> and other owners can reply." : ""}</p>` },
+    { k: "Help", el: () => vis($("hfab")), help: true, t: () => "Stuck? Tap Help", x: () => `<p>Ask a beginner question any time, like <i>why is my shot sour?</i> You can also report a problem or replay this tour from here.</p><p>Enjoy your first drink ☕</p>` }
   ];
-  let i = 0;
+  let L = S, i = 0, sx = null;
+  const small = () => innerWidth < 640;
   function place() {
-    const s = S[i], el = s.el && s.el();
-    $("tstep").textContent = `Step ${i + 1} of ${S.length}`; $("tt").textContent = s.t; $("tx").textContent = s.x;
-    $("tback").hidden = i === 0; $("tnext").textContent = i === 0 ? "Start tour" : i === S.length - 1 ? "Done" : "Next"; $("tskip").hidden = i === S.length - 1;
-    const vh = innerHeight;
-    if (!el) { hole.style.cssText = `left:50%;top:50%;width:0;height:0`; card.style.top = Math.max(16, (vh - card.offsetHeight) / 2) + "px"; return; }
+    const s = L[i]; T.classList.toggle("thf", !!s.help);
+    const el = s.el && s.el();
+    $("tstep").textContent = `${s.k} · ${i + 1} of ${L.length}`; $("tt").textContent = s.t(); $("tx").innerHTML = s.x();
+    $("tdots").innerHTML = L.map((_, j) => `<i class="${j < i ? "d" : j === i ? "on" : ""}"></i>`).join("");
+    $("tback").hidden = i === 0; $("tnext").textContent = i === 0 ? "Show me around" : i === L.length - 1 ? "Let's brew ☕" : "Next"; $("tskip").textContent = i === 0 ? "Skip" : "Skip tour"; $("tskip").hidden = i === L.length - 1;
+    const tm = $("tmach"); if (tm) tm.onclick = changeMachine;
+    const vh = innerHeight; card.classList.remove("tbot", "ttopd");
+    if (!el) { hole.style.cssText = `left:50%;top:50%;width:0;height:0;outline-color:transparent`; if (small()) { card.classList.add("tbot"); card.style.top = ""; } else card.style.top = Math.max(16, (vh - card.offsetHeight) / 2) + "px"; return; }
     el.scrollIntoView({ block: "center" });
     const r = el.getBoundingClientRect(), p = 6;
     hole.style.cssText = `left:${r.left - p}px;top:${r.top - p}px;width:${r.width + p * 2}px;height:${r.height + p * 2}px`;
-    const h = card.offsetHeight, below = r.bottom + p + 14;
+    const h = card.offsetHeight;
+    if (small()) { if (r.bottom + p + 14 < vh - h - 8) { card.classList.add("tbot"); card.style.top = ""; } else { card.classList.add("ttopd"); card.style.top = ""; } return; }
+    const below = r.bottom + p + 14;
     card.style.top = (below + h < vh - 8 ? below : Math.max(8, r.top - p - 14 - h)) + "px";
   }
-  function end() { setTimeout(() => window.installNudge && installNudge(), 600); T.hidden = true; document.body.style.overflow = ""; try { localStorage.setItem("cf-tour", "1"); } catch (e) {} scrollTo(0, 0); }
-  window.startTour = () => { i = 0; T.hidden = false; document.body.style.overflow = "hidden"; place(); $("tnext").focus(); };
-  $("tnext").addEventListener("click", () => { if (i === S.length - 1) return end(); i++; place(); });
-  $("tback").addEventListener("click", () => { if (i) { i--; place(); } });
+  const mark = () => { try { localStorage.setItem("cf-tour", "1"); localStorage.setItem("cf-tour2", "1"); } catch (e) {} };
+  function end() { $("tourchip").hidden = true; T.hidden = true; T.classList.remove("thf"); document.body.style.overflow = ""; mark(); scrollTo(0, 0); }
+  // "Wrong machine?": open the picker; a different pick reloads the page and the tour starts again, the same pick picks up here
+  let reTour = false;
+  function changeMachine() { T.hidden = true; document.body.style.overflow = ""; reTour = true; try { sessionStorage.setItem("cf-tour-resume", "1"); } catch (e) {} const b = document.querySelector('.ditem[data-sheet="sh-mach"]'); if (b) b.click(); }
+  new MutationObserver(() => { if ($("sh-mach").hidden && reTour) { reTour = false; try { sessionStorage.removeItem("cf-tour-resume"); } catch (e) {} setTimeout(() => startTour(1), 300); } }).observe($("sh-mach"), { attributes: true, attributeFilter: ["hidden"] });
+  window.startTour = (from = 0) => { T.classList.add("thf"); L = S.filter(s => !s.el || s.el()); T.classList.remove("thf"); i = Math.min(from, L.length - 1); T.hidden = false; document.body.style.overflow = "hidden"; place(); $("tnext").focus(); };
+  const go = n => { if (n >= L.length) return end(); if (n < 0) return; i = n; place(); };
+  $("tnext").addEventListener("click", () => go(i + 1));
+  $("tback").addEventListener("click", () => go(i - 1));
   $("tskip").addEventListener("click", end);
+  // swipe the card left or right on a phone
+  card.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });
+  card.addEventListener("touchend", e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 60) go(i + (dx < 0 ? 1 : -1)); }, { passive: true });
   addEventListener("resize", () => { if (!T.hidden) place(); });
   document.addEventListener("keydown", e => { if (T.hidden) return; if (e.key === "Escape") end(); if (e.key === "ArrowRight") $("tnext").click(); if (e.key === "ArrowLeft") $("tback").click(); });
-  let seen = "1"; try { seen = localStorage.getItem("cf-tour"); } catch (e) {}
-  if (!seen) afterMachine(() => setTimeout(startTour, 700));
+  // "drinks first": the tour never opens by itself. A chip next to "Browse by type" offers it until it's taken or skipped;
+  // people who saw the old tour get "What's new?" on the same chip. Help → "Replay the tour" still works.
+  let seen = "1", seen2 = "1", resume = null; try { seen = localStorage.getItem("cf-tour"); seen2 = localStorage.getItem("cf-tour2"); resume = sessionStorage.getItem("cf-tour-resume"); sessionStorage.removeItem("cf-tour-resume"); } catch (e) {}
+  const chip = $("tourchip");
+  if (!seen2) { chip.textContent = seen ? "✨ What's new? 1-minute tour" : "▶ New here? 1-minute tour"; chip.hidden = false; }
+  chip.addEventListener("click", () => startTour(0));
+  // came back from "Not your machine? Change it" after picking another machine (the page reloads): carry on with the tour
+  if (resume) afterMachine(() => setTimeout(() => startTour(1), 500));
 })();
 // ---- Help: answers beginner questions offline, in the reader's language, for the machine they picked.
 // No AI and nothing leaves the phone, unless the reader taps "Send my question" (FormSubmit, as with suggestions).
@@ -2104,9 +2160,11 @@ const RD = (() => {
   $("inno").onclick = () => { nud.hidden = true; };
   $("ingo").onclick = async () => { nud.hidden = true; if (deferred) { deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; paint(); } else { const s = $("sh-install"); s.hidden = false; document.body.style.overflow = "hidden"; s.querySelector(".shx").focus(); } };
   addEventListener("keydown", e => { if (e.key === "Escape" && !nud.hidden) nud.hidden = true; });
-  // people who already took the tour, or skip it, get the one-time offer after a short while
-  let toured = "1"; try { toured = localStorage.getItem("cf-tour"); } catch (e) {}
-  if (toured) setTimeout(() => installNudge(), 12000);
+  // the one-time offer waits for real interest: a second visit, or two drinks opened. installNudge() itself waits out the tour and sheets.
+  let visits = 0, opened = 0;
+  try { visits = +localStorage.getItem("cf-visits") || 0; if (!sessionStorage.getItem("cf-visit")) { visits++; localStorage.setItem("cf-visits", String(visits)); sessionStorage.setItem("cf-visit", "1"); } } catch (e) {}
+  if (visits >= 2) setTimeout(() => installNudge(), 12000);
+  else document.addEventListener("toggle", e => { const d = e.target; if (!d.matches || !d.matches("details.d") || !d.open) return; if (++opened === 2) setTimeout(() => installNudge(), 4000); }, true);
   addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; paint(); });
   addEventListener("appinstalled", () => { deferred = null; paint(); });
   const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
@@ -3511,7 +3569,7 @@ window.CM = CM;
   const paint = () => {
     box.innerHTML = Object.entries(MACHINES).filter(([k]) => !HIDDEN_MACH.has(k)).map(([k, m], i) => `<button type="button" class="mcard" data-m="${k}" aria-pressed="${k === MACH}" style="--i:${i}"><span class="mon">✓ Your machine</span><span class="mtxt"><b>${esc(m.name)}</b><small>${esc(m.model)} · ${esc(m.tag)}</small></span><span class="mimg" aria-hidden="true"><span class="spin" style="background-image:url(machines/${k}-spin.webp)"></span><span class="mhint">↔ drag to turn</span></span><ul>${m.pts.map(t => `<li>${esc(t)}</li>`).join("")}</ul></button>`).join("");
     box.querySelectorAll(".mcard").forEach(spinCard);
-    if ($("mname")) $("mname").textContent = MACH ? "Ninja " + MC().short : "Pick your Ninja";
+    if ($("mname")) $("mname").textContent = MC().short;
     $("dmach").textContent = MACH ? MC().name : "Pick your Ninja";
   };
   const done = () => { const q2 = WAIT.splice(0); q2.forEach(fn => fn()); };
@@ -3528,7 +3586,9 @@ window.CM = CM;
   // closing without a pick keeps the Pro, the machine the recipes were written for
   new MutationObserver(() => { if (!sh.hidden) return; if (!MACH) pick("pro"); done(); }).observe(sh, { attributes: true, attributeFilter: ["hidden"] });
   paint();
-  if (!MACH) { sh.hidden = false; document.body.style.overflow = "hidden"; setTimeout(() => { const c = box.querySelector(".mcard"); if (c) c.focus(); }, 50); }
+  // nothing opens on arrival ("drinks first"): a new visitor starts on the Pro, the machine the recipes were written for,
+  // and changes it from the "Your Ninja" chip under the title. The Pro isn't saved until they pick it.
+  if (!MACH) { MACH = "pro"; paint(); done(); }
 })();
 drawPantry(); drawMilk(); drawChips(); draw(); POUR.hero();
 // Every line barista mode can say, for every drink, size, shot count and milk (English, before units and region).
