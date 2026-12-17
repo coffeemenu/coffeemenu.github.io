@@ -775,6 +775,30 @@ header .kick{color:light-dark(#8A3D12,#E3B26B)!important}
 .mdot,.fdot{box-shadow:0 0 0 2px light-dark(#F6EFE6,#24170F)}
 #q{border-color:light-dark(#E6D5C2,#E3B26B);background:#FFFDF9}
 .cats{margin:4px 0 18px}
+/* favourites: a heart on each drink card, a row on the home screen, and a share button */
+.favb{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:-6px -6px -6px 0;border:0;border-radius:50%;background:transparent;color:var(--soft);font-size:24px;line-height:1;cursor:pointer}
+.favb[aria-pressed=true]{color:#D2384B}
+.favb:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.favb.pop{animation:favpop .35s ease-out}
+@keyframes favpop{40%{transform:scale(1.35)}}
+.favs{margin:4px 0 14px}
+.favs[hidden]{display:none}
+.favsh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 10px}
+.favsh h2{font-size:20px;margin:0}
+.favsh h2 span{color:#D2384B}
+.favall{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--acc);background:transparent;color:var(--acc);font:700 14px Rubik,sans-serif;cursor:pointer}
+.favrow{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 6px;scrollbar-width:thin}
+.favc{flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:10px;max-width:230px;min-height:64px;padding:8px 14px 8px 8px;border-radius:18px;border:1px solid light-dark(transparent,#3D2E26);background:light-dark(#FFFFFF,#2A1F1A);color:var(--ink);box-shadow:0 2px 6px light-dark(rgb(43 29 20/.07),transparent);font:700 15px/1.2 Rubik,sans-serif;text-align:left;cursor:pointer}
+.favc:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.favc i{flex:none;display:block;width:34px;height:46px}
+.favc i svg{display:block;width:100%;height:100%}
+.favc span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.favhint{margin:0;padding:12px 14px;border-radius:16px;border:1.5px dashed light-dark(#D9C4AC,#5A4434);background:light-dark(rgb(255 255 255/.7),rgb(42 31 26/.7));color:var(--ink);font-size:15px}
+.favhint b{color:#D2384B}
+.acts .shareb{margin:0;width:100%;min-height:52px;padding:0 12px;border-radius:999px;border:2px solid var(--acc);background:transparent;color:var(--acc);font:700 15px Rubik,sans-serif;cursor:pointer}
+.fvtoast{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;max-width:440px;margin:0 auto;background:#2B1D14;color:#FFF1DC;border-radius:14px;padding:12px 16px;font:600 15px "Nunito Sans",sans-serif;box-shadow:0 8px 24px rgb(0 0 0/.3);overflow-wrap:anywhere}
+/* desktop: the whole favorites row is one line (title, drinks, See all) so the home page still fits on one screen */
+@media(min-width:1024px){.favs{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:18px;margin:2px 0 10px}.favsh{display:contents}.favsh h2{font-size:24px;white-space:nowrap}.favrow,.favhint{grid-column:2;grid-row:1}.favall{grid-column:3;grid-row:1}.favrow{padding:4px 2px}.favc{min-height:54px;max-width:260px;padding:6px 14px 6px 8px}.favc i{width:28px;height:38px}.favhint{padding:10px 14px}}
 .cats h2{font-size:20px;margin:6px 0 12px}
 .cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(min-width:700px){.cgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -862,7 +886,7 @@ html:not(.qon) #catpage ~ #rdy,html:not(.qon) #catpage ~ #count,html:not(.qon) #
 }
 @media(min-width:1400px){ .cpbody #list{grid-template-columns:420px minmax(0,1fr)} }
 </style>
-<section class="ctys" id="ctys" aria-labelledby="ctys-t"></section>
+<section class="favs" id="favs" aria-labelledby="favs-t" hidden></section><section class="ctys" id="ctys" aria-labelledby="ctys-t"></section>
 <section class="cats" aria-labelledby="cats-t"><div class="catsh"><h2 id="cats-t">Browse by type</h2><button type="button" class="tourchip" id="tourchip" hidden>▶ New here? 1-minute tour</button></div><div class="cgrid" id="cgrid"></div></section>
 <section class="pourband" aria-label="Now pouring"><div class="cups" aria-hidden="true"><span><svg viewBox="0 0 310 420" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="h0"><path d="M50 90 L250 90 L250 360 Q250 400 210 400 L90 400 Q50 400 50 360 Z"/></clipPath></defs><g clip-path="url(#h0)"><rect x="0" y="362.5" width="300" height="38.1" fill="#4A2A16"/><rect x="0" y="137.5" width="300" height="225.6" fill="#C9A27A"/><rect x="0" y="100.0" width="300" height="38.1" fill="#FBF7EF"/></g><path d="M50 90 L250 90 L250 360 Q250 400 210 400 L90 400 Q50 400 50 360 Z" fill="none" stroke="#2A1C14" stroke-width="6" stroke-linejoin="round"/><path d="M250 150 Q300 150 300 210 Q300 280 250 290" fill="none" stroke="#2A1C14" stroke-width="16" stroke-linecap="round"/><path d="M20 408 L280 408" stroke="#2A1C14" stroke-width="8" stroke-linecap="round"/></svg></span><span><svg viewBox="0 0 310 420" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="h1"><path d="M50 40 L250 40 L222 400 L78 400 Z"/></clipPath></defs><g clip-path="url(#h1)"><rect x="0" y="361.3" width="300" height="39.3" fill="#EEDCB0"/><rect x="0" y="129.3" width="300" height="232.6" fill="#EFE6D8"/><rect x="0" y="52.0" width="300" height="77.9" fill="#4A2A16"/><rect x="95" y="170" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="160" y="215" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="110" y="280" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="170" y="300" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/></g><polyline points="70,69.99999999999999 90,55.999999999999986 110,69.99999999999999 130,55.999999999999986 150,69.99999999999999 170,55.999999999999986 190,69.99999999999999 210,55.999999999999986 230,69.99999999999999" fill="none" stroke="#C98A3A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M175 330 L205 0" stroke="#2A1C14" stroke-width="10" stroke-linecap="round"/><path d="M50 40 L250 40 L222 400 L78 400 Z" fill="none" stroke="#2A1C14" stroke-width="6" stroke-linejoin="round"/></svg></span><span><svg viewBox="0 0 310 420" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="h2"><path d="M58 120 L242 120 L220 400 L80 400 Z"/></clipPath></defs><g clip-path="url(#h2)"><rect x="0" y="369.6" width="300" height="31.0" fill="#C98A3A"/><rect x="0" y="126.0" width="300" height="244.2" fill="#D7B48C"/></g><path d="M64 122 Q70 60 150 56 Q230 60 236 122 Z" fill="#FFFDF8" stroke="#2A1C14" stroke-width="4"/><rect x="44" y="112" width="212" height="16" rx="8" fill="#FFFFFF" fill-opacity=".6" stroke="#2A1C14" stroke-width="4"/><path d="M90 110 Q110 80 150 78 Q190 80 210 110" fill="none" stroke="#E8DCC8" stroke-width="5"/><polyline points="70,92 90,78 110,92 130,78 150,92 170,78 190,92 210,78 230,92" fill="none" stroke="#C98A3A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M168 70 L190 6" stroke="#2A1C14" stroke-width="10" stroke-linecap="round"/><path d="M58 120 L242 120 L220 400 L80 400 Z" fill="none" stroke="#2A1C14" stroke-width="6" stroke-linejoin="round"/></svg></span><span><svg viewBox="0 0 310 420" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="h3"><path d="M50 40 L250 40 L222 400 L78 400 Z"/></clipPath></defs><g clip-path="url(#h3)"><rect x="0" y="139.0" width="300" height="261.6" fill="#B5CF8A"/><rect x="0" y="52.0" width="300" height="87.6" fill="#6E9A3A"/><rect x="95" y="170" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="160" y="215" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="110" y="280" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/><rect x="170" y="300" width="44" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2"/></g><path d="M175 330 L205 0" stroke="#2A1C14" stroke-width="10" stroke-linecap="round"/><path d="M50 40 L250 40 L222 400 L78 400 Z" fill="none" stroke="#2A1C14" stroke-width="6" stroke-linejoin="round"/></svg></span><span><svg viewBox="0 0 310 420" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="h4"><path d="M50 90 L250 90 L250 360 Q250 400 210 400 L90 400 Q50 400 50 360 Z"/></clipPath></defs><g clip-path="url(#h4)"><rect x="0" y="142.9" width="300" height="257.7" fill="#8A5A3B"/><rect x="0" y="100.0" width="300" height="43.5" fill="#FBF7EF"/></g><polyline points="70,117.99999999999997 90,103.99999999999997 110,117.99999999999997 130,103.99999999999997 150,117.99999999999997 170,103.99999999999997 190,117.99999999999997 210,103.99999999999997 230,117.99999999999997" fill="none" stroke="#3B2216" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><circle cx="80" cy="111.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="96" cy="116.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="112" cy="121.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="128" cy="111.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="144" cy="116.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="160" cy="121.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="176" cy="111.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="192" cy="116.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="208" cy="121.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><circle cx="224" cy="111.99999999999997" r="4.5" fill="#D9A75A" stroke="#2A1C14" stroke-width="0"/><path d="M50 90 L250 90 L250 360 Q250 400 210 400 L90 400 Q50 400 50 360 Z" fill="none" stroke="#2A1C14" stroke-width="6" stroke-linejoin="round"/><path d="M250 150 Q300 150 300 210 Q300 280 250 290" fill="none" stroke="#2A1C14" stroke-width="16" stroke-linecap="round"/><path d="M20 408 L280 408" stroke="#2A1C14" stroke-width="8" stroke-linecap="round"/></svg></span></div></section>
 <div class="catpage" id="catpage" role="dialog" aria-modal="true" aria-labelledby="catpage-t" hidden><div class="cphead"><span class="cpico" id="cpico"></span><h2 id="catpage-t"></h2><button type="button" class="cpx" id="cpx" aria-label="Close and go back to the menu">✕</button></div><div class="cpbody" id="cpbody"></div></div>
@@ -1276,7 +1300,7 @@ const WAIT = [], afterMachine = fn => MACH ? fn() : WAIT.push(fn);
 const MILKIDS = Object.keys(MK).filter(k => k !== "m-cream");
 const NAME = Object.fromEntries(P.flatMap(g => g[1])); NAME.milk = "Milk";
 const SEASON = (() => { const t = new Date(), m = t.getMonth() + 1, dd = t.getDate(); return (m === 11 || m === 12 || (m === 1 && dd <= 6)) ? { key: "holiday", label: "🎄 Holiday", re: /holiday/i } : null; })();
-const F = [["can","I can make"],["all","All"],["local","📍 Popular here"],["top","⭐ Top rated"],...(SEASON ? [["season", SEASON.label]] : []),["hot","Hot"],["iced","Iced & cold"],["frap","Frappés"],["trend","Matcha & Dubai"]];
+const F = [["can","I can make"],["all","All"],["local","📍 Popular here"],["top","⭐ Top rated"],["fav","♥ Favorites"],...(SEASON ? [["season", SEASON.label]] : []),["hot","Hot"],["iced","Iced & cold"],["frap","Frappés"],["trend","Matcha & Dubai"]];
 // ---- Country menus: the region in ☰ → Language & region also picks the featured drinks, the greeting and the accent colour.
 // Drinks are matched by name; a name that isn't on this machine's menu (or isn't in this build yet) is skipped.
 const CTY = (() => {
@@ -1348,7 +1372,8 @@ const CI = {
  latice: '<path d="M38 2l-4 22"/><path d="M16 14h32l-4 44H20z"/><rect x="22" y="22" width="9" height="9" rx="2"/><rect x="33" y="28" width="9" height="9" rx="2"/>',
  frap: '<path d="M36 2v18"/><path d="M18 22a14 12 0 0 1 28 0z"/><path d="M17 24h30l-4 34H21z"/>',
  cold: '<path d="M14 18h36l-4 40H18z"/><rect x="20" y="24" width="10" height="10" rx="2"/><rect x="32" y="30" width="10" height="10" rx="2"/>',
- trend: '<path d="M6 30h52a26 24 0 0 1-52 0z"/><path d="M30 20c4-10 16-12 16-12s0 10-8 14c-4 2-8-2-8-2z"/>'
+ trend: '<path d="M6 30h52a26 24 0 0 1-52 0z"/><path d="M30 20c4-10 16-12 16-12s0 10-8 14c-4 2-8-2-8-2z"/>',
+ fav: '<path d="M32 54S8 40 8 22a12 12 0 0 1 24-4 12 12 0 0 1 24 4c0 18-24 32-24 32z"/>'
 };
 const CATS = [["c-hot","Hot coffee","hot","#F3D9C4","#7B3F1E"],["c-lathot","Hot lattes","lathot","#F5E6C8","#8A5326"],["c-latice","Iced lattes","latice","#DCE9F0","#2F5F7A"],["c-frap","Frappés","frap","#F2DCE0","#8E2F4C"],["c-cold","Iced coffee & cold brew","cold","#E2E4D2","#3F2A1E"],["c-trend","Matcha & Dubai chocolate","trend","#DDEBCF","#3E6B22"]];
 let f = "can", have = new Set(DEF), rdy = false;
@@ -1448,7 +1473,7 @@ const color = d => d.k === "trend" ? "#6E9A3A" : d.k === "frap" ? "#C98A3A" : d.
 const fk = f => ["cold foam","thick froth","thin froth","steamed"].find(k => f.startsWith(k));
 const ico = k => k && IC[k] ? `<span class="ico">${IC[k]}</span>` : "";
 const missing = d => d.r.filter(x => x === "milk" ? !hasMilk() : !have.has(x));
-const pass = d => (f === "local" && CTY.has(d)) || (f.startsWith("c-") && d.k === f.slice(2) && (!rdy || !missing(d).length)) || f === "all" || f === "top" || (f === "season" && SEASON && SEASON.re.test(d.c)) || (f === "can" && !missing(d).length) || (f === "hot" && d.hot && d.k !== "trend") || (f === "iced" && !d.hot && d.k !== "frap" && d.k !== "trend") || (f === "frap" && d.k === "frap") || (f === "trend" && d.k === "trend");
+const pass = d => (f === "fav" && FAV.has(d.n)) || (f === "local" && CTY.has(d)) || (f.startsWith("c-") && d.k === f.slice(2) && (!rdy || !missing(d).length)) || f === "all" || f === "top" || (f === "season" && SEASON && SEASON.re.test(d.c)) || (f === "can" && !missing(d).length) || (f === "hot" && d.hot && d.k !== "trend") || (f === "iced" && !d.hot && d.k !== "frap" && d.k !== "trend") || (f === "frap" && d.k === "frap") || (f === "trend" && d.k === "trend");
 
 // ---- Where to buy, per region: the biggest grocers there, and which brands to look for.
 const SHOP = {
@@ -1530,6 +1555,9 @@ function drawChips(){ chips.innerHTML = F.map(([k,l]) => `<button type="button" 
 // ---- size customising: only for drinks whose whole recipe scales cleanly
 const SIZE = (() => { try { return JSON.parse(localStorage.getItem("cf-size" + MSUF) || "{}"); } catch (e) { return {}; } })();
 const OPEN = new Set();
+const FAV = (() => { try { return new Set(JSON.parse(localStorage.getItem("cf-favs") || "[]")); } catch (e) { return new Set(); } })();
+// the drink's web address name, e.g. "Iced Caramel Macchiato" -> iced-caramel-macchiato (same rule as the stats pages)
+const slugOf = t => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
 const FRQ = { "½": .5, "¼": .25, "¾": .75, "⅓": 1 / 3, "⅔": 2 / 3 };
 const pq = s => { let v = 0; const m = String(s).match(/(\d+(?:\.\d+)?)?\s*([½¼¾⅓⅔])?/); if (m && m[1]) v += +m[1]; if (m && m[2]) v += FRQ[m[2]]; return v; };
 const fq = v => { v = Math.round(v * 4) / 4; const w = Math.floor(v), r = v - w; const s = r === .25 ? "¼" : r === .5 ? "½" : r === .75 ? "¾" : ""; return ((w || !s ? String(w) : "") + s) || "0"; };
@@ -1591,10 +1619,10 @@ function sizeUI(d, idx) {
   const cur = SIZE[idx] || inf.base;
   return `<div class="szw"><small>Size</small><div class="sz" role="group" aria-label="Cup size">${inf.opts.map(o => `<button type="button" class="szb" data-n="${idx}" data-oz="${o}" aria-pressed="${o === cur}">${o} oz${o === inf.base ? `<span class="rec">Recommended</span>` : ""}</button>`).join("")}</div></div>`;
 }
-const card = d0 => { const idx = D.indexOf(d0), d = sized(d0); const m = missing(d0); return `<details class="d" data-n="${idx}"${OPEN.has(idx) ? " open" : ""}><summary><span class="pic" style="background:${tint(d)}"><span>${d.svg}</span></span><span class="nm"><b>${esc(d.n)}</b><span>${esc(d.c)} · ${esc(d.ch)}</span></span><span class="tag${m.length?" n":""}">${m.length?"Need "+m.length:"Can make"}</span></summary>${d0.sug ? `<p class="sgt"><span class="sgx">🧪 Not tested yet</span><span class="sgn">${esc(d0.need)}</span><span>💡 Suggested by a reader</span></p><p class="sgf">${esc(d0.from)}</p>` : ""}${d0.insp ? `<p class="ctyin">${d0.cty.map(c => (CTY.C[c] || {}).flag || "").join(" ")} ${esc(d0.insp)}</p>` : ""}<div class="body"><div class="g3d" data-n="${idx}"><span class="g3h">Drag to turn</span></div><div class="big" style="background:${tint(d)}"><span>${d.svg}</span></div>
+const card = d0 => { const idx = D.indexOf(d0), d = sized(d0); const m = missing(d0); return `<details class="d" data-n="${idx}" data-slug="${slugOf(d0.n)}" data-name="${esc(d0.n)}"${OPEN.has(idx) ? " open" : ""}><summary><span class="pic" style="background:${tint(d)}"><span>${d.svg}</span></span><span class="nm"><b>${esc(d.n)}</b><span>${esc(d.c)} · ${esc(d.ch)}</span></span><span class="tag${m.length?" n":""}">${m.length?"Need "+m.length:"Can make"}</span><button type="button" class="favb" data-n="${idx}" aria-pressed="${FAV.has(d0.n)}" aria-label="${FAV.has(d0.n) ? "Remove from" : "Save to"} favorites: ${esc(d0.n)}">${FAV.has(d0.n) ? "♥" : "♡"}</button></summary>${d0.sug ? `<p class="sgt"><span class="sgx">🧪 Not tested yet</span><span class="sgn">${esc(d0.need)}</span><span>💡 Suggested by a reader</span></p><p class="sgf">${esc(d0.from)}</p>` : ""}${d0.insp ? `<p class="ctyin">${d0.cty.map(c => (CTY.C[c] || {}).flag || "").join(" ")} ${esc(d0.insp)}</p>` : ""}<div class="body"><div class="g3d" data-n="${idx}"><span class="g3h">Drag to turn</span></div><div class="big" style="background:${tint(d)}"><span>${d.svg}</span></div>
   ${m.length?`<p class="miss">You still need: ${esc(m.map(x=>x==="milk"&&mk?MK[mk][0]:NAME[x]).join(", "))}</p>`:""}${mnote(d)}
   <div class="set"><div><small>Button</small><span class="vi">${ico(d.m[0])}<b>${esc(d.m[0])}</b></span></div><div><small>Style${d.m[0] === "espresso" ? `<button type="button" class="tq" data-n="${idx}" data-t="${d.m[1] === "cold-pressed" ? "coldpressed" : !d.hot ? "hotshot" : "shots"}" aria-label="What does this style mean?">?</button>` : ""}</small><b>${esc(d.m[1])}</b></div><div><small>Size</small><b>${esc(d.m[2])}</b></div><div><small>Froth${fk(d.f) ? `<button type="button" class="tq" data-n="${idx}" data-t="froth" aria-label="What does this froth setting mean?">?</button>` : ""}</small><span class="vi">${ico(fk(d.f))}<b>${esc(d.f)}</b></span>${d.r.includes("milk") && MC().autoFroth?`<small style="text-transform:none;margin-top:2px">milk type: ${mk?MK[mk][1]:"dairy"}</small>`:""}</div></div>
-  ${d0.note ? `<p class="hnote">🏠 <b>Home version.</b> ${esc(d0.note.items[0])}</p>` : ""}${d0.mx ? `<p class="mxnote">☕ <b>On your ${esc(MC().short)}.</b> ${esc(d0.mx)}</p>` : ""}${!MC().singleBasket && d.m[0] === "espresso" && d.m[2] === "single" ? `<p class="mxnote">☕ <b>Single shot.</b> The single basket doesn't come in the Premier box (Ninja sells it separately). No single basket? Brew a double and use half.</p>` : ""}${recoUI(d0)}${sizeUI(d0, idx)}${shotUI(d0, idx)}<div class="acts">${d0.nosim ? `<p class="nosim">📝 No 3D walkthrough on your ${esc(MC().short)} for this one: follow the steps below.</p>` : `<button type="button" class="start" data-n="${idx}">▶ Start: show me how</button>`}<button type="button" class="fbbtn" data-n="${idx}">💬 Tried it? Rate it or leave a tip</button><button type="button" class="gbtn" data-n="${idx}">✨ Glass view</button><button type="button" class="hbtn" data-n="${idx}">${HELPUI("ask")}</button></div>${POUR.box(d, idx)}
+  ${d0.note ? `<p class="hnote">🏠 <b>Home version.</b> ${esc(d0.note.items[0])}</p>` : ""}${d0.mx ? `<p class="mxnote">☕ <b>On your ${esc(MC().short)}.</b> ${esc(d0.mx)}</p>` : ""}${!MC().singleBasket && d.m[0] === "espresso" && d.m[2] === "single" ? `<p class="mxnote">☕ <b>Single shot.</b> The single basket doesn't come in the Premier box (Ninja sells it separately). No single basket? Brew a double and use half.</p>` : ""}${recoUI(d0)}${sizeUI(d0, idx)}${shotUI(d0, idx)}<div class="acts">${d0.nosim ? `<p class="nosim">📝 No 3D walkthrough on your ${esc(MC().short)} for this one: follow the steps below.</p>` : `<button type="button" class="start" data-n="${idx}">▶ Start: show me how</button>`}<button type="button" class="fbbtn" data-n="${idx}">💬 Tried it? Rate it or leave a tip</button><button type="button" class="gbtn" data-n="${idx}">✨ Glass view</button><button type="button" class="shareb" data-n="${idx}">🔗 Share this drink</button><button type="button" class="hbtn" data-n="${idx}">${HELPUI("ask")}</button></div>${POUR.box(d, idx)}
   <h3>Ingredients</h3><ul>${d.i.map(x=>`<li>${esc(sw(x))}</li>`).join("")}</ul>
   <h3>Steps</h3><ol>${d.s.map(x=>`<li>${esc(sw(x))}</li>`).join("")}</ol>
   <p class="sw"><b>Sweetener:</b> ${esc(d.sw)}</p>
@@ -1612,7 +1640,7 @@ function draw(){
   if (f === "local") hits = hits.slice().sort((a, b) => CTY.rank(a) - CTY.rank(b));
   count.textContent = widened ? `${hits.length} ${hits.length === 1 ? "drink" : "drinks"} found in all drinks (your filter hid them)` : (f === "can" ? `You can make ${hits.length} of ${DM().length} drinks` : `${hits.length} ${hits.length === 1 ? "drink" : "drinks"} · you can make ${can} of ${DM().length}`);
   list.innerHTML = hits.length ? hits.map(card).join("")
-   : `<p class="none">${f === "can" ? "Nothing yet with what you've ticked. Open ☰ → My ingredients &amp; milk and tick what you have." : "No drinks match. Try another word, like latte or caramel."}</p>`
+   : `<p class="none">${f === "fav" ? "No favorites yet. Open any drink and tap the ♡ next to its name to keep it here." : f === "can" ? "Nothing yet with what you've ticked. Open ☰ → My ingredients &amp; milk and tick what you have." : "No drinks match. Try another word, like latte or caramel."}</p>`
   list.insertAdjacentHTML("beforeend", `<button type="button" class="sugcta">➕ Don't see your drink? Suggest it</button>`);
   if (window.DR) DR.paint();
   drawCats();
@@ -1628,6 +1656,7 @@ function drawCats() {
   r.hidden = !cat;
   if (window.CM) CM.paint();
   CTY.paint();
+  if (window.FV) FV.paint();
   if (cat) r.innerHTML = `<button type="button" data-r="0" aria-pressed="${!rdy}">All ${esc(cat[1].toLowerCase())}</button><button type="button" data-r="1" aria-pressed="${rdy}">✓ Ready to make</button>`;
 }
 // ---- Category pages: tapping a type opens its drinks as a full-screen page; the X (or Back) returns to the menu.
@@ -1638,12 +1667,12 @@ const CP = (() => {
   let open = null, tile = null, mine = false;
   // The menu itself only shows the type tiles; drinks are listed on a type's page (or while searching).
   f = "all";
-  const FICO = { hot: "hot", iced: "cold", frap: "frap", trend: "trend", season: "lathot" };
+  const FICO = { fav: "fav", hot: "hot", iced: "cold", frap: "frap", trend: "trend", season: "lathot" };
   const syncQ = () => document.documentElement.classList.toggle("qon", !open && q.value.trim() !== "");
   q.addEventListener("input", syncQ);
   function show(key, from) {
     const fl = F.find(x => x[0] === key);
-    const cat = CATS.find(c => c[0] === key) || (key === "local" ? CTY.cat() : fl && [key, fl[1].replace(/^⭐\s*/, ""), FICO[key] || "hot", "#EFE3D3", "#7B3F1E"]); if (!cat) return;
+    const cat = CATS.find(c => c[0] === key) || (key === "local" ? CTY.cat() : fl && [key, fl[1].replace(/^(⭐|♥)\s*/, ""), FICO[key] || "hot", "#EFE3D3", "#7B3F1E"]); if (!cat) return;
     if (!open) tile = from || null;
     open = key; f = key; save(); drawChips(); syncF(); q.value = ""; syncQ();
     const [, name, k, tint, hue] = cat;
@@ -3848,6 +3877,74 @@ window.__ALLVOICELINES = () => {
   for (let k = 1; k <= steps; k++) add(`Step ${k}.`);
   return [...out];
 };
+// ---- Favorites (saved on this device) and links to one drink (coffeemenu.github.io/drink/<name>/)
+const FV = (() => {
+  const host = $("favs");
+  const track = (n, d) => { try { if (window.cmTrack) cmTrack(n, d); else if (window.umami && umami.track) umami.track(n, d); } catch (e) {} };
+  const store = () => { try { localStorage.setItem("cf-favs", JSON.stringify([...FAV])); } catch (e) {} };
+  let tt = 0;
+  const toast = msg => { let t = document.querySelector(".fvtoast"); if (!t) { t = document.createElement("div"); t.className = "fvtoast"; t.setAttribute("role", "status"); document.body.appendChild(t); } t.textContent = msg; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => { t.hidden = true; }, 3200); };
+  const picks = () => [...FAV].map(nm => D.findIndex(d => d.n === nm)).filter(i => i >= 0);
+  function paint() {
+    if (!host) return;
+    const ps = picks();
+    host.hidden = false;
+    host.innerHTML = `<div class="favsh"><h2 id="favs-t"><span aria-hidden="true">♥</span> Your favorites</h2>${ps.length ? `<button type="button" class="favall">See all ${ps.length} ›</button>` : ""}</div>` + (ps.length
+      ? `<div class="favrow">${ps.map(i => `<button type="button" class="favc" data-n="${i}"><i aria-hidden="true">${POUR.svg(D[i], false)}</i><span>${esc(D[i].n)}</span></button>`).join("")}</div>`
+      : `<p class="favhint">Tap <b>♡</b> on any drink to save it here.</p>`);
+  }
+  // open one drink on its type page (or the favorites page), with that drink unfolded
+  function open(i, page) {
+    const d = D[i]; if (!d) return;
+    if (missing(d).length) rdy = false;
+    q.value = ""; OPEN.clear(); OPEN.add(i);
+    CP.show(page || "c-" + d.k);
+    const el = list.querySelector(`details.d[data-n="${i}"]`); if (!el) return;
+    el.open = true; if (!DESK.matches) requestAnimationFrame(() => { const pg = $("catpage"), hd = pg.querySelector(".cphead"); pg.scrollTop += el.getBoundingClientRect().top - (hd ? hd.getBoundingClientRect().bottom : 0) - 10; });
+    el.querySelector("summary").focus({ preventScroll: true });
+  }
+  function toggle(i, btn) {
+    const nm = D[i].n, on = !FAV.has(nm);
+    on ? FAV.add(nm) : FAV.delete(nm); store();
+    document.querySelectorAll(`.favb[data-n="${i}"]`).forEach(b => { b.setAttribute("aria-pressed", on); b.textContent = on ? "♥" : "♡"; b.setAttribute("aria-label", (on ? "Remove from" : "Save to") + " favorites: " + nm); b.classList.remove("pop"); if (on) { void b.offsetWidth; b.classList.add("pop"); } });
+    toast(on ? "♥ Saved to your favorites. Find them at the top of the home screen." : "Removed from your favorites.");
+    if (on) track("Favorite added", { drink: nm }); else track("Favorite removed", { drink: nm });
+    paint();
+    if (f === "fav" && !on && btn) { const el = btn.closest("details.d"); if (el) el.remove(); if (!list.querySelector("details.d")) draw(); }
+  }
+  const SITE = "https://coffeemenu.github.io";
+  async function share(i) {
+    const d = D[i], url = `${SITE}/drink/${slugOf(d.n)}/`;
+    const data = { title: `${d.n} at home`, text: `${d.n} on a Ninja Luxe Café: machine settings, ingredients and steps.`, url };
+    if (navigator.share && matchMedia("(pointer:coarse)").matches) {
+      try { await navigator.share(data); track("Drink shared", { drink: d.n, how: "share sheet" }); return; }
+      catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    try { await navigator.clipboard.writeText(url); toast("🔗 Link copied. Paste it anywhere: " + url); track("Drink shared", { drink: d.n, how: "copied link" }); }
+    catch (e) { toast("Copy this link: " + url); track("Drink shared", { drink: d.n, how: "shown link" }); }
+  }
+  onCards("click", e => {
+    const h = e.target.closest(".favb"); if (h) { e.preventDefault(); e.stopPropagation(); toggle(+h.dataset.n, h); return; }
+    const s = e.target.closest(".shareb"); if (s) { e.stopPropagation(); share(+s.dataset.n); }
+  }, true);
+  if (host) host.addEventListener("click", e => {
+    const c = e.target.closest(".favc"); if (c) { open(+c.dataset.n, "fav"); return; }
+    if (e.target.closest(".favall")) CP.show("fav");
+  });
+  // a shared link: /drink/<name>/ sends people to /?d=<name>, which opens that drink
+  const want = (() => { const m = location.pathname.match(/^\/drink\/([a-z0-9-]+)/) || location.search.match(/[?&]d=([a-z0-9-]+)/); return m ? m[1] : ""; })();
+  if (want) afterMachine(() => setTimeout(() => {
+    try { history.replaceState(history.state, "", "/" + location.hash); } catch (e) {}
+    const i = D.findIndex(d => slugOf(d.n) === want);
+    if (i >= 0) { open(i); track("Shared link opened", { drink: D[i].n }); }
+    else if (D0.some(d => slugOf(d.n) === want)) toast(`That drink isn't on the ${MC().short} menu: it needs a button your machine doesn't have.`);
+  }, 50));
+  // repeat visitors: Umami counts people and visits; this also says which visit it is on this device
+  try { const v = +localStorage.getItem("cf-visits") || 0, k = "cf-visit-sent"; if (v >= 2 && !sessionStorage.getItem(k)) { sessionStorage.setItem(k, "1"); setTimeout(() => track("Return visit", { visit: v <= 5 ? String(v) : v <= 10 ? "6-10" : "11+" }), 3000); } } catch (e) {}
+  paint();
+  return { paint, open };
+})();
+window.FV = FV;
 }
 </script>
 <script type="text/plain" id="mod-ninja3d">import * as THREE from "three";
@@ -5461,13 +5558,13 @@ const slug = t => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u03
 const page = (url, title) => T(p => ({ ...p, url, title }));
 document.addEventListener("toggle", e => {
   const el = e.target; if (!el.open || !el.matches || !el.matches("details.d")) return;
-  const b = el.querySelector(".nm b"), name = b ? b.textContent.trim() : ""; if (!name || once.has("d:" + name)) return; once.add("d:" + name);
-  page("/drink/" + slug(name), name); T(("Drink: " + name).slice(0, 50), { drink: name });
+  const b = el.querySelector(".nm b"), name = el.dataset.name || (b ? b.textContent.trim() : ""); if (!name || once.has("d:" + name)) return; once.add("d:" + name);
+  page("/drink/" + (el.dataset.slug || slug(name)), name); T(("Drink: " + name).slice(0, 50), { drink: name });
 }, true);
 document.addEventListener("click", e => {
   const t = e.target.closest ? e.target : null; if (!t) return;
   const ct = t.closest(".ct[data-c]"); if (ct) { const k = ct.dataset.c, nm = (ct.querySelector("b") || ct).textContent.trim(); page("/type/" + slug(nm || k), nm); return; }
-  const st = t.closest(".start"); if (st) { const d = st.closest("details.d"), b = d && d.querySelector(".nm b"); T("Barista mode", { drink: b ? b.textContent.trim() : "" }); return; }
+  const st = t.closest(".start"); if (st) { const d = st.closest("details.d"), b = d && d.querySelector(".nm b"); T("Barista mode", { drink: (d && d.dataset.name) || (b ? b.textContent.trim() : "") }); return; }
   const mc = t.closest(".mcard[data-m]"); if (mc) { T("Machine picked", { machine: mc.dataset.m }); return; }
   if (t.closest("#tourchip")) { T("Tour started"); return; }
   if (t.closest("#tskip")) { T("Tour skipped"); return; }
