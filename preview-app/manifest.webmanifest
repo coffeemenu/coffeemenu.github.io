@@ -1,0 +1,84 @@
+{
+ "name": "Home Coffee Bar (test)",
+ "short_name": "Coffee Test",
+ "lang": "en",
+ "dir": "ltr",
+ "description": "Step-by-step caf\u00e9-style drinks for your home espresso machine, with a 3D barista mode.",
+ "id": "/preview-app/",
+ "start_url": "/preview-app/?source=app",
+ "scope": "/preview-app/",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#24170F",
+ "theme_color": "#24170F",
+ "categories": [
+  "food",
+  "lifestyle"
+ ],
+ "prefer_related_applications": false,
+ "shortcuts": [
+  {
+   "name": "Counter mode",
+   "short_name": "Counter",
+   "description": "Big drink-type buttons for a phone or tablet by the machine",
+   "url": "/preview-app/?source=app&mode=counter",
+   "icons": [
+    {
+     "src": "/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  }
+ ],
+ "icons": [
+  {
+   "src": "/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "/preview-app/screenshots/home.webp",
+   "sizes": "1080x1920",
+   "type": "image/webp",
+   "form_factor": "narrow",
+   "label": "Pick a drink type: hot coffee, lattes, iced drinks and more"
+  },
+  {
+   "src": "/preview-app/screenshots/drink.webp",
+   "sizes": "1080x1920",
+   "type": "image/webp",
+   "form_factor": "narrow",
+   "label": "Each drink shows the exact buttons and settings for your Ninja"
+  },
+  {
+   "src": "/preview-app/screenshots/counter.webp",
+   "sizes": "1080x1920",
+   "type": "image/webp",
+   "form_factor": "narrow",
+   "label": "Counter mode: big buttons for a phone by the machine"
+  },
+  {
+   "src": "/preview-app/screenshots/counter-wide.webp",
+   "sizes": "1280x800",
+   "type": "image/webp",
+   "form_factor": "wide",
+   "label": "Counter mode on a tablet or computer"
+  }
+ ]
+}
