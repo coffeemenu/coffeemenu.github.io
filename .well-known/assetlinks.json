@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.coffeemenu.app",
+      "sha256_cert_fingerprints": [
+        "2F:56:44:5C:92:DF:90:4A:06:77:C5:9A:68:E0:17:8F:4F:BD:BA:49:FF:39:3A:B7:0F:2A:57:67:71:3B:D3:68"
+      ]
+    }
+  }
+]
